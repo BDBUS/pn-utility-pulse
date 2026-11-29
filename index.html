@@ -3019,6 +3019,7 @@ function navigateSection(section, btnEl = null) {
   if (section === "boiler" && !perms.canBoiler) { alert(currentLang === "bn" ? "বয়লার সেকশনের পারমিশন দেওয়া নেই।" : "Boiler section permission is not assigned to you."); return; }
   if (section === "compressor" && !perms.canCompressor) { alert(currentLang === "bn" ? "এয়ার কম্প্রেসর সেকশনের পারমিশন দেওয়া নেই।" : "Air Compressor section permission is not assigned to you."); return; }
   if (section === "gas" && !perms.canGasConsumption) { alert(currentLang === "bn" ? "গ্যাস কনজাম্পশন সেকশনের পারমিশন দেওয়া নেই।" : "Gas Consumption section permission is not assigned to you."); return; }
+  if (section === "energy" && !perms.canEnergyConsumption) { alert(currentLang === "bn" ? "এনার্জি কনজাম্পশন সেকশনের পারমিশন দেওয়া নেই।" : "Energy Consumption section permission is not enabled."); return; }
   if (section === "saved" && !perms.canSavedData) { alert(currentLang === "bn" ? "সেভ করা তথ্য দেখার পারমিশন দেওয়া নেই।" : "Saved Data permission is not assigned to you."); return; }
   if (section === "admin" && !isSuperAdminUser(currentActiveUser)) { alert(currentLang === "bn" ? "অ্যাডমিন প্যানেল শুধুমাত্র Super Admin-এর জন্য।" : "Admin Panel is restricted to Super Admin."); return; }
 
@@ -3036,10 +3037,11 @@ function navigateSection(section, btnEl = null) {
   document.getElementById("view-boiler").style.display = section === "boiler" ? "block" : "none";
   document.getElementById("view-generator").style.display = section === "generator" ? "block" : "none";
   document.getElementById("view-gas").style.display = section === "gas" ? "block" : "none";
+  document.getElementById("view-energy").style.display = section === "energy" ? "block" : "none";
   document.getElementById("view-saved").style.display = section === "saved" ? "block" : "none";
   document.getElementById("view-admin").style.display = section === "admin" ? "block" : "none";
 
-  if (["generator", "boiler", "compressor", "gas"].includes(section) && latestLiveDocs[section]) {
+  if (["generator", "boiler", "compressor", "gas", "energy"].includes(section) && latestLiveDocs[section]) { 
     applyLiveDocToSection(section, latestLiveDocs[section]);
   }
 
@@ -3047,7 +3049,7 @@ function navigateSection(section, btnEl = null) {
   if (section !== "boiler") document.getElementById("boiler-report-container").style.display = "none";
   if (section !== "compressor") document.getElementById("comp-report-container").style.display = "none";
   if (section !== "gas") document.getElementById("gas-report-container").style.display = "none";
-
+  if (section !== "energy") document.getElementById("energy-report-container").style.display = "none";
   if (section === "saved") {
     const activeTab = document.querySelector("#view-saved .shift-tab.active") || document.getElementById("stab-generator");
     renderSavedCategory(currentSavedCategory, activeTab);
@@ -3115,7 +3117,18 @@ function resetSectionEntries(category) {
     broadcastLiveEntry("gas");
     document.getElementById("gas-report-container").style.display = "none";
   }
-
+} else if (category === "energy") {
+  document.querySelectorAll("#view-energy input[type='number']").forEach(inp => {
+    if (inp.id === "energyUnitRate") inp.value = "11.50";
+    else inp.value = "0";
+  });
+  document.querySelectorAll("#view-energy input[type='text']").forEach(inp => {
+    inp.value = "";
+  });
+  recalcEnergyConsumption();
+  if (typeof broadcastLiveEntry === "function") broadcastLiveEntry("energy");
+  document.getElementById("energy-report-container").style.display = "none";
+    
   alert(currentLang === "bn" ? "এন্ট্রি রিসেট সম্পন্ন হয়েছে।" : "Entries reset successfully.");
 }
 
@@ -5262,6 +5275,9 @@ renderBoilerGrid('night', NIGHT_HOURS);
 renderCompGrid('day', DAY_HOURS);
 renderCompGrid('night', NIGHT_HOURS);
 renderGasGrid();
+renderEnergyGrid();
+onEnergySectionChange();
+recalcEnergyConsumption();
 initDivisionDropdown('regPresDiv', 'regPresDist', 'regPresUpz');
 initDivisionDropdown('regPermDiv', 'regPermDist', 'regPermUpz');
 renderLongQrCode("PN-COMPOSITE-83611");
