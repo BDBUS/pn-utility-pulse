@@ -3397,6 +3397,326 @@ function downloadGasExcelSheet() {
   URL.revokeObjectURL(url);
 }
 
+  /* ================= ENERGY CONSUMPTION MODULE (30 DAYS, AUTO PREVIOUS READING & MONTHLY CUMULATIVE) ================= */
+const ENERGY_SECTIONS = [
+  "RMG Entergy Consumption",
+  "Boiler Entergy Consumption",
+  "Knitting Entergy Consumption",
+  "Air Compressor Entergy Consumption",
+  "Finishing Unit -1 Entergy Consumption (O.F.S.T)",
+  "Dyeing Unit-1 Entergy Consumption",
+  "New Dyeing Building Entergy Consumption"
+];
+
+function getSelectedEnergySection() {
+  const sel = document.getElementById("energySectionSelect");
+  return sel && sel.value ? sel.value : ENERGY_SECTIONS[0];
+}
+
+function updateEnergyBadgeTitle() {
+  const badge = document.getElementById("energyEntryBadgeText");
+  const sec = getSelectedEnergySection();
+  if (badge) {
+    badge.textContent = `${sec} — Entry Sheet (Auto Previous Reading & Monthly Cumulative)`;
+  }
+}
+
+function renderEnergyGrid() {
+  const monthVal = document.getElementById("energyMonth")?.value || "2026-11";
+  updateEnergyBadgeTitle();
+
+  let html = `<table class="entry-grid">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Time</th>
+        <th>Previous Meter Reading (kWh)</th>
+        <th>Present Meter Reading (kWh)</th>
+        <th class="dept-th">Day Consumption (kWh)</th>
+        <th class="lpg-th">Monthly Consumption (kWh)</th>
+        <th>Remarks</th>
+      </tr>
+    </thead>
+    <tbody>`;
+
+  for (let day = 1; day <= 30; day++) {
+    const dayStr = String(day).padStart(2, "0");
+    const defaultDate = `${monthVal}-${dayStr}`;
+    html += `<tr>
+      <td><input type="date" id="energy_date_${day}" value="${defaultDate}" onchange="triggerEnergyAutoSave()"></td>
+      <td><input type="time" id="energy_time_${day}" value="08:00" onchange="triggerEnergyAutoSave()"></td>
+      <td><input type="number" inputmode="decimal" step="any" id="energy_prev_${day}" value="0" oninput="recalcEnergyConsumption(); triggerEnergyAutoSave();" style="width:120px;"></td>
+      <td><input type="number" inputmode="decimal" step="any" id="energy_pres_${day}" value="0" oninput="onEnergyPresentReadingInput(${day}); triggerEnergyAutoSave();" style="width:120px;"></td>
+      <td><input type="number" id="energy_day_cons_${day}" value="0" readonly style="width:110px;"></td>
+      <td><input type="number" id="energy_month_cons_${day}" value="0" readonly style="width:120px;"></td>
+      <td><input type="text" id="energy_rem_${day}" placeholder="e.g. Office Off / Govt Holiday" oninput="triggerEnergyAutoSave()" style="width:185px; text-align:left; padding-left:8px;"></td>
+    </tr>`;
+  }
+
+  html += `</tbody></table>`;
+  const container = document.getElementById("energy-grid-container");
+  if (container) container.innerHTML = html;
+}
+
+function onEnergyMonthChange() {
+  const monthVal = document.getElementById("energyMonth")?.value || "2026-11";
+  const fromEl = document.getElementById("energyFromDate");
+  const toEl = document.getElementById("energyToDate");
+  if (fromEl) fromEl.value = `${monthVal}-01`;
+  if (toEl) toEl.value = `${monthVal}-30`;
+
+  for (let day = 1; day <= 30; day++) {
+    const dEl = document.getElementById(`energy_date_${day}`);
+    if (dEl) dEl.value = `${monthVal}-${String(day).padStart(2, "0")}`;
+  }
+}
+
+function onEnergySectionChange() {
+  updateEnergyBadgeTitle();
+  if (typeof loadEnergySectionFromStorage === "function") {
+    loadEnergySectionFromStorage();
+  }
+  recalcEnergyConsumption();
+}
+
+function triggerEnergyAutoSave() {
+  if (typeof triggerAutoSave === "function") {
+    triggerAutoSave("energy");
+  } else if (typeof saveCurrentSectionData === "function") {
+    clearTimeout(window._energyAutoSaveTimer);
+    window._energyAutoSaveTimer = setTimeout(() => {
+      saveCurrentSectionData("energy", true);
+    }, 600);
+  }
+}
+
+function onEnergyPresentReadingInput(changedDay) {
+  for (let d = changedDay; d < 30; d++) {
+    const presVal = parseFloat(document.getElementById(`energy_pres_${d}`)?.value) || 0;
+    const nextPrevEl = document.getElementById(`energy_prev_${d + 1}`);
+    if (nextPrevEl && presVal > 0) {
+      nextPrevEl.value = presVal;
+    }
+  }
+  recalcEnergyConsumption();
+}
+
+function recalcEnergyConsumption() {
+  let cumulative = 0;
+
+  for (let day = 1; day <= 30; day++) {
+    const prevEl = document.getElementById(`energy_prev_${day}`);
+    const presEl = document.getElementById(`energy_pres_${day}`);
+    const dayConsEl = document.getElementById(`energy_day_cons_${day}`);
+    const monthConsEl = document.getElementById(`energy_month_cons_${day}`);
+    if (!prevEl || !presEl || !dayConsEl || !monthConsEl) continue;
+
+    if (day > 1) {
+      const prevDayPres = parseFloat(document.getElementById(`energy_pres_${day - 1}`)?.value) || 0;
+      if (prevDayPres > 0 && document.activeElement !== prevEl) {
+        prevEl.value = prevDayPres;
+      }
+    }
+
+    const prevVal = parseFloat(prevEl.value) || 0;
+    const presVal = parseFloat(presEl.value) || 0;
+    const dayCons = presVal > 0 ? Math.max(0, presVal - prevVal) : 0;
+
+    cumulative += dayCons;
+    dayConsEl.value = Number.isInteger(dayCons) ? dayCons : dayCons.toFixed(2);
+    monthConsEl.value = Number.isInteger(cumulative) ? cumulative : cumulative.toFixed(2);
+  }
+
+  const rate = parseFloat(document.getElementById("energyUnitRate")?.value) || 0;
+  const totalEnergyCost = cumulative * rate;
+  const prodMwh = parseFloat(document.getElementById("energy_total_prod_mwh")?.value) || 0;
+  const prodKwh = prodMwh * 1000;
+  const costPerKwh = prodKwh > 0 ? (totalEnergyCost / prodKwh) : 0;
+
+  const totConsEl = document.getElementById("energy_total_cons_auto");
+  const totCostEl = document.getElementById("energy_total_cost_auto");
+  const costKwhEl = document.getElementById("energy_cost_per_kwh_auto");
+
+  if (totConsEl) totConsEl.value = Number.isInteger(cumulative) ? cumulative : cumulative.toFixed(2);
+  if (totCostEl) totCostEl.value = Math.round(totalEnergyCost);
+  if (costKwhEl) costKwhEl.value = costPerKwh.toFixed(2);
+}
+
+function computeEnergyData() {
+  recalcEnergyConsumption();
+  const sectionName = getSelectedEnergySection();
+  const monthVal = document.getElementById("energyMonth")?.value || "2026-11";
+  const fromDate = document.getElementById("energyFromDate")?.value || `${monthVal}-01`;
+  const toDate = document.getElementById("energyToDate")?.value || `${monthVal}-30`;
+  const rate = parseFloat(document.getElementById("energyUnitRate")?.value) || 0;
+  const prodMwh = parseFloat(document.getElementById("energy_total_prod_mwh")?.value) || 0;
+
+  const allRows = [];
+  for (let day = 1; day <= 30; day++) {
+    const date = document.getElementById(`energy_date_${day}`)?.value || `${monthVal}-${String(day).padStart(2, "0")}`;
+    const time = document.getElementById(`energy_time_${day}`)?.value || "08:00";
+    const prev = parseFloat(document.getElementById(`energy_prev_${day}`)?.value) || 0;
+    const pres = parseFloat(document.getElementById(`energy_pres_${day}`)?.value) || 0;
+    const dayCons = parseFloat(document.getElementById(`energy_day_cons_${day}`)?.value) || 0;
+    const monthCons = parseFloat(document.getElementById(`energy_month_cons_${day}`)?.value) || 0;
+    const remarks = document.getElementById(`energy_rem_${day}`)?.value || "";
+    allRows.push({ day, date, time, prev, pres, dayCons, monthCons, remarks });
+  }
+
+  const filteredRows = allRows.filter(r => (!fromDate || r.date >= fromDate) && (!toDate || r.date <= toDate));
+  const totalEnergyCons = filteredRows.reduce((acc, r) => acc + r.dayCons, 0);
+  const totalEnergyCost = Math.round(totalEnergyCons * rate);
+  const prodKwh = prodMwh * 1000;
+  const costPerKwh = prodKwh > 0 ? (totalEnergyCost / prodKwh).toFixed(2) : "0.00";
+
+  const [yr, mo] = monthVal.split("-");
+  const monthTitle = new Date(Number(yr), Number(mo) - 1, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+
+  return {
+    sectionName,
+    monthVal,
+    monthTitle,
+    fromDate,
+    toDate,
+    rate,
+    totalEnergyCons,
+    totalEnergyCost,
+    prodMwh,
+    costPerKwh,
+    rows: filteredRows
+  };
+}
+
+function createEnergyReportPageHtml(eData) {
+  return `
+    <div class="rep-header">
+      <div class="rep-company">
+        <h2>P.N. COMPOSITE LTD.</h2>
+        <p>529, Ambag, Nilnagar, Konabari, Gazipur</p>
+      </div>
+      <div class="rep-title-box">
+        <h3>${eData.sectionName} — Monthly Statement</h3>
+        <span>${eData.monthTitle} &bull; Period: ${eData.fromDate} to ${eData.toDate}</span>
+      </div>
+      <div class="rep-logo">${getLogoHtml()}</div>
+    </div>
+
+    <div class="kpi-strip-4">
+      <div class="kpi-item">
+        <div class="k-lbl">Total Energy Consumption</div>
+        <div class="k-val">${eData.totalEnergyCons.toLocaleString()} kWh</div>
+      </div>
+      <div class="kpi-item orange">
+        <div class="k-lbl">Total Energy Cost (৳ ${eData.rate}/kWh)</div>
+        <div class="k-val">৳ ${eData.totalEnergyCost.toLocaleString()}</div>
+      </div>
+      <div class="kpi-item">
+        <div class="k-lbl">Total Production (MWH)</div>
+        <div class="k-val">${eData.prodMwh.toLocaleString()} MWH</div>
+      </div>
+      <div class="kpi-item orange">
+        <div class="k-lbl">Per Unit Cost (Tk / kWh)</div>
+        <div class="k-val">৳ ${eData.costPerKwh} / kWh</div>
+      </div>
+    </div>
+
+    <table class="gas-a4-table">
+      <thead>
+        <tr>
+          <th class="grp-gen">Date</th>
+          <th class="grp-gen">Time</th>
+          <th class="grp-cost">Previous Meter Reading (kWh)</th>
+          <th class="grp-cost">Present Meter Reading (kWh)</th>
+          <th class="grp-dept">Day Consumption (kWh)</th>
+          <th class="grp-sum">Monthly Consumption (kWh)</th>
+          <th class="grp-gen">Remarks</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${eData.rows.map(r => `
+          <tr>
+            <td class="col-highlight">${r.date}</td>
+            <td>${r.time}</td>
+            <td>${r.prev > 0 ? r.prev.toLocaleString() : '0'}</td>
+            <td>${r.pres > 0 ? r.pres.toLocaleString() : '0'}</td>
+            <td class="col-highlight">${r.dayCons > 0 ? r.dayCons.toLocaleString() : '0'}</td>
+            <td class="col-sum-cell">${r.monthCons > 0 ? r.monthCons.toLocaleString() : '0'}</td>
+            <td style="text-align:left; padding-left:8px;">${r.remarks || ''}</td>
+          </tr>
+        `).join("")}
+        <tr class="total-row">
+          <td colspan="4" style="text-align:right; padding-right:10px;">TOTAL MONTHLY ENERGY CONSUMPTION & COST:</td>
+          <td>${eData.totalEnergyCons.toLocaleString()} kWh</td>
+          <td style="color:#9a3412;">৳ ${eData.totalEnergyCost.toLocaleString()}</td>
+          <td>Unit Cost: ৳ ${eData.costPerKwh}/kWh</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="rep-footer">
+      <div class="sig-line">Prepared & Entry by (Emon)</div>
+      <div class="sig-line">Checked By</div>
+      <div class="sig-line">Re-checked By</div>
+      <div class="sig-line">Approved By (Head of Utility)</div>
+    </div>
+    <div class="rep-creator-faint-left"> </div>`;
+}
+
+function buildEnergyReport() {
+  document.body.classList.remove("print-mode-separate", "print-mode-combined");
+  document.body.classList.add("print-mode-gas-a4");
+
+  const eData = computeEnergyData();
+  document.getElementById("energy-report-output").innerHTML = `
+    <div class="gas-report-page">${createEnergyReportPageHtml(eData)}</div>
+  `;
+  document.getElementById("energy-report-container").style.display = "block";
+  if (typeof saveCurrentSectionData === "function") {
+    saveCurrentSectionData("energy", true);
+  }
+  document.getElementById("energy-report-container").scrollIntoView({ behavior: "smooth" });
+}
+
+function printEnergyA4Format() {
+  if (typeof getEffectivePermissions === "function" && typeof currentActiveUser !== "undefined") {
+    if (!getEffectivePermissions(currentActiveUser).canDownload) {
+      alert(currentLang === "bn" ? "ডাউনলোড পারমিশন চালু নেই।" : "Download permission is not enabled.");
+      return;
+    }
+  }
+  buildEnergyReport();
+  setTimeout(() => window.print(), 250);
+}
+
+function downloadEnergyExcelSheet() {
+  if (typeof getEffectivePermissions === "function" && typeof currentActiveUser !== "undefined") {
+    if (!getEffectivePermissions(currentActiveUser).canDownloadExcel) {
+      alert(currentLang === "bn" ? "এক্সেল ডাউনলোড পারমিশন চালু নেই।" : "Excel Download permission is not enabled.");
+      return;
+    }
+  }
+  const eData = computeEnergyData();
+  const rows = [
+    [`P.N. COMPOSITE LTD. - ${eData.sectionName} Statement`, eData.monthTitle],
+    ["Section", eData.sectionName, "Period", `${eData.fromDate} to ${eData.toDate}`, "Total Energy Consumption (kWh)", eData.totalEnergyCons, "Total Energy Cost (Tk)", eData.totalEnergyCost],
+    ["Total Production (MWH)", eData.prodMwh, "Per Unit Cost (Tk/kWh)", eData.costPerKwh],
+    [],
+    ["Date", "Time", "Previous Meter Reading (kWh)", "Present Meter Reading (kWh)", "Day Consumption (kWh)", "Monthly Consumption (kWh)", "Remarks"],
+    ...eData.rows.map(r => [r.date, r.time, r.prev, r.pres, r.dayCons, r.monthCons, r.remarks])
+  ];
+  const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  const safeSec = eData.sectionName.replace(/[^a-zA-Z0-9]+/g, "_");
+  a.download = `PN_Composite_${safeSec}_${eData.monthVal}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+  
 /* ================= FIRESTORE REPLACE-BY-DATE SAVE & SAVED VIEWER ================= */
 let autoSaveTimer = null;
 
