@@ -1127,6 +1127,7 @@
       <button type="button" class="drawer-item" id="nav-generator" onclick="navigateSection('generator', this)" data-i18n="navGenerator">Generator</button>
       <button type="button" class="drawer-item" id="nav-boiler" onclick="navigateSection('boiler', this)" data-i18n="navBoiler">Boiler</button>
       <button type="button" class="drawer-item" id="nav-gas" onclick="navigateSection('gas', this)" data-i18n="navGas">Gas Consumption</button>
+      <button type="button" class="drawer-item" id="nav-energy" onclick="navigateSection('energy', this)" data-i18n="navEnergy">Energy Consumption</button>
       <button type="button" class="drawer-item" id="nav-saved" onclick="navigateSection('saved', this)" data-i18n="navSaved">Saved Data</button>
       <button type="button" class="drawer-item" id="nav-admin" onclick="navigateSection('admin', this)" data-i18n="navAdmin">Admin Panel</button>
       <a class="drawer-item" href="https://pn.esimsol.com/Auth/Login" target="_blank" rel="noopener noreferrer">PN Erp ↗</a>
@@ -1161,6 +1162,7 @@
           <button type="button" class="btn btn-accent" id="homeBtnBoiler" onclick="navigateSection('boiler')" data-i18n="navBoiler">Boiler</button>
           <button type="button" class="btn btn-combined" id="homeBtnCompressor" onclick="navigateSection('compressor')" data-i18n="navCompressor">Air Compressor</button>
           <button type="button" class="btn btn-primary" id="homeBtnGas" onclick="navigateSection('gas')" data-i18n="navGas">Gas Consumption</button>
+          <button type="button" class="btn btn-primary" id="homeBtnEnergy" onclick="navigateSection('energy')" data-i18n="navEnergy">Energy Consumption</button>
           <button type="button" class="btn btn-save" id="homeBtnSaved" onclick="navigateSection('saved')" data-i18n="navSaved">Saved Data</button>
           <button type="button" class="btn btn-excel" id="homeBtnAdmin" onclick="navigateSection('admin')" data-i18n="navAdmin">Admin Panel</button>
         </div>
@@ -1423,12 +1425,94 @@
           <button type="button" class="shift-tab" id="stab-compressor" onclick="renderSavedCategory('compressor', this)" data-i18n="navCompressor">Air Compressor</button>
           <button type="button" class="shift-tab" id="stab-boiler" onclick="renderSavedCategory('boiler', this)" data-i18n="navBoiler">Boiler</button>
           <button type="button" class="shift-tab" id="stab-gas" onclick="renderSavedCategory('gas', this)" data-i18n="navGas">Gas Consumption</button>
+          <button type="button" class="shift-tab" id="stab-energy" onclick="renderSavedCategory('energy', this)" data-i18n="navEnergy">Energy Consumption</button>
         </div>
         <div id="savedDataListContainer"></div>
         <div id="savedFullReportViewer" class="saved-report-viewer" style="display:none;"></div>
       </div>
     </div>
 
+        <!-- ================= ENERGY CONSUMPTION VIEW ================= -->
+    <div id="view-energy" style="display:none;">
+      <div class="control-card no-print">
+        <div class="top-controls">
+          <div class="meta-inputs">
+            <div class="input-group">
+              <label data-i18n="energySectionLbl">Select Section</label>
+              <select id="energySectionSelect" onchange="onEnergySectionChange(); triggerEnergyAutoSave();">
+                <option value="RMG Entergy Consumption">RMG Entergy Consumption</option>
+                <option value="Boiler Entergy Consumption">Boiler Entergy Consumption</option>
+                <option value="Knitting Entergy Consumption">Knitting Entergy Consumption</option>
+                <option value="Air Compressor Entergy Consumption">Air Compressor Entergy Consumption</option>
+                <option value="Finishing Unit -1 Entergy Consumption (O.F.S.T)">Finishing Unit -1 Entergy Consumption (O.F.S.T)</option>
+                <option value="Dyeing Unit-1 Entergy Consumption">Dyeing Unit-1 Entergy Consumption</option>
+                <option value="New Dyeing Building Entergy Consumption">New Dyeing Building Entergy Consumption</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label data-i18n="energyMonthLbl">Billing Month</label>
+              <input type="month" id="energyMonth" value="2026-11" onchange="onEnergyMonthChange(); triggerEnergyAutoSave();">
+            </div>
+            <div class="input-group">
+              <label data-i18n="energyRateLbl">Electricity Rate (Tk/kWh)</label>
+              <input type="number" step="0.01" id="energyUnitRate" value="11.50" oninput="recalcEnergyConsumption(); triggerEnergyAutoSave();">
+            </div>
+            <div class="input-group">
+              <label data-i18n="energyFromDateLbl">From Date (1–30)</label>
+              <input type="date" id="energyFromDate" value="2026-11-01" onchange="triggerEnergyAutoSave()">
+            </div>
+            <div class="input-group">
+              <label data-i18n="energyToDateLbl">To Date (1–30)</label>
+              <input type="date" id="energyToDate" value="2026-11-30" onchange="triggerEnergyAutoSave()">
+            </div>
+          </div>
+          <div>
+            <span class="company-badge" id="energyEntryBadgeText" data-i18n="energyEntryBadge">Energy Consumption Entry Sheet (Auto Previous Reading & Monthly Cumulative)</span>
+          </div>
+        </div>
+
+        <div class="summary-grid">
+          <div class="metric-input-card">
+            <label data-i18n="totEnergyConsAuto">Total Energy Consumption (kWh Auto)</label>
+            <input type="number" id="energy_total_cons_auto" value="0" readonly>
+          </div>
+          <div class="metric-input-card">
+            <label data-i18n="totEnergyCostAuto">Total Energy Cost (Tk Auto)</label>
+            <input type="number" id="energy_total_cost_auto" value="0" readonly>
+          </div>
+          <div class="metric-input-card">
+            <label data-i18n="totEnergyProdMwhLbl">Total Production (MWH)</label>
+            <input type="number" step="any" id="energy_total_prod_mwh" value="0" oninput="recalcEnergyConsumption(); triggerEnergyAutoSave();">
+          </div>
+          <div class="metric-input-card">
+            <label data-i18n="totEnergyCostKwhAuto">Avg. Cost per Unit (Tk/kWh Auto)</label>
+            <input type="number" id="energy_cost_per_kwh_auto" value="0.00" readonly>
+          </div>
+        </div>
+
+        <div class="table-wrapper" id="energy-grid-container"></div>
+
+        <div class="btn-bar">
+          <button type="button" class="btn btn-reset perm-reset-btn" onclick="resetSectionEntries('energy')" data-i18n="resetEntryBtn">↺ Reset Entry</button>
+          <button type="button" class="btn btn-save" onclick="saveCurrentSectionData('energy', false)" data-i18n="saveBtn">Save Data</button>
+          <button type="button" class="btn btn-excel perm-excel-btn" onclick="downloadEnergyExcelSheet()" data-i18n="downloadExcelBtn">Download Excel Sheet</button>
+          <button type="button" class="btn btn-primary" onclick="buildEnergyReport()" data-i18n="submitReportBtn">Submit & Generate Report</button>
+          <button type="button" class="btn btn-accent perm-download-btn" onclick="printEnergyA4Format()" data-i18n="downloadPdfBtn">Download / Print PDF</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= ENERGY CONSUMPTION A4 REPORT SECTION ================= -->
+    <div id="energy-report-container">
+      <div class="no-print perm-report-bar" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid #e2e8f0;">
+        <span style="font-weight:700; color:var(--brand-dark); font-size:13px;" data-i18n="energyPreviewReady">Energy Consumption A4 Report Preview Ready</span>
+        <div class="perm-download-group" style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn btn-accent perm-download-btn" style="padding:8px 14px; font-size:12px;" onclick="printEnergyA4Format()" data-i18n="downloadPdfBtn">Download / Print PDF</button>
+        </div>
+      </div>
+      <div id="energy-report-output"></div>
+    </div>
+    
     <!-- ================= GENERATOR VIEW ================= -->
     <div id="view-generator">
       <div class="control-card no-print">
