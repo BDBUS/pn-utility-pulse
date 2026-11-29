@@ -1,487 +1,672 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>P.N. Composite Ltd. — Utility & Maintenance Hub</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-  <style>
-    @page { size: A4 portrait; margin: 12mm; }
-    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; }
-    .status-running { color: #15803d; font-weight: 700; }
-    .status-stopped { color: #b91c1c; font-weight: 700; }
-    .nav-btn.active { background-color: #0284c7; color: #ffffff; }
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #ffffff; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P.N. Composite Ltd. - Utility & Maintenance System</title>
+<style>
+  :root {
+    --primary: #0f2942;
+    --secondary: #1e56a0;
+    --accent: #00a8cc;
+    --bg: #f4f7fa;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --green: #15803d;
+    --green-bg: #dcfce7;
+    --red: #b91c1c;
+    --red-bg: #fee2e2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); line-height: 1.5; }
+
+  /* Header & Menu Bar */
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: #fff;
+    padding: 12px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+  }
+  .header-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.3px; }
+  .brand span { font-size: 0.78rem; opacity: 0.85; display: block; }
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn {
+    border: none;
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-light { background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+  .btn-light:hover { background: rgba(255,255,255,0.25); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { filter: brightness(1.08); }
+  .btn-primary { background: var(--secondary); color: #fff; }
+  .btn-success { background: var(--green); color: #fff; }
+
+  /* Nav Menu Bar */
+  nav.menu-bar {
+    max-width: 1400px;
+    margin: 10px auto 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-top: 1px solid rgba(255,255,255,0.15);
+    padding-top: 10px;
+  }
+  .nav-btn {
+    background: rgba(255,255,255,0.1);
+    color: #e2e8f0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+  .nav-btn.active { background: #fff; color: var(--primary); font-weight: 700; }
+
+  /* Container */
+  .container {
+    max-width: 1400px;
+    margin: 20px auto;
+    padding: 0 16px 40px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-title { font-size: 1rem; font-weight: 700; color: var(--primary); }
+
+  /* Grid & Inputs */
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  input, select {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    background: #fff;
+    color: var(--text);
+  }
+  input:focus, select:focus { outline: none; border-color: var(--secondary); }
+
+  /* Tables */
+  .table-wrap { width: 100%; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 760px; }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: center; }
+  th { background: #f1f5f9; color: var(--primary); font-weight: 700; }
+  td input { padding: 5px 6px; font-size: 0.8rem; text-align: right; min-width: 72px; }
+  td select { padding: 5px 6px; font-size: 0.8rem; min-width: 85px; }
+  .status-running { color: var(--green) !important; font-weight: 700 !important; background: var(--green-bg); }
+  .status-stopped { color: var(--red) !important; font-weight: 700 !important; background: var(--red-bg); }
+  .calc-cell { font-weight: 600; background: #f8fafc; text-align: right; }
+  .total-row td { background: #eef2ff; font-weight: 700; color: var(--primary); }
+
+  /* Upcoming Box */
+  .upcoming-box {
+    text-align: center;
+    padding: 48px 20px;
+    border: 2px dashed #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+  }
+  .upcoming-badge {
+    display: inline-block;
+    background: #e0f2fe;
+    color: #0369a1;
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .upcoming-box h3 { font-size: 1.25rem; color: var(--primary); margin-bottom: 6px; }
+  .upcoming-box p { color: var(--muted); font-size: 0.9rem; }
+
+  .hidden { display: none !important; }
+  .footer-note { text-align: center; font-size: 0.78rem; color: var(--muted); margin-top: 24px; }
+
+  @media print {
+    header, .no-print { display: none !important; }
+    body { background: #fff; }
+    .card { box-shadow: none; border: 1px solid #ccc; }
+  }
+</style>
 </head>
 <body>
-  <!-- Top Navbar -->
-  <header class="bg-slate-900 text-white shadow sticky top-0 z-30 no-print">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-sky-600 flex items-center justify-center font-bold text-lg">PN</div>
-        <div>
-          <h1 id="app-title" class="text-base sm:text-lg font-bold leading-tight">P.N. Composite Ltd. Utility Hub</h1>
-          <p id="app-subtitle" class="text-xs text-slate-400">Maintenance & Utility Department — Generator, Boiler, Air Compressor</p>
-        </div>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <h1 id="appTitle">P.N. COMPOSITE LTD. — UTILITY & MAINTENANCE</h1>
+      <span id="appSubtitle">Ambag, Konabari, Gazipur | Real-Time Shift & Cost Report</span>
+    </div>
+    <div class="controls-bar no-print">
+      <span id="fbStatus" style="font-size:0.75rem; padding:4px 8px; border-radius:4px; background:rgba(255,255,255,0.14);">Firebase: Ready</span>
+      <button class="btn btn-light" onclick="toggleLanguage()" id="langBtn">বাংলা</button>
+      <button class="btn btn-accent" onclick="saveToFirebase()" id="saveBtn">Save / Sync</button>
+      <button class="btn btn-light" onclick="window.print()" id="printBtn">Print / PDF</button>
+    </div>
+  </div>
+
+  <nav class="menu-bar no-print" id="mainMenu">
+    <button class="nav-btn active" data-tab="generator" onclick="switchTab('generator')" id="navGenerator">Generator Report</button>
+    <button class="nav-btn" data-tab="boiler" onclick="switchTab('boiler')" id="navBoiler">Boiler Log</button>
+    <button class="nav-btn" data-tab="compressor" onclick="switchTab('compressor')" id="navCompressor">Air Compressor</button>
+    <button class="nav-btn" data-tab="energy" onclick="switchTab('energy')" id="navEnergy">Energy Consumption</button>
+  </nav>
+</header>
+
+<div class="container">
+  <!-- Common Shift Info -->
+  <div class="card no-print">
+    <div class="grid-4">
+      <div>
+        <label id="lblDate">Date</label>
+        <input type="date" id="reportDate">
       </div>
-
-      <nav class="flex flex-wrap items-center gap-1.5" id="main-nav">
-        <button data-page="generator" class="nav-btn active px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 transition" onclick="switchPage('generator')">
-          <span data-i18n="nav_gen">Generator</span>
-        </button>
-        <button data-page="boiler" class="nav-btn px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 transition" onclick="switchPage('boiler')">
-          <span data-i18n="nav_boiler">Boiler</span>
-        </button>
-        <button data-page="compressor" class="nav-btn px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 transition" onclick="switchPage('compressor')">
-          <span data-i18n="nav_comp">Air Compressor</span>
-        </button>
-        <button data-page="energy" class="nav-btn px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 transition" onclick="switchPage('energy')">
-          <span data-i18n="nav_energy">Energy Consumption</span>
-        </button>
-      </nav>
-
-      <div class="flex items-center gap-2">
-        <span id="sync-status" class="text-xs px-2 py-1 rounded bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">Firebase Ready</span>
-        <button id="lang-toggle" onclick="toggleLanguage()" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-sky-600 hover:bg-sky-500 transition">
-          বাংলা / EN
-        </button>
+      <div>
+        <label id="lblShift">Shift</label>
+        <select id="reportShift">
+          <option value="Day Shift (A)">Day Shift (A)</option>
+          <option value="Evening Shift (B)">Evening Shift (B)</option>
+          <option value="Night Shift (C)">Night Shift (C)</option>
+        </select>
+      </div>
+      <div>
+        <label id="lblOperator">Duty Operator</label>
+        <input type="text" id="dutyOperator" placeholder="Operator Name">
+      </div>
+      <div>
+        <label id="lblRates">Unit Rates (DG Tk/Ltr | NG Tk/M³)</label>
+        <div style="display:flex; gap:6px;">
+          <input type="number" step="0.01" id="dgRate" value="109" title="DG Cost per Liter (Tk)" oninput="recalculateAll()">
+          <input type="number" step="0.01" id="ngRate" value="30" title="NG Cost per M³ (Tk)" oninput="recalculateAll()">
+        </div>
       </div>
     </div>
-  </header>
+  </div>
 
-  <!-- Main Content Container -->
-  <main class="max-w-7xl mx-auto p-4 space-y-6">
-
-    <!-- ==================== GENERATOR REPORT PAGE ==================== -->
-    <section id="page-generator" class="page-section space-y-6">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5">
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-          <div>
-            <h2 class="text-lg sm:text-xl font-bold text-slate-800" data-i18n="gen_report_title">Generator Shift & Cost Report</h2>
-            <p class="text-xs text-slate-500" data-i18n="gen_report_desc">Hourly Fuel Consumption & Cost (Tk) and Department-wise Shift Cost Summary</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 no-print">
-            <input type="date" id="report-date" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm" />
-            <select id="report-shift" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm">
-              <option value="Day Shift">Day Shift</option>
-              <option value="Night Shift">Night Shift</option>
-            </select>
-            <button onclick="addSampleRow()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-medium">
-              + Add Row
-            </button>
-            <button onclick="exportGeneratorPDF()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-medium">
-              Export A4 PDF
-            </button>
-            <button onclick="exportGeneratorExcel()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-medium">
-              Export Excel
-            </button>
-          </div>
-        </div>
-
-        <!-- Fuel Rate Inputs -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200 mb-5 text-xs sm:text-sm no-print">
-          <div>
-            <label class="block text-slate-600 font-medium mb-1">DG Rate (Tk / Ltr)</label>
-            <input type="number" step="0.01" id="dg-rate" value="109" oninput="recalculateAll()" class="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white" />
-          </div>
-          <div>
-            <label class="block text-slate-600 font-medium mb-1">NG Rate (Tk / M³)</label>
-            <input type="number" step="0.01" id="ng-rate" value="30" oninput="recalculateAll()" class="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white" />
-          </div>
-          <div>
-            <label class="block text-slate-600 font-medium mb-1">Total Shift kWh</label>
-            <input type="number" step="0.01" id="total-kwh" value="12000" oninput="recalculateAll()" class="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white" />
-          </div>
-          <div>
-            <label class="block text-slate-600 font-medium mb-1">Cloud Sync</label>
-            <button onclick="syncWithFirebase()" class="w-full py-1.5 px-3 rounded bg-sky-600 hover:bg-sky-500 text-white font-medium">
-              Save to Firebase
-            </button>
-          </div>
-        </div>
-
-        <!-- Hourly Fuel Consumption & Cost (Tk) Table -->
-        <div class="mb-6">
-          <h3 class="text-sm sm:text-base font-bold text-slate-800 mb-2 flex items-center justify-between">
-            <span data-i18n="fuel_cost_title">Fuel Consumption & Cost (Tk)</span>
-            <span class="text-xs font-normal text-slate-500">DG (Ltr), DG Cost, NG (M³), NG Cost, Total Cost</span>
-          </h3>
-          <div class="overflow-x-auto border border-slate-200 rounded-lg">
-            <table id="fuel-cost-table" class="w-full text-xs sm:text-sm text-left border-collapse">
-              <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
-                <tr>
-                  <th class="py-2.5 px-3">Hour / Unit</th>
-                  <th class="py-2.5 px-3">Status</th>
-                  <th class="py-2.5 px-3">Load (kW)</th>
-                  <th class="py-2.5 px-3">DG (Ltr)</th>
-                  <th class="py-2.5 px-3">DG Cost (Tk)</th>
-                  <th class="py-2.5 px-3">NG (M³)</th>
-                  <th class="py-2.5 px-3">NG Cost (Tk)</th>
-                  <th class="py-2.5 px-3">Total Cost (Tk)</th>
-                </tr>
-              </thead>
-              <tbody id="fuel-cost-tbody" class="divide-y divide-slate-200"></tbody>
-              <tfoot id="fuel-cost-tfoot" class="bg-slate-50 font-bold text-slate-800 border-t-2 border-slate-300"></tfoot>
-            </table>
-          </div>
-        </div>
-
-        <!-- Department-wise Shift Cost Summary -->
-        <div>
-          <h3 class="text-sm sm:text-base font-bold text-slate-800 mb-2" data-i18n="dept_summary_title">
-            Department - wise shift cost summary
-          </h3>
-          <div class="overflow-x-auto border border-slate-200 rounded-lg">
-            <table id="dept-summary-table" class="w-full text-xs sm:text-sm text-left border-collapse">
-              <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
-                <tr>
-                  <th class="py-2.5 px-3">Department</th>
-                  <th class="py-2.5 px-3">kWh Share (%)</th>
-                  <th class="py-2.5 px-3">NG Cost (Tk)</th>
-                  <th class="py-2.5 px-3">DG Cost (Tk)</th>
-                  <th class="py-2.5 px-3">Total Cost (Tk)</th>
-                </tr>
-              </thead>
-              <tbody id="dept-summary-tbody" class="divide-y divide-slate-200"></tbody>
-              <tfoot id="dept-summary-tfoot" class="bg-slate-50 font-bold text-slate-800 border-t-2 border-slate-300"></tfoot>
-            </table>
-          </div>
+  <!-- TAB 1: GENERATOR REPORT -->
+  <section id="tab-generator" class="tab-section">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title" id="genReportTitle">Generator Operational & Fuel Consumption Report</div>
+        <div class="no-print" style="display:flex; gap:8px;">
+          <button class="btn btn-primary" onclick="addGeneratorRow()" id="addGenRowBtn">+ Add Generator</button>
+          <button class="btn btn-success" onclick="recalculateAll()" id="calcBtn">Recalculate</button>
         </div>
       </div>
-    </section>
 
-    <!-- ==================== BOILER PAGE ==================== -->
-    <section id="page-boiler" class="page-section hidden">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-        <h2 class="text-lg font-bold text-slate-800 mb-2">Boiler Section</h2>
-        <p class="text-sm text-slate-600">Natural Gas, LPG & EG Boiler operational log module preserved.</p>
+      <div class="table-wrap">
+        <table id="generatorTable">
+          <thead>
+            <tr>
+              <th rowspan="2" id="thGenName">Generator Unit</th>
+              <th rowspan="2" id="thStatus">Status</th>
+              <th rowspan="2" id="thLoadKw">Load (kW)</th>
+              <th rowspan="2" id="thKwh">Output (kWh)</th>
+              <th colspan="5" id="thFuelCostGroup">Fuel Consumption &amp; Cost (Tk)</th>
+            </tr>
+            <tr>
+              <th id="thDgLtr">DG (Ltr)</th>
+              <th id="thDgCost">DG Cost</th>
+              <th id="thNgM3">NG (M³)</th>
+              <th id="thNgCost">NG Cost</th>
+              <th id="thTotalCost">Total Cost</th>
+            </tr>
+          </thead>
+          <tbody id="generatorTbody"></tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td colspan="2" id="lblGenTotal">Total</td>
+              <td id="genTotalKw">0.00</td>
+              <td id="genTotalKwh">0.00</td>
+              <td id="genTotalDgLtr">0.00</td>
+              <td id="genTotalDgCost">0.00</td>
+              <td id="genTotalNgM3">0.00</td>
+              <td id="genTotalNgCost">0.00</td>
+              <td id="genGrandTotalCost">0.00</td>
+            </tr>
+          </tfoot>
+        </table>
       </div>
-    </section>
+    </div>
 
-    <!-- ==================== AIR COMPRESSOR PAGE ==================== -->
-    <section id="page-compressor" class="page-section hidden">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-        <h2 class="text-lg font-bold text-slate-800 mb-2">Air Compressor Section</h2>
-        <p class="text-sm text-slate-600">Air Compressor log sheet & pressure monitoring module preserved.</p>
+    <!-- Department - wise shift cost summary -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title" id="deptSummaryTitle">Department - wise shift cost summary</div>
+        <div class="no-print">
+          <button class="btn btn-primary" onclick="addDeptRow()" id="addDeptBtn">+ Add Department</button>
+        </div>
       </div>
-    </section>
 
-    <!-- ==================== ENERGY CONSUMPTION PAGE ==================== -->
-    <section id="page-energy" class="page-section hidden">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-8 text-center space-y-3">
-        <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-sky-100 text-sky-600 font-bold text-xl">⚡</div>
-        <h2 class="text-xl sm:text-2xl font-bold text-slate-800" data-i18n="energy_page_title">Energy Consumption</h2>
-        <p class="text-sm sm:text-base font-semibold text-amber-600" data-i18n="energy_upcoming">
-          energy consumption upcoming
-        </p>
-        <p class="text-xs text-slate-500 max-w-md mx-auto" data-i18n="energy_note">
-          This section is reserved for upcoming Energy Consumption tracking and analytics.
-        </p>
+      <div class="table-wrap">
+        <table id="deptSummaryTable">
+          <thead>
+            <tr>
+              <th id="thDept">Department</th>
+              <th id="thKwhShare">kWh Share</th>
+              <th id="thDeptNgCost">NG Cost</th>
+              <th id="thDeptDgCost">DG Cost</th>
+              <th id="thDeptTotalCost">Total Cost</th>
+            </tr>
+          </thead>
+          <tbody id="deptSummaryTbody"></tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td id="lblDeptTotal">Total</td>
+              <td id="deptTotalKwh">0.00</td>
+              <td id="deptTotalNgCost">0.00</td>
+              <td id="deptTotalDgCost">0.00</td>
+              <td id="deptGrandTotalCost">0.00</td>
+            </tr>
+          </tfoot>
+        </table>
       </div>
-    </section>
+    </div>
+  </section>
 
-  </main>
+  <!-- TAB 2: BOILER LOG -->
+  <section id="tab-boiler" class="tab-section hidden">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title" id="boilerTitle">Boiler Operational Log</div>
+      </div>
+      <div class="grid-4">
+        <div><label>Steam Pressure (Bar)</label><input type="number" step="0.1" id="boilerPressure" placeholder="0.0"></div>
+        <div><label>Steam Flow (Ton/Hr)</label><input type="number" step="0.1" id="boilerFlow" placeholder="0.0"></div>
+        <div><label>Feed Water Temp (°C)</label><input type="number" step="0.1" id="boilerTemp" placeholder="0.0"></div>
+        <div><label>Boiler Status</label>
+          <select id="boilerStatus" onchange="applySelectStatus(this)">
+            <option value="Running">Running</option>
+            <option value="Stopped">Stopped</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  <!-- Firebase SDK (Preserved Config Structure) -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  <!-- TAB 3: AIR COMPRESSOR -->
+  <section id="tab-compressor" class="tab-section hidden">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title" id="compTitle">Air Compressor Log Sheet</div>
+      </div>
+      <div class="grid-4">
+        <div><label>Line Pressure (Bar)</label><input type="number" step="0.1" id="compPressure" placeholder="0.0"></div>
+        <div><label>Current (Amp)</label><input type="number" step="0.1" id="compAmp" placeholder="0.0"></div>
+        <div><label>Dew Point (°C)</label><input type="number" step="0.1" id="compDew" placeholder="0.0"></div>
+        <div><label>Compressor Status</label>
+          <select id="compStatus" onchange="applySelectStatus(this)">
+            <option value="Running">Running</option>
+            <option value="Stopped">Stopped</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    const firebaseConfig = {
-      apiKey: "YOUR_FIREBASE_API_KEY",
-      authDomain: "pn-composite-utility-6a495.firebaseapp.com",
-      projectId: "pn-composite-utility-6a495",
-      storageBucket: "pn-composite-utility-6a495.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
-    };
+  <!-- TAB 4: ENERGY CONSUMPTION (UPCOMING) -->
+  <section id="tab-energy" class="tab-section hidden">
+    <div class="card">
+      <div class="upcoming-box">
+        <div class="upcoming-badge" id="energyBadge">UPCOMING MODULE</div>
+        <h3 id="energyHeading">Energy Consumption — Upcoming</h3>
+        <p id="energyDesc">Energy Consumption module will be added here in a future update.</p>
+      </div>
+    </div>
+  </section>
 
-    let db = null;
-    try {
-      const app = initializeApp(firebaseConfig);
-      db = getFirestore(app);
-    } catch (e) {
-      console.warn("Firebase init notice:", e.message);
+  <div class="footer-note" id="footerNote">P.N. Composite Ltd. Utility &amp; Maintenance System | A4 Print &amp; Sync Ready</div>
+</div>
+
+<!-- Firebase SDKs (Compat) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+  // Preserve Firebase config & initialization
+  const firebaseConfig = window.__FIREBASE_CONFIG__ || {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "pn-composite-utility-6a495",
+    storageBucket: "YOUR_PROJECT.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  let db = null;
+  try {
+    if (!firebase.apps.length && firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+      document.getElementById("fbStatus").textContent = "Firebase: Connected";
+    } else if (firebase.apps.length) {
+      db = firebase.firestore();
+      document.getElementById("fbStatus").textContent = "Firebase: Connected";
     }
+  } catch (e) {
+    console.warn("Firebase init notice:", e);
+  }
 
-    window.syncWithFirebase = async function () {
-      const statusEl = document.getElementById("sync-status");
-      const dateVal = document.getElementById("report-date").value || new Date().toISOString().slice(0, 10);
-      const shiftVal = document.getElementById("report-shift").value;
-      try {
-        if (!db || firebaseConfig.apiKey === "YOUR_FIREBASE_API_KEY") {
-          localStorage.setItem(`pn_gen_${dateVal}_${shiftVal}`, JSON.stringify(window.generatorState));
-          statusEl.textContent = "Saved Locally";
-          return;
-        }
-        await setDoc(doc(db, "generatorReports", `${dateVal}_${shiftVal}`), {
-          ...window.generatorState,
-          updatedAt: new Date().toISOString()
-        });
-        statusEl.textContent = "Synced to Firebase";
-      } catch (err) {
-        statusEl.textContent = "Sync Pending";
-      }
-    };
-  </script>
-
-  <!-- Application Logic -->
-  <script>
-    const translations = {
-      en: {
-        nav_gen: "Generator",
-        nav_boiler: "Boiler",
-        nav_comp: "Air Compressor",
-        nav_energy: "Energy Consumption",
-        gen_report_title: "Generator Shift & Cost Report",
-        gen_report_desc: "Fuel Consumption & Cost (Tk) and Department-wise Shift Cost Summary",
-        fuel_cost_title: "Fuel Consumption & Cost (Tk)",
-        dept_summary_title: "Department - wise shift cost summary",
-        energy_page_title: "Energy Consumption",
-        energy_upcoming: "energy consumption upcoming",
-        energy_note: "This section is reserved for upcoming Energy Consumption tracking."
-      },
-      bn: {
-        nav_gen: "জেনারেটর",
-        nav_boiler: "বয়লার",
-        nav_comp: "এয়ার কম্প্রেসার",
-        nav_energy: "Energy Consumption",
-        gen_report_title: "জেনারেটর শিফট ও কস্ট রিপোর্ট",
-        gen_report_desc: "Fuel Consumption & Cost (Tk) এবং Department-wise Shift Cost Summary",
-        fuel_cost_title: "Fuel Consumption & Cost (Tk)",
-        dept_summary_title: "Department - wise shift cost summary",
-        energy_page_title: "Energy Consumption",
-        energy_upcoming: "energy consumption upcoming",
-        energy_note: "পরবর্তীতে এখানে Energy Consumption ফিচার যুক্ত করা হবে।"
-      }
-    };
-
-    let currentLang = "en";
-
-    window.generatorState = {
-      rows: [
-        { hour: "06:00 - 07:00", status: "Running", loadKw: 1150, dgLtr: 0, ngM3: 310 },
-        { hour: "07:00 - 08:00", status: "Running", loadKw: 1220, dgLtr: 12, ngM3: 325 },
-        { hour: "08:00 - 09:00", status: "Stopped", loadKw: 0, dgLtr: 0, ngM3: 0 }
-      ],
-      departments: [
-        { dept: "Knitting", share: 35 },
-        { dept: "Dyeing", share: 40 },
-        { dept: "Finishing", share: 15 },
-        { dept: "Utility & Others", share: 10 }
-      ]
-    };
-
-    function toggleLanguage() {
-      currentLang = currentLang === "en" ? "bn" : "en";
-      document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const key = el.getAttribute("data-i18n");
-        if (translations[currentLang][key]) {
-          el.textContent = translations[currentLang][key];
-        }
-      });
+  // Language Dictionary
+  let currentLang = "en";
+  const i18n = {
+    en: {
+      appTitle: "P.N. COMPOSITE LTD. — UTILITY & MAINTENANCE",
+      appSubtitle: "Ambag, Konabari, Gazipur | Real-Time Shift & Cost Report",
+      langBtn: "বাংলা",
+      saveBtn: "Save / Sync",
+      printBtn: "Print / PDF",
+      navGenerator: "Generator Report",
+      navBoiler: "Boiler Log",
+      navCompressor: "Air Compressor",
+      navEnergy: "Energy Consumption",
+      genReportTitle: "Generator Operational & Fuel Consumption Report",
+      addGenRowBtn: "+ Add Generator",
+      calcBtn: "Recalculate",
+      thGenName: "Generator Unit",
+      thStatus: "Status",
+      thLoadKw: "Load (kW)",
+      thKwh: "Output (kWh)",
+      thFuelCostGroup: "Fuel Consumption & Cost (Tk)",
+      thDgLtr: "DG (Ltr)",
+      thDgCost: "DG Cost",
+      thNgM3: "NG (M³)",
+      thNgCost: "NG Cost",
+      thTotalCost: "Total Cost",
+      deptSummaryTitle: "Department - wise shift cost summary",
+      addDeptBtn: "+ Add Department",
+      thDept: "Department",
+      thKwhShare: "kWh Share",
+      thDeptNgCost: "NG Cost",
+      thDeptDgCost: "DG Cost",
+      thDeptTotalCost: "Total Cost",
+      energyBadge: "UPCOMING MODULE",
+      energyHeading: "Energy Consumption — Upcoming",
+      energyDesc: "Energy Consumption module will be added here in a future update."
+    },
+    bn: {
+      appTitle: "পি.এন. কম্পোজিট লিমিটেড — ইউটিলিটি ও মেইনটেন্যান্স",
+      appSubtitle: "আম্বাগ, কোনাবাড়ী, গাজীপুর | শিফট ও কস্ট রিপোর্ট",
+      langBtn: "English",
+      saveBtn: "সেভ / সিঙ্ক",
+      printBtn: "প্রিন্ট / পিডিএফ",
+      navGenerator: "জেনারেটর রিপোর্ট",
+      navBoiler: "বয়লার লগ",
+      navCompressor: "এয়ার কম্প্রেসর",
+      navEnergy: "Energy Consumption",
+      genReportTitle: "জেনারেটর অপারেশন ও ফুয়েল কনজাম্পশন রিপোর্ট",
+      addGenRowBtn: "+ জেনারেটর যুক্ত করুন",
+      calcBtn: "হিসাব আপডেট",
+      thGenName: "জেনারেটর ইউনিট",
+      thStatus: "স্ট্যাটাস",
+      thLoadKw: "লোড (kW)",
+      thKwh: "আউটপুট (kWh)",
+      thFuelCostGroup: "Fuel Consumption & Cost (Tk)",
+      thDgLtr: "DG (Ltr)",
+      thDgCost: "DG Cost",
+      thNgM3: "NG (M³)",
+      thNgCost: "NG Cost",
+      thTotalCost: "Total Cost",
+      deptSummaryTitle: "Department - wise shift cost summary",
+      addDeptBtn: "+ ডিপার্টমেন্ট যুক্ত করুন",
+      thDept: "Department",
+      thKwhShare: "kWh Share",
+      thDeptNgCost: "NG Cost",
+      thDeptDgCost: "DG Cost",
+      thDeptTotalCost: "Total Cost",
+      energyBadge: "আপকামিং মডিউল",
+      energyHeading: "Energy Consumption — Upcoming",
+      energyDesc: "পরবর্তীতে Energy Consumption সেকশনটি এখানে যুক্ত করা হবে।"
     }
+  };
 
-    function switchPage(pageId) {
-      document.querySelectorAll(".page-section").forEach((sec) => sec.classList.add("hidden"));
-      const target = document.getElementById(`page-${pageId}`);
-      if (target) target.classList.remove("hidden");
+  function toggleLanguage() {
+    currentLang = currentLang === "en" ? "bn" : "en";
+    const dict = i18n[currentLang];
+    Object.keys(dict).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = dict[id];
+    });
+  }
 
-      document.querySelectorAll(".nav-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.getAttribute("data-page") === pageId);
-      });
-    }
+  function switchTab(tabName) {
+    document.querySelectorAll(".tab-section").forEach(sec => sec.classList.add("hidden"));
+    const target = document.getElementById("tab-" + tabName);
+    if (target) target.classList.remove("hidden");
 
-    function addSampleRow() {
-      const nextHourNum = 9 + window.generatorState.rows.length;
-      const label = `${String(nextHourNum).padStart(2, "0")}:00 - ${String(nextHourNum + 1).padStart(2, "0")}:00`;
-      window.generatorState.rows.push({
-        hour: label,
-        status: "Running",
-        loadKw: 1100,
-        dgLtr: 0,
-        ngM3: 295
-      });
-      recalculateAll();
-    }
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.tab === tabName);
+    });
+  }
 
-    function recalculateAll() {
-      const dgRate = parseFloat(document.getElementById("dg-rate").value) || 0;
-      const ngRate = parseFloat(document.getElementById("ng-rate").value) || 0;
+  function applySelectStatus(sel) {
+    sel.classList.remove("status-running", "status-stopped");
+    if (sel.value === "Running") sel.classList.add("status-running");
+    if (sel.value === "Stopped") sel.classList.add("status-stopped");
+  }
 
-      const tbody = document.getElementById("fuel-cost-tbody");
-      const tfoot = document.getElementById("fuel-cost-tfoot");
-      tbody.innerHTML = "";
+  // Default Generator Rows
+  const defaultGenerators = [
+    { name: "MWM CG-170-16 (1500 kW)", status: "Running", kw: 1100, kwh: 1100, dgLtr: 0, ngM3: 260 },
+    { name: "CAT G-3516A", status: "Running", kw: 850, kwh: 850, dgLtr: 0, ngM3: 210 },
+    { name: "CAT G-3512E", status: "Stopped", kw: 0, kwh: 0, dgLtr: 0, ngM3: 0 },
+    { name: "CAT Rental DG", status: "Stopped", kw: 0, kwh: 0, dgLtr: 0, ngM3: 0 }
+  ];
 
-      let sumDgLtr = 0;
-      let sumDgCost = 0;
-      let sumNgM3 = 0;
-      let sumNgCost = 0;
-      let sumTotalCost = 0;
-
-      window.generatorState.rows.forEach((row, idx) => {
-        const dgLtr = parseFloat(row.dgLtr) || 0;
-        const ngM3 = parseFloat(row.ngM3) || 0;
-        const dgCost = dgLtr * dgRate;
-        const ngCost = ngM3 * ngRate;
-        const totalCost = dgCost + ngCost;
-
-        sumDgLtr += dgLtr;
-        sumDgCost += dgCost;
-        sumNgM3 += ngM3;
-        sumNgCost += ngCost;
-        sumTotalCost += totalCost;
-
-        const isRunning = String(row.status).toLowerCase() === "running";
-        const statusClass = isRunning ? "status-running" : "status-stopped";
-
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td class="py-2 px-3 font-medium">${row.hour}</td>
-          <td class="py-2 px-3">
-            <select onchange="updateRow(${idx}, 'status', this.value)" class="border border-slate-200 rounded px-1.5 py-0.5 ${statusClass}">
-              <option value="Running" ${isRunning ? "selected" : ""}>Running</option>
-              <option value="Stopped" ${!isRunning ? "selected" : ""}>Stopped</option>
-            </select>
-          </td>
-          <td class="py-2 px-3">
-            <input type="number" value="${row.loadKw}" onchange="updateRow(${idx}, 'loadKw', this.value)" class="w-20 border border-slate-200 rounded px-1.5 py-0.5" />
-          </td>
-          <td class="py-2 px-3">
-            <input type="number" step="0.01" value="${dgLtr}" onchange="updateRow(${idx}, 'dgLtr', this.value)" class="w-20 border border-slate-200 rounded px-1.5 py-0.5" />
-          </td>
-          <td class="py-2 px-3">${dgCost.toFixed(2)}</td>
-          <td class="py-2 px-3">
-            <input type="number" step="0.01" value="${ngM3}" onchange="updateRow(${idx}, 'ngM3', this.value)" class="w-20 border border-slate-200 rounded px-1.5 py-0.5" />
-          </td>
-          <td class="py-2 px-3">${ngCost.toFixed(2)}</td>
-          <td class="py-2 px-3 font-semibold text-slate-900">${totalCost.toFixed(2)}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      tfoot.innerHTML = `
-        <tr>
-          <td class="py-2.5 px-3" colspan="3">Total Fuel & Cost</td>
-          <td class="py-2.5 px-3">${sumDgLtr.toFixed(2)}</td>
-          <td class="py-2.5 px-3">${sumDgCost.toFixed(2)}</td>
-          <td class="py-2.5 px-3">${sumNgM3.toFixed(2)}</td>
-          <td class="py-2.5 px-3">${sumNgCost.toFixed(2)}</td>
-          <td class="py-2.5 px-3 text-sky-700">${sumTotalCost.toFixed(2)}</td>
-        </tr>
-      `;
-
-      renderDepartmentSummary(sumNgCost, sumDgCost, sumTotalCost);
-    }
-
-    function updateRow(index, field, value) {
-      window.generatorState.rows[index][field] =
-        field === "status" || field === "hour" ? value : parseFloat(value) || 0;
-      recalculateAll();
-    }
-
-    function renderDepartmentSummary(totalNgCost, totalDgCost, totalShiftCost) {
-      const deptTbody = document.getElementById("dept-summary-tbody");
-      const deptTfoot = document.getElementById("dept-summary-tfoot");
-      deptTbody.innerHTML = "";
-
-      let sumShare = 0;
-      let sumDeptNg = 0;
-      let sumDeptDg = 0;
-      let sumDeptTotal = 0;
-
-      window.generatorState.departments.forEach((d, i) => {
-        const share = parseFloat(d.share) || 0;
-        const ratio = share / 100;
-        const ngCost = totalNgCost * ratio;
-        const dgCost = totalDgCost * ratio;
-        const totalCost = ngCost + dgCost;
-
-        sumShare += share;
-        sumDeptNg += ngCost;
-        sumDeptDg += dgCost;
-        sumDeptTotal += totalCost;
-
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td class="py-2 px-3 font-medium">${d.dept}</td>
-          <td class="py-2 px-3">
-            <input type="number" step="0.1" value="${share}" onchange="updateDeptShare(${i}, this.value)" class="w-20 border border-slate-200 rounded px-1.5 py-0.5" />%
-          </td>
-          <td class="py-2 px-3">${ngCost.toFixed(2)}</td>
-          <td class="py-2 px-3">${dgCost.toFixed(2)}</td>
-          <td class="py-2 px-3 font-semibold">${totalCost.toFixed(2)}</td>
-        `;
-        deptTbody.appendChild(tr);
-      });
-
-      deptTfoot.innerHTML = `
-        <tr>
-          <td class="py-2.5 px-3">Total</td>
-          <td class="py-2.5 px-3">${sumShare.toFixed(1)}%</td>
-          <td class="py-2.5 px-3">${sumDeptNg.toFixed(2)}</td>
-          <td class="py-2.5 px-3">${sumDeptDg.toFixed(2)}</td>
-          <td class="py-2.5 px-3 text-sky-700">${sumDeptTotal.toFixed(2)}</td>
-        </tr>
-      `;
-    }
-
-    function updateDeptShare(index, value) {
-      window.generatorState.departments[index].share = parseFloat(value) || 0;
-      recalculateAll();
-    }
-
-    function exportGeneratorPDF() {
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-      const dateVal = document.getElementById("report-date").value || new Date().toISOString().slice(0, 10);
-      const shiftVal = document.getElementById("report-shift").value;
-
-      doc.setFontSize(14);
-      doc.text("P.N. Composite Ltd. - Generator Report", 14, 15);
-      doc.setFontSize(10);
-      doc.text(`Date: ${dateVal} | Shift: ${shiftVal}`, 14, 21);
-
-      doc.setFontSize(11);
-      doc.text("Fuel Consumption & Cost (Tk)", 14, 29);
-      doc.autoTable({
-        html: "#fuel-cost-table",
-        startY: 32,
-        styles: { fontSize: 8, cellPadding: 2 },
-        headStyles: { fillColor: [15, 23, 42] }
-      });
-
-      const nextY = doc.lastAutoTable.finalY + 10;
-      doc.setFontSize(11);
-      doc.text("Department - wise shift cost summary", 14, nextY);
-      doc.autoTable({
-        html: "#dept-summary-table",
-        startY: nextY + 3,
-        styles: { fontSize: 8, cellPadding: 2 },
-        headStyles: { fillColor: [15, 23, 42] }
-      });
-
-      doc.save(`Generator_Report_${dateVal}_${shiftVal.replace(/\s+/g, "_")}.pdf`);
-    }
-
-    function exportGeneratorExcel() {
-      const wb = XLSX.utils.book_new();
-      const wsFuel = XLSX.utils.table_to_sheet(document.getElementById("fuel-cost-table"));
-      const wsDept = XLSX.utils.table_to_sheet(document.getElementById("dept-summary-table"));
-      XLSX.utils.book_append_sheet(wb, wsFuel, "Fuel Consumption & Cost");
-      XLSX.utils.book_append_sheet(wb, wsDept, "Dept Shift Cost Summary");
-      XLSX.writeFile(wb, "PN_Composite_Generator_Report.xlsx");
-    }
-
-    document.getElementById("report-date").value = new Date().toISOString().slice(0, 10);
+  function addGeneratorRow(data = {}) {
+    const tbody = document.getElementById("generatorTbody");
+    const tr = document.createElement("tr");
+    const statusVal = data.status || "Running";
+    tr.innerHTML = `
+      <td><input type="text" class="gen-name" value="${data.name || ""}" placeholder="Generator Name" style="text-align:left;"></td>
+      <td>
+        <select class="gen-status ${statusVal === "Running" ? "status-running" : "status-stopped"}" onchange="applySelectStatus(this); recalculateAll();">
+          <option value="Running" ${statusVal === "Running" ? "selected" : ""}>Running</option>
+          <option value="Stopped" ${statusVal === "Stopped" ? "selected" : ""}>Stopped</option>
+        </select>
+      </td>
+      <td><input type="number" step="0.01" class="gen-kw" value="${data.kw ?? 0}" oninput="recalculateAll()"></td>
+      <td><input type="number" step="0.01" class="gen-kwh" value="${data.kwh ?? 0}" oninput="recalculateAll()"></td>
+      <td><input type="number" step="0.01" class="gen-dg-ltr" value="${data.dgLtr ?? 0}" oninput="recalculateAll()"></td>
+      <td class="calc-cell gen-dg-cost">0.00</td>
+      <td><input type="number" step="0.01" class="gen-ng-m3" value="${data.ngM3 ?? 0}" oninput="recalculateAll()"></td>
+      <td class="calc-cell gen-ng-cost">0.00</td>
+      <td class="calc-cell gen-total-cost">0.00</td>
+    `;
+    tbody.appendChild(tr);
     recalculateAll();
-  </script>
+  }
+
+  // Default Department Rows for Department - wise shift cost summary
+  const defaultDepartments = [
+    { dept: "Knitting", kwhShare: 650, ngCost: 0, dgCost: 0 },
+    { dept: "Dyeing", kwhShare: 800, ngCost: 0, dgCost: 0 },
+    { dept: "Finishing", kwhShare: 500, ngCost: 0, dgCost: 0 }
+  ];
+
+  function addDeptRow(data = {}) {
+    const tbody = document.getElementById("deptSummaryTbody");
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><input type="text" class="dept-name" value="${data.dept || ""}" placeholder="Department" style="text-align:left;"></td>
+      <td><input type="number" step="0.01" class="dept-kwh" value="${data.kwhShare ?? 0}" oninput="recalculateDeptSummary()"></td>
+      <td><input type="number" step="0.01" class="dept-ng-cost" value="${data.ngCost ?? 0}" oninput="recalculateDeptSummary()"></td>
+      <td><input type="number" step="0.01" class="dept-dg-cost" value="${data.dgCost ?? 0}" oninput="recalculateDeptSummary()"></td>
+      <td class="calc-cell dept-total-cost">0.00</td>
+    `;
+    tbody.appendChild(tr);
+    recalculateDeptSummary();
+  }
+
+  function recalculateAll() {
+    const dgRate = parseFloat(document.getElementById("dgRate").value) || 0;
+    const ngRate = parseFloat(document.getElementById("ngRate").value) || 0;
+
+    let totalKw = 0, totalKwh = 0, totalDgLtr = 0, totalDgCost = 0, totalNgM3 = 0, totalNgCost = 0, grandTotalCost = 0;
+
+    document.querySelectorAll("#generatorTbody tr").forEach(tr => {
+      const kw = parseFloat(tr.querySelector(".gen-kw").value) || 0;
+      const kwh = parseFloat(tr.querySelector(".gen-kwh").value) || 0;
+      const dgLtr = parseFloat(tr.querySelector(".gen-dg-ltr").value) || 0;
+      const ngM3 = parseFloat(tr.querySelector(".gen-ng-m3").value) || 0;
+
+      const dgCost = dgLtr * dgRate;
+      const ngCost = ngM3 * ngRate;
+      const rowTotal = dgCost + ngCost;
+
+      tr.querySelector(".gen-dg-cost").textContent = dgCost.toFixed(2);
+      tr.querySelector(".gen-ng-cost").textContent = ngCost.toFixed(2);
+      tr.querySelector(".gen-total-cost").textContent = rowTotal.toFixed(2);
+
+      totalKw += kw;
+      totalKwh += kwh;
+      totalDgLtr += dgLtr;
+      totalDgCost += dgCost;
+      totalNgM3 += ngM3;
+      totalNgCost += ngCost;
+      grandTotalCost += rowTotal;
+    });
+
+    document.getElementById("genTotalKw").textContent = totalKw.toFixed(2);
+    document.getElementById("genTotalKwh").textContent = totalKwh.toFixed(2);
+    document.getElementById("genTotalDgLtr").textContent = totalDgLtr.toFixed(2);
+    document.getElementById("genTotalDgCost").textContent = totalDgCost.toFixed(2);
+    document.getElementById("genTotalNgM3").textContent = totalNgM3.toFixed(2);
+    document.getElementById("genTotalNgCost").textContent = totalNgCost.toFixed(2);
+    document.getElementById("genGrandTotalCost").textContent = grandTotalCost.toFixed(2);
+
+    recalculateDeptSummary();
+  }
+
+  function recalculateDeptSummary() {
+    let sumKwh = 0, sumNg = 0, sumDg = 0, sumTotal = 0;
+
+    document.querySelectorAll("#deptSummaryTbody tr").forEach(tr => {
+      const kwhShare = parseFloat(tr.querySelector(".dept-kwh").value) || 0;
+      const ngCost = parseFloat(tr.querySelector(".dept-ng-cost").value) || 0;
+      const dgCost = parseFloat(tr.querySelector(".dept-dg-cost").value) || 0;
+      const totalCost = ngCost + dgCost;
+
+      tr.querySelector(".dept-total-cost").textContent = totalCost.toFixed(2);
+
+      sumKwh += kwhShare;
+      sumNg += ngCost;
+      sumDg += dgCost;
+      sumTotal += totalCost;
+    });
+
+    document.getElementById("deptTotalKwh").textContent = sumKwh.toFixed(2);
+    document.getElementById("deptTotalNgCost").textContent = sumNg.toFixed(2);
+    document.getElementById("deptTotalDgCost").textContent = sumDg.toFixed(2);
+    document.getElementById("deptGrandTotalCost").textContent = sumTotal.toFixed(2);
+  }
+
+  function collectPayload() {
+    const generators = [];
+    document.querySelectorAll("#generatorTbody tr").forEach(tr => {
+      generators.push({
+        name: tr.querySelector(".gen-name").value,
+        status: tr.querySelector(".gen-status").value,
+        kw: parseFloat(tr.querySelector(".gen-kw").value) || 0,
+        kwh: parseFloat(tr.querySelector(".gen-kwh").value) || 0,
+        dgLtr: parseFloat(tr.querySelector(".gen-dg-ltr").value) || 0,
+        dgCost: parseFloat(tr.querySelector(".gen-dg-cost").textContent) || 0,
+        ngM3: parseFloat(tr.querySelector(".gen-ng-m3").value) || 0,
+        ngCost: parseFloat(tr.querySelector(".gen-ng-cost").textContent) || 0,
+        totalCost: parseFloat(tr.querySelector(".gen-total-cost").textContent) || 0
+      });
+    });
+
+    const departmentSummary = [];
+    document.querySelectorAll("#deptSummaryTbody tr").forEach(tr => {
+      departmentSummary.push({
+        department: tr.querySelector(".dept-name").value,
+        kwhShare: parseFloat(tr.querySelector(".dept-kwh").value) || 0,
+        ngCost: parseFloat(tr.querySelector(".dept-ng-cost").value) || 0,
+        dgCost: parseFloat(tr.querySelector(".dept-dg-cost").value) || 0,
+        totalCost: parseFloat(tr.querySelector(".dept-total-cost").textContent) || 0
+      });
+    });
+
+    return {
+      date: document.getElementById("reportDate").value,
+      shift: document.getElementById("reportShift").value,
+      operator: document.getElementById("dutyOperator").value,
+      dgRate: parseFloat(document.getElementById("dgRate").value) || 0,
+      ngRate: parseFloat(document.getElementById("ngRate").value) || 0,
+      generators,
+      departmentSummary,
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  async function saveToFirebase() {
+    const payload = collectPayload();
+    localStorage.setItem("pn_utility_last_report", JSON.stringify(payload));
+    if (db) {
+      try {
+        const docId = (payload.date || "default") + "_" + (payload.shift || "shift").replace(/\s+/g, "_");
+        await db.collection("utility_reports").doc(docId).set(payload, { merge: true });
+        document.getElementById("fbStatus").textContent = "Firebase: Synced";
+      } catch (err) {
+        console.error(err);
+        document.getElementById("fbStatus").textContent = "Firebase: Local Saved";
+      }
+    }
+  }
+
+  // Init
+  document.getElementById("reportDate").valueAsDate = new Date();
+  defaultGenerators.forEach(g => addGeneratorRow(g));
+  defaultDepartments.forEach(d => addDeptRow(d));
+  recalculateAll();
+</script>
 </body>
 </html>
