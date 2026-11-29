@@ -4704,9 +4704,9 @@ function createReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
       <thead>
         <tr>
           <th colspan="10" class="grp-gen">Generator Load (kW) & Gas Pressure</th>
-          <th colspan="2" class="grp-cost">Hourly Cost (Tk)</th>
+          <th colspan="5" class="grp-cost">Fuel Consumption & Cost (Tk)</th>
           <th colspan="${DEPARTMENTS.length + 1}" class="grp-dept">Department-Wise Hourly Load (kW)</th>
-          <th colspan="4" class="grp-sum">Department-Wise Shift Summary</th>
+          <th colspan="5" class="grp-sum">Department-Wise Shift Cost Summary</th>
         </tr>
         <tr>
           <th class="sub-gen">Time</th>
@@ -4714,20 +4714,67 @@ function createReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
           <th class="sub-gen">GG-1</th><th class="sub-gen">GG-2</th><th class="sub-gen">GG-3</th>
           <th class="sub-gen">DG-ETP</th><th class="sub-gen">DG-Wsh</th><th class="sub-gen">DG-Rnt</th>
           <th class="sub-gen">T-kW</th>
-          <th class="sub-cost">Gas</th><th class="sub-cost">Diesel</th>
+          <th class="sub-cost">DG (Ltr)</th>
+          <th class="sub-cost">DG Cost</th>
+          <th class="sub-cost">NG (M³)</th>
+          <th class="sub-cost">NG Cost</th>
+          <th class="sub-cost">Total Cost</th>
           ${DEPARTMENTS.map(d => `<th class="sub-dept">${d.label}</th>`).join('')}
           <th class="sub-dept">T-Load</th>
-          <th class="sub-sum">Dept</th><th class="sub-sum">Load</th><th class="sub-sum">kWh</th><th class="sub-sum">Cost (Tk)</th>
+          <th class="sub-sum">Department</th>
+          <th class="sub-sum">kWh Share</th>
+          <th class="sub-sum">NG Cost</th>
+          <th class="sub-sum">DG Cost</th>
+          <th class="sub-sum">Total Cost</th>
         </tr>
       </thead>
       <tbody>`;
 
+  let sumHrDgLtr = 0;
+  let sumHrDgCost = 0;
+  let sumHrNgM3 = 0;
+  let sumHrNgCost = 0;
+  let sumHrTotalCost = 0;
+
+  let sumDeptKwhShare = 0;
+  let sumDeptNgCost = 0;
+  let sumDeptDgCost = 0;
+  let sumDeptTotalCost = 0;
+
   for (let i = 0; i < 12; i++) {
     const r = data.rows[i];
     const ratio = data.grandTotalLoad > 0 ? (r.tLoad / data.grandTotalLoad) : 0;
-    const hrGasCost = Math.round(ratio * data.ngCost);
+
+    const hrNgCost = Math.round(ratio * data.ngCost);
     const hrDgCost = Math.round(ratio * data.dgCost);
+    const hrDgLtr = r.dgLtr !== undefined ? Number(r.dgLtr) : Number((ratio * data.dgCons).toFixed(2));
+    const hrNgM3 = r.ngM3 !== undefined ? Number(r.ngM3) : Number((ratio * data.ngCons).toFixed(2));
+    const hrTotalCost = hrDgCost + hrNgCost;
+
+    sumHrDgLtr += hrDgLtr;
+    sumHrDgCost += hrDgCost;
+    sumHrNgM3 += hrNgM3;
+    sumHrNgCost += hrNgCost;
+    sumHrTotalCost += hrTotalCost;
+
     const ds = data.deptSummary[i];
+    let deptKwhShare = 0;
+    let deptNgCost = 0;
+    let deptDgCost = 0;
+    let deptTotalCost = 0;
+
+    if (ds) {
+      const shareRatio = ds.pct !== undefined ? (Number(ds.pct) / 100) : (data.grandTotalLoad > 0 ? (ds.load / data.grandTotalLoad) : 0);
+      deptKwhShare = ds.kwhShare !== undefined ? Number(ds.kwhShare) : (ds.kwh !== undefined ? Number(ds.kwh) : Math.round(shareRatio * data.totalKwh));
+      deptNgCost = ds.ngCost !== undefined ? Math.round(ds.ngCost) : Math.round(shareRatio * data.ngCost);
+      deptDgCost = ds.dgCost !== undefined ? Math.round(ds.dgCost) : Math.round(shareRatio * data.dgCost);
+      deptTotalCost = ds.totCost !== undefined ? Math.round(ds.totCost) : (deptNgCost + deptDgCost);
+
+      sumDeptKwhShare += deptKwhShare;
+      sumDeptNgCost += deptNgCost;
+      sumDeptDgCost += deptDgCost;
+      sumDeptTotalCost += deptTotalCost;
+    }
 
     html += `<tr>
       <td class="col-highlight">${r.time}</td>
@@ -4735,17 +4782,33 @@ function createReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
       <td>${r.gg1}</td><td>${r.gg2}</td><td>${r.gg3}</td>
       <td>${r.dgetp}</td><td>${r.dgwash}</td><td>${r.dgrent}</td>
       <td class="col-highlight">${r.tkw.toLocaleString()}</td>
-      <td>${hrGasCost.toLocaleString()}</td><td>${hrDgCost.toLocaleString()}</td>
+      <td>${hrDgLtr.toLocaleString()}</td>
+      <td>${hrDgCost.toLocaleString()}</td>
+      <td>${hrNgM3.toLocaleString()}</td>
+      <td>${hrNgCost.toLocaleString()}</td>
+      <td class="col-highlight" style="font-weight:700;">${hrTotalCost.toLocaleString()}</td>
       ${DEPARTMENTS.map(d => `<td>${r.dVals[d.key]}</td>`).join('')}
       <td class="col-highlight">${Math.round(r.tLoad).toLocaleString()}</td>
       ${ds ? `
         <td class="col-sum-cell" style="text-align:left; padding-left:4px;">${ds.label}</td>
-        <td class="col-sum-cell">${ds.load.toLocaleString()}</td>
-        <td class="col-sum-cell">${ds.kwh.toLocaleString()}</td>
-        <td class="col-sum-cell" style="font-weight:700; color:#9a3412;">${ds.totCost.toLocaleString()}</td>
-      ` : `<td></td><td></td><td></td><td></td>`}
+        <td class="col-sum-cell">${deptKwhShare.toLocaleString()}</td>
+        <td class="col-sum-cell">${deptNgCost.toLocaleString()}</td>
+        <td class="col-sum-cell">${deptDgCost.toLocaleString()}</td>
+        <td class="col-sum-cell" style="font-weight:700; color:#9a3412;">${deptTotalCost.toLocaleString()}</td>
+      ` : `<td></td><td></td><td></td><td></td><td></td>`}
     </tr>`;
   }
+
+  const finalDgLtr = data.dgCons !== undefined ? Number(data.dgCons) : Number(sumHrDgLtr.toFixed(2));
+  const finalNgM3 = data.ngCons !== undefined ? Number(data.ngCons) : Number(sumHrNgM3.toFixed(2));
+  const finalDgCost = data.dgCost !== undefined ? Math.round(data.dgCost) : sumHrDgCost;
+  const finalNgCost = data.ngCost !== undefined ? Math.round(data.ngCost) : sumHrNgCost;
+  const finalFuelTotalCost = finalDgCost + finalNgCost;
+
+  const finalDeptKwhShare = sumDeptKwhShare > 0 ? sumDeptKwhShare : data.totalKwh;
+  const finalDeptNgCost = sumDeptNgCost > 0 ? sumDeptNgCost : finalNgCost;
+  const finalDeptDgCost = sumDeptDgCost > 0 ? sumDeptDgCost : finalDgCost;
+  const finalDeptTotalCost = data.grandCost !== undefined ? Math.round(data.grandCost) : sumDeptTotalCost;
 
   html += `
     <tr class="total-row">
@@ -4754,18 +4817,23 @@ function createReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
       <td>${data.sumGg1.toLocaleString()}</td><td>${data.sumGg2.toLocaleString()}</td><td>${data.sumGg3.toLocaleString()}</td>
       <td>${data.sumDgetp.toLocaleString()}</td><td>${data.sumDgwash.toLocaleString()}</td><td>${data.sumDgrent.toLocaleString()}</td>
       <td>${data.sumTkw.toLocaleString()}</td>
-      <td>${data.ngCost.toLocaleString()}</td><td>${data.dgCost.toLocaleString()}</td>
+      <td>${finalDgLtr.toLocaleString()}</td>
+      <td>${finalDgCost.toLocaleString()}</td>
+      <td>${finalNgM3.toLocaleString()}</td>
+      <td>${finalNgCost.toLocaleString()}</td>
+      <td style="color:#9a3412;">৳ ${finalFuelTotalCost.toLocaleString()}</td>
       ${DEPARTMENTS.map(d => `<td>${Math.round(data.deptSums[d.key]).toLocaleString()}</td>`).join('')}
       <td>${Math.round(data.grandTotalLoad).toLocaleString()}</td>
       <td>TOTAL</td>
-      <td>${Math.round(data.grandTotalLoad).toLocaleString()}</td>
-      <td>${data.totalKwh.toLocaleString()}</td>
-      <td style="color:#9a3412;">৳ ${data.grandCost.toLocaleString()}</td>
+      <td>${finalDeptKwhShare.toLocaleString()}</td>
+      <td>${finalDeptNgCost.toLocaleString()}</td>
+      <td>${finalDeptDgCost.toLocaleString()}</td>
+      <td style="color:#9a3412;">৳ ${finalDeptTotalCost.toLocaleString()}</td>
     </tr>
     <tr class="pct-row">
-      <td colspan="12" style="text-align:right; padding-right:6px;">SHARE %:</td>
+      <td colspan="15" style="text-align:right; padding-right:6px;">SHARE %:</td>
       ${data.deptSummary.map(ds => `<td>${ds.pct}%</td>`).join('')}
-      <td>100%</td><td>SHARE</td><td>100%</td><td>100%</td><td>100%</td>
+      <td>100%</td><td>SHARE</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td>
     </tr>
   </tbody></table>
 
