@@ -1127,6 +1127,7 @@
       <button type="button" class="drawer-item" id="nav-generator" onclick="navigateSection('generator', this)" data-i18n="navGenerator">Generator</button>
       <button type="button" class="drawer-item" id="nav-boiler" onclick="navigateSection('boiler', this)" data-i18n="navBoiler">Boiler</button>
       <button type="button" class="drawer-item" id="nav-gas" onclick="navigateSection('gas', this)" data-i18n="navGas">Gas Consumption</button>
+      <button type="button" class="drawer-item" id="nav-energy" onclick="navigateSection('energy', this)" data-i18n="navEnergy">Energy Consumption</button>
       <button type="button" class="drawer-item" id="nav-saved" onclick="navigateSection('saved', this)" data-i18n="navSaved">Saved Data</button>
       <button type="button" class="drawer-item" id="nav-admin" onclick="navigateSection('admin', this)" data-i18n="navAdmin">Admin Panel</button>
       <a class="drawer-item" href="https://pn.esimsol.com/Auth/Login" target="_blank" rel="noopener noreferrer">PN Erp ↗</a>
@@ -1413,7 +1414,80 @@
       </div>
       <div id="gas-report-output"></div>
     </div>
+<!-- =============== ENERGY CONSUMPTION VIEW =============== -->
+<div id="view-energy" style="display:none;">
+  <div class="control-card no-print">
+    <div class="top-controls">
+      <div class="input-group">
+        <label data-i18n="energySectionLbl">Section</label>
+        <select id="energySectionSelect" onchange="onEnergySectionChange(); triggerEnergyAutoSave();">
+          <option value="RMG Entergy Consumption">RMG Entergy Consumption</option>
+          <option value="Boiler Entergy Consumption">Boiler Entergy Consumption</option>
+          <option value="Knitting Entergy Consumption">Knitting Entergy Consumption</option>
+          <option value="Air Compressor Entergy Consumption">Air Compressor Entergy Consumption</option>
+          <option value="Finishing Unit -1 Entergy Consumption (O.F.S.T)">Finishing Unit -1 Entergy Consumption (O.F.S.T)</option>
+          <option value="Dyeing Unit-1 Entergy Consumption">Dyeing Unit-1 Entergy Consumption</option>
+          <option value="New Dyeing Building Entergy Consumption">New Dyeing Building Entergy Consumption</option>
+        </select>
+      </div>
 
+      <div class="input-group">
+        <label data-i18n="energyMonthLbl">Billing Month</label>
+        <input type="month" id="energyMonth" value="2026-11" onchange="onEnergyMonthChange(); triggerEnergyAutoSave();">
+      </div>
+
+      <div class="input-group">
+        <label data-i18n="energyRateLbl">Electricity Rate (Tk/kWh)</label>
+        <input type="number" step="0.01" id="energyUnitRate" value="11.50" oninput="recalcEnergyConsumption(); triggerEnergyAutoSave();">
+      </div>
+
+      <div class="input-group">
+        <label data-i18n="energyFromDateLbl">From Date (1-30)</label>
+        <input type="date" id="energyFromDate" value="2026-11-01" onchange="triggerEnergyAutoSave();">
+      </div>
+
+      <div class="input-group">
+        <label data-i18n="energyToDateLbl">To Date (1-30)</label>
+        <input type="date" id="energyToDate" value="2026-11-30" onchange="triggerEnergyAutoSave();">
+      </div>
+    </div>
+
+    <span class="company-badge" data-i18n="energyEntryBadge">Energy Consumption Entry Sheet (kWh & Cost)</span>
+
+    <div class="summary-grid">
+      <div class="metric-input-card">
+        <label data-i18n="totEnergyConsAuto">Total Energy Consumption (kWh Auto)</label>
+        <input type="number" id="energy_total_cons_auto" value="0" readonly>
+      </div>
+      <div class="metric-input-card">
+        <label data-i18n="totEnergyCostAuto">Total Energy Cost (Tk Auto)</label>
+        <input type="number" id="energy_total_cost_auto" value="0" readonly>
+      </div>
+    </div>
+
+    <div class="table-wrapper" id="energy-grid-container"></div>
+
+    <div class="btn-bar">
+      <button type="button" class="btn btn-reset perm-reset-btn" onclick="resetSectionEntries('energy')" data-i18n="resetBtn">Reset</button>
+      <button type="button" class="btn btn-save" onclick="saveCurrentSectionData('energy', false)" data-i18n="saveBtn">Save</button>
+      <button type="button" class="btn btn-excel perm-excel-btn" onclick="downloadEnergyExcelSheet()" data-i18n="downloadExcel">Excel</button>
+      <button type="button" class="btn btn-primary" onclick="buildEnergyReport()" data-i18n="submitReportBtn">Generate Report</button>
+      <button type="button" class="btn btn-accent perm-download-btn" onclick="printEnergyA4Format()" data-i18n="downloadPdf">Print / PDF</button>
+    </div>
+  </div>
+
+  <!-- =============== ENERGY CONSUMPTION A4 REPORT SECTION =============== -->
+  <div id="energy-report-container" class="control-card" style="display:none; margin-top:14px;">
+    <div class="no-print perm-report-bar" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+      <span style="font-weight:700; color:var(--brand-dark); font-size:13px;" data-i18n="energyPreviewReady">Energy Consumption Report</span>
+      <div class="perm-download-group" style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button type="button" class="btn btn-accent perm-download-btn" style="padding:8px 14px; font-size:12px;" onclick="printEnergyA4Format()">Download / Print PDF</button>
+      </div>
+    </div>
+    <div id="energy-report-output"></div>
+  </div>
+</div>
+    
     <!-- ================= SAVED DATA VIEW ================= -->
     <div id="view-saved" class="no-print" style="display:none;">
       <div class="control-card">
@@ -2906,6 +2980,7 @@ function renderAdminPanel() {
               <label class="perm-chip"><input type="checkbox" ${p.canBoiler ? "checked" : ""} onchange="toggleMemberPermission('${safeEmail}', 'canBoiler', this.checked)"> Boiler</label>
               <label class="perm-chip"><input type="checkbox" ${p.canCompressor ? "checked" : ""} onchange="toggleMemberPermission('${safeEmail}', 'canCompressor', this.checked)"> Compressor</label>
               <label class="perm-chip"><input type="checkbox" ${p.canGasConsumption ? "checked" : ""} onchange="toggleMemberPermission('${safeEmail}', 'canGasConsumption', this.checked)"> Gas Consumption</label>
+              <label class="perm-chip"><input type="checkbox" ${p.canEnergyConsumption ? "checked" : ""} onchange="toggleMemberPermission('${safeEmail}', 'canEnergyConsumption', this.checked)"> Energy Consumption</label>
               <label class="perm-chip"><input type="checkbox" ${p.canSavedData ? "checked" : ""} onchange="toggleMemberPermission('${safeEmail}', 'canSavedData', this.checked)"> Saved Data</label>
               <label class="perm-chip"><input type="checkbox" ${p.canResetEntry ? "checked" : ""} onchange="toggleMemberPermission('${safeEmail}', 'canResetEntry', this.checked)"> ↺ Reset Entry</label>
               <label class="perm-chip"><input type="checkbox" ${p.canDownloadExcel ? "checked" : ""} onchange="toggleMemberPermission('${safeEmail}', 'canDownloadExcel', this.checked)"> Download Excel Sheet</label>
