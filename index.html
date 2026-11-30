@@ -4768,112 +4768,180 @@ function computeShiftMetrics(shift, hours) {
   };
 }
 
-function createReportPageHtml(shiftTitle, formattedDate, m, canvasPrefix) {
-  return `
+Function createReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
+  let html = `
     <div class="rep-header">
       <div class="rep-company">
         <h2>P.N. COMPOSITE LTD.</h2>
         <p>529, Ambag, Nilnagar, Konabari, Gazipur</p>
       </div>
       <div class="rep-title-box">
-        <h3>Daily Utility Power Generation & Distribution Report</h3>
-        <span>${shiftTitle} &bull; ${formattedDate}</span>
+        <h3>Generator & Power Distribution Hourly Analysis</h3>
+        <span>${shiftLabel} &bull; Date: ${dateStr}</span>
       </div>
       <div class="rep-logo">${getLogoHtml()}</div>
     </div>
 
     <div class="kpi-strip">
-      <div class="kpi-item"><div class="k-lbl">Total Generation</div><div class="k-val">${m.totalKwh.toLocaleString()} kWh</div></div>
-      <div class="kpi-item"><div class="k-lbl">Gas Gen / Diesel Gen</div><div class="k-val">${m.ggKwh.toLocaleString()} / ${m.dgKwh.toLocaleString()}</div></div>
-      <div class="kpi-item"><div class="k-lbl">Natural Gas / Diesel</div><div class="k-val">${m.ngCons.toLocaleString()} m³ / ${m.dgCons.toLocaleString()} L</div></div>
-      <div class="kpi-item orange"><div class="k-lbl">Per Unit Cost</div><div class="k-val">৳ ${m.unitCost} / kWh</div></div>
-      <div class="kpi-item orange"><div class="k-lbl">NG Cost / DG Cost</div><div class="k-val">৳${m.ngCost.toLocaleString()} / ৳${m.dgCost.toLocaleString()}</div></div>
-      <div class="kpi-item orange"><div class="k-lbl">Total Shift Cost</div><div class="k-val">৳ ${m.grandCost.toLocaleString()}</div></div>
+      <div class="kpi-item"><div class="k-lbl">Gas Gen. Production</div><div class="k-val">${data.ggKwh.toLocaleString()} kWh</div></div>
+      <div class="kpi-item"><div class="k-lbl">Diesel Gen. Production</div><div class="k-val">${data.dgKwh.toLocaleString()} kWh</div></div>
+      <div class="kpi-item"><div class="k-lbl">Total Energy Produced</div><div class="k-val">${data.totalKwh.toLocaleString()} kWh</div></div>
+      <div class="kpi-item"><div class="k-lbl">Fuel Consumed (NG / DG)</div><div class="k-val">${data.ngCons.toLocaleString()} m³ / ${data.dgCons.toLocaleString()} L</div></div>
+      <div class="kpi-item orange"><div class="k-lbl">Total Shift Fuel Cost</div><div class="k-val">৳ ${data.grandCost.toLocaleString()}</div></div>
+      <div class="kpi-item orange"><div class="k-lbl">Avg. Generation Cost</div><div class="k-val">৳ ${data.totalKwh > 0 ? (data.grandCost / data.totalKwh).toFixed(2) : '0.00'}/kWh</div></div>
     </div>
 
     <table class="clean-rep-table">
       <thead>
         <tr>
-          <th rowspan="2" class="grp-gen">Time</th>
-          <th colspan="2" class="grp-gen">Gas Pressure</th>
-          <th colspan="3" class="grp-gen">Gas Gen (kW)</th>
-          <th colspan="3" class="grp-gen">Diesel Gen (kW)</th>
-          <th colspan="10" class="grp-dept">Department Power Consumption (kW)</th>
-          <th rowspan="2" class="grp-sum">Total Load (kW)</th>
-          <th rowspan="2" class="grp-sum">Hourly Cost (Tk)</th>
-          <th rowspan="2" class="grp-cost">LPG</th>
+          <th colspan="10" class="grp-gen">Generator Load (kW) & Gas Pressure</th>
+          <th colspan="5" class="grp-cost">Fuel Consumption & Cost (Tk)</th>
+          <th colspan="${DEPARTMENTS.length + 1}" class="grp-dept">Department-Wise Hourly Load (kW)</th>
+          <th colspan="5" class="grp-sum">Department-Wise Shift Cost Summary</th>
         </tr>
         <tr>
+          <th class="sub-gen">Time</th>
           <th class="sub-gen">M-Bar</th><th class="sub-gen">PSI</th>
           <th class="sub-gen">GG-1</th><th class="sub-gen">GG-2</th><th class="sub-gen">GG-3</th>
-          <th class="sub-gen">DG-ETP</th><th class="sub-gen">DG-Wash</th><th class="sub-gen">DG-Rent</th>
+          <th class="sub-gen">DG-ETP</th><th class="sub-gen">DG-Wsh</th><th class="sub-gen">DG-Rnt</th>
+          <th class="sub-gen">T-kW</th>
+          <th class="sub-cost">DG (Ltr)</th>
+          <th class="sub-cost">DG Cost</th>
+          <th class="sub-cost">NG (M³)</th>
+          <th class="sub-cost">NG Cost</th>
+          <th class="sub-cost">Total Cost</th>
           ${DEPARTMENTS.map(d => `<th class="sub-dept">${d.label}</th>`).join('')}
+          <th class="sub-dept">T-Load</th>
+          <th class="sub-sum">Department</th>
+          <th class="sub-sum">kWh Share</th>
+          <th class="sub-sum">NG Cost</th>
+          <th class="sub-sum">DG Cost</th>
+          <th class="sub-sum">Total Cost</th>
         </tr>
       </thead>
-      <tbody>
-        ${m.rows.map(r => `
-          <tr>
-            <td class="col-highlight">${r.hr}</td>
-            <td>${r.mbar}</td><td>${r.psi}</td>
-            <td>${r.gg1}</td><td>${r.gg2}</td><td>${r.gg3}</td>
-            <td>${r.dgetp}</td><td>${r.dgwash}</td><td>${r.dgrent}</td>
-            ${DEPARTMENTS.map(d => `<td>${r.depts[d.key]}</td>`).join('')}
-            <td class="col-sum-cell">${r.rowTotalLoad.toLocaleString()}</td>
-            <td class="col-sum-cell">${r.rowCost.toLocaleString()}</td>
-            <td>${r.lpg}</td>
-          </tr>
-        `).join('')}
-        <tr class="total-row">
-          <td>TOTAL</td>
-          <td>${m.avgMbar}</td><td>${m.avgPsi}</td>
-          <td>${m.sumGG1.toLocaleString()}</td><td>${m.sumGG2.toLocaleString()}</td><td>${m.sumGG3.toLocaleString()}</td>
-          <td>${m.sumDGEtp.toLocaleString()}</td><td>${m.sumDGWash.toLocaleString()}</td><td>${m.sumDGRent.toLocaleString()}</td>
-          ${DEPARTMENTS.map(d => `<td>${m.deptTotals[d.key].toLocaleString()}</td>`).join('')}
-          <td>${m.totalDeptLoad.toLocaleString()}</td>
-          <td>৳ ${m.grandCost.toLocaleString()}</td>
-          <td>${m.sumLPG.toLocaleString()}</td>
-        </tr>
-        <tr class="pct-row">
-          <td>COST (Tk)</td>
-          <td colspan="2" style="color:#64748b;">Unit: ৳${m.unitCost}</td>
-          <td colspan="3" style="color:#14452f;">NG: ৳${m.ngCost.toLocaleString()}</td>
-          <td colspan="3" style="color:#b45309;">DG: ৳${m.dgCost.toLocaleString()}</td>
-          ${DEPARTMENTS.map(d => `<td style="color:#9a3412;">৳${m.deptCosts[d.key].toLocaleString()}</td>`).join('')}
-          <td>-</td>
-          <td>৳${m.grandCost.toLocaleString()}</td>
-          <td>-</td>
-        </tr>
-        <tr class="pct-row">
-          <td>SHARE (%)</td>
-          <td colspan="2">-</td>
-          <td colspan="3">${m.totalKwh > 0 ? ((m.ggKwh / m.totalKwh) * 100).toFixed(1) : 0}%</td>
-          <td colspan="3">${m.totalKwh > 0 ? ((m.dgKwh / m.totalKwh) * 100).toFixed(1) : 0}%</td>
-          ${DEPARTMENTS.map(d => `<td>${m.deptShares[d.key]}%</td>`).join('')}
-          <td>100%</td>
-          <td>-</td>
-          <td>-</td>
-        </tr>
-      </tbody>
-    </table>
+      <tbody>`;
 
-    <div class="rep-charts">
-      <div class="rep-chart-card">
-        <h4>Hourly Total Load Curve (kW)</h4>
-        <div class="canvas-wrap"><canvas id="${canvasPrefix}_line"></canvas></div>
-      </div>
-      <div class="rep-chart-card">
-        <h4>Department Load Share (%)</h4>
-        <div class="canvas-wrap"><canvas id="${canvasPrefix}_bar"></canvas></div>
-      </div>
-    </div>
+  let sumHrDgLtr = 0;
+  let sumHrDgCost = 0;
+  let sumHrNgM3 = 0;
+  let sumHrNgCost = 0;
+  let sumHrTotalCost = 0;
 
-    <div class="rep-footer">
-      <div class="sig-line">Prepared & Entry by (Emon)</div>
+  let sumDeptKwhShare = 0;
+  let sumDeptNgCost = 0;
+  let sumDeptDgCost = 0;
+  let sumDeptTotalCost = 0;
+
+  for (let i = 0; i < 12; i++) {
+    const r = data.rows[i];
+    const ratio = data.grandTotalLoad > 0 ? (r.tLoad / data.grandTotalLoad) : 0;
+
+    const hrNgCost = Math.round(ratio * data.ngCost);
+    const hrDgCost = Math.round(ratio * data.dgCost);
+    const hrDgLtr = r.dgLtr !== undefined ? Number(r.dgLtr) : Number((ratio * data.dgCons).toFixed(2));
+    const hrNgM3 = r.ngM3 !== undefined ? Number(r.ngM3) : Number((ratio * data.ngCons).toFixed(2));
+    const hrTotalCost = hrDgCost + hrNgCost;
+
+    sumHrDgLtr += hrDgLtr;
+    sumHrDgCost += hrDgCost;
+    sumHrNgM3 += hrNgM3;
+    sumHrNgCost += hrNgCost;
+    sumHrTotalCost += hrTotalCost;
+
+    const ds = data.deptSummary[i];
+    let deptKwhShare = 0;
+    let deptNgCost = 0;
+    let deptDgCost = 0;
+    let deptTotalCost = 0;
+
+    if (ds) {
+      const shareRatio = ds.pct !== undefined ? (Number(ds.pct) / 100) : (data.grandTotalLoad > 0 ? (ds.load / data.grandTotalLoad) : 0);
+      deptKwhShare = ds.kwhShare !== undefined ? Number(ds.kwhShare) : (ds.kwh !== undefined ? Number(ds.kwh) : Math.round(shareRatio * data.totalKwh));
+      deptNgCost = ds.ngCost !== undefined ? Math.round(ds.ngCost) : Math.round(shareRatio * data.ngCost);
+      deptDgCost = ds.dgCost !== undefined ? Math.round(ds.dgCost) : Math.round(shareRatio * data.dgCost);
+      deptTotalCost = ds.totCost !== undefined ? Math.round(ds.totCost) : (deptNgCost + deptDgCost);
+
+      sumDeptKwhShare += deptKwhShare;
+      sumDeptNgCost += deptNgCost;
+      sumDeptDgCost += deptDgCost;
+      sumDeptTotalCost += deptTotalCost;
+    }
+
+    html += `<tr>
+      <td class="col-highlight">${r.time}</td>
+      <td>${r.mbar}</td><td>${r.psi.toFixed(2)}</td>
+      <td>${r.gg1}</td><td>${r.gg2}</td><td>${r.gg3}</td>
+      <td>${r.dgetp}</td><td>${r.dgwash}</td><td>${r.dgrent}</td>
+      <td class="col-highlight">${r.tkw.toLocaleString()}</td>
+      <td>${hrDgLtr.toLocaleString()}</td>
+      <td>${hrDgCost.toLocaleString()}</td>
+      <td>${hrNgM3.toLocaleString()}</td>
+      <td>${hrNgCost.toLocaleString()}</td>
+      <td class="col-highlight" style="font-weight:700;">${hrTotalCost.toLocaleString()}</td>
+      ${DEPARTMENTS.map(d => `<td>${r.dVals[d.key]}</td>`).join('')}
+      <td class="col-highlight">${Math.round(r.tLoad).toLocaleString()}</td>
+      ${ds ? `
+        <td class="col-sum-cell" style="text-align:left; padding-left:4px;">${ds.label}</td>
+        <td class="col-sum-cell">${deptKwhShare.toLocaleString()}</td>
+        <td class="col-sum-cell">${deptNgCost.toLocaleString()}</td>
+        <td class="col-sum-cell">${deptDgCost.toLocaleString()}</td>
+        <td class="col-sum-cell" style="font-weight:700; color:#9a3412;">${deptTotalCost.toLocaleString()}</td>
+      ` : `<td></td><td></td><td></td><td></td><td></td>`}
+    </tr>`;
+  }
+
+  const finalDgLtr = data.dgCons !== undefined ? Number(data.dgCons) : Number(sumHrDgLtr.toFixed(2));
+  const finalNgM3 = data.ngCons !== undefined ? Number(data.ngCons) : Number(sumHrNgM3.toFixed(2));
+  const finalDgCost = data.dgCost !== undefined ? Math.round(data.dgCost) : sumHrDgCost;
+  const finalNgCost = data.ngCost !== undefined ? Math.round(data.ngCost) : sumHrNgCost;
+  const finalFuelTotalCost = finalDgCost + finalNgCost;
+
+  const finalDeptKwhShare = sumDeptKwhShare > 0 ? sumDeptKwhShare : data.totalKwh;
+  const finalDeptNgCost = sumDeptNgCost > 0 ? sumDeptNgCost : finalNgCost;
+  const finalDeptDgCost = sumDeptDgCost > 0 ? sumDeptDgCost : finalDgCost;
+  const finalDeptTotalCost = data.grandCost !== undefined ? Math.round(data.grandCost) : sumDeptTotalCost;
+
+  html += `
+    <tr class="total-row">
+      <td>TOTAL:</td>
+      <td></td><td></td>
+      <td>${data.sumGg1.toLocaleString()}</td><td>${data.sumGg2.toLocaleString()}</td><td>${data.sumGg3.toLocaleString()}</td>
+      <td>${data.sumDgetp.toLocaleString()}</td><td>${data.sumDgwash.toLocaleString()}</td><td>${data.sumDgrent.toLocaleString()}</td>
+      <td>${data.sumTkw.toLocaleString()}</td>
+      <td>${finalDgLtr.toLocaleString()}</td>
+      <td>${finalDgCost.toLocaleString()}</td>
+      <td>${finalNgM3.toLocaleString()}</td>
+      <td>${finalNgCost.toLocaleString()}</td>
+      <td style="color:#9a3412;">৳ ${finalFuelTotalCost.toLocaleString()}</td>
+      ${DEPARTMENTS.map(d => `<td>${Math.round(data.deptSums[d.key]).toLocaleString()}</td>`).join('')}
+      <td>${Math.round(data.grandTotalLoad).toLocaleString()}</td>
+      <td>TOTAL</td>
+      <td>${finalDeptKwhShare.toLocaleString()}</td>
+      <td>${finalDeptNgCost.toLocaleString()}</td>
+      <td>${finalDeptDgCost.toLocaleString()}</td>
+      <td style="color:#9a3412;">৳ ${finalDeptTotalCost.toLocaleString()}</td>
+    </tr>
+    <tr class="pct-row">
+      <td colspan="15" style="text-align:right; padding-right:6px;">SHARE %:</td>
+      ${data.deptSummary.map(ds => `<td>${ds.pct}%</td>`).join('')}
+      <td>100%</td><td>SHARE</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td>
+    </tr>
+  </tbody></table>
+
+  <div class="rep-charts">
+    <div class="rep-chart-card"><h4>Hourly Total Generation Load (kW)</h4><div class="canvas-wrap"><canvas id="${chartIdPrefix}_gen"></canvas></div></div>
+    <div class="rep-chart-card"><h4>Departmental Energy Cost (Tk)</h4><div class="canvas-wrap"><canvas id="${chartIdPrefix}_dept"></canvas></div></div>
+  </div>
+
+  <div class="rep-footer">
+    <div class="sig-line">Prepared & Entry by (Emon)</div>
     <div class="sig-line">Checked By</div>
     <div class="sig-line">Re-checked By</div>
     <div class="sig-line">Approved By (Head of Utility)</div>
   </div>
   <div class="rep-creator-faint-left"> </div>`;
+
+  return html;
 }
 
 function renderCharts(prefix, m) {
