@@ -1988,6 +1988,39 @@ document.addEventListener("keydown", function(e) {
   }
 }, true);
 
+  /* ========== AUTO CLEAR '0' ON ENTRY INPUTS ========== */
+const entryViewsSelector = "#view-generator, #view-boiler, #view-compressor, #view-gas, #view-energy";
+
+document.addEventListener("focusin", function (e) {
+  const input = e.target;
+  if (input.closest(entryViewsSelector) && input.matches('input[type="number"], input[type="text"]')) {
+    if (input.value.trim() === "0") {
+      input.value = "";
+    }
+  }
+});
+
+document.addEventListener("input", function (e) {
+  const input = e.target;
+  if (input.closest(entryViewsSelector) && input.matches('input[type="number"], input[type="text"]')) {
+    let val = input.value;
+    // '05' লিখলে সামনের 0 কেটে '5' হবে, তবে '0.' বা '0.5' ঠিক থাকবে
+    if (val.length > 1 && val.startsWith("0") && !val.startsWith("0.")) {
+      input.value = val.replace(/^0+/, "");
+    }
+  }
+});
+
+document.addEventListener("focusout", function (e) {
+  const input = e.target;
+  if (input.closest(entryViewsSelector) && input.matches('input[type="number"], input[type="text"]')) {
+    if (input.value.trim() === "") {
+      input.value = "0";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  }
+});
+
 /* ================= LIVE ENTRY REAL-TIME SYNC FOR ALL MEMBERS ================= */
 function getSectionSelector(category) {
   if (category === "generator") return "#view-generator";
