@@ -4921,7 +4921,7 @@ function createReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
   </div>
 
   <div class="rep-footer">
-      <div class="sig-line">Prepared & Entry by (Emon)</div>
+    <div class="sig-line">Prepared & Entry by (Emon)</div>
     <div class="sig-line">Checked By</div>
     <div class="sig-line">Re-checked By</div>
     <div class="sig-line">Approved By (Head of Utility)</div>
@@ -4950,18 +4950,18 @@ function renderCharts(prefix, data) {
     options: {
       responsive: true, maintainAspectRatio: false,
       animation: false,
-      layout: { padding: { top: 14, right: 6, left: 2, bottom: 0 } },
+      layout: { padding: { top: 16, right: 8, left: 4, bottom: 2 } },
       plugins: {
         legend: { display: false },
         datalabels: {
           anchor: 'end', align: 'top', color: '#0f172a',
-          font: { size: 7.5, weight: 'bold' },
+          font: { size: 8.5, weight: 'bold' },
           formatter: v => v > 0 ? v.toLocaleString() : ''
         }
       },
       scales: {
-        x: { ticks: { font: { size: 7.5 }, maxRotation: 0, autoSkip: false } },
-        y: { beginAtZero: true, ticks: { font: { size: 7.5 }, maxTicksLimit: 5 } }
+        x: { ticks: { font: { size: 8.5, weight: 'bold' }, maxRotation: 0, autoSkip: false } },
+        y: { beginAtZero: true, ticks: { font: { size: 8.5 }, maxTicksLimit: 6 } }
       }
     }
   }));
@@ -4980,70 +4980,73 @@ function renderCharts(prefix, data) {
     options: {
       responsive: true, maintainAspectRatio: false,
       animation: false,
-      layout: { padding: { top: 14, right: 6, left: 2, bottom: 0 } },
+      layout: { padding: { top: 16, right: 8, left: 4, bottom: 2 } },
       plugins: {
         legend: { display: false },
         datalabels: {
           anchor: 'end', align: 'top', color: '#9a3412',
-          font: { size: 7.5, weight: 'bold' },
+          font: { size: 8.5, weight: 'bold' },
           formatter: v => v > 0 ? '৳' + v.toLocaleString() : ''
         }
       },
       scales: {
-        x: { ticks: { font: { size: 7.5 }, maxRotation: 0, autoSkip: false } },
-        y: { beginAtZero: true, ticks: { font: { size: 7.5 }, maxTicksLimit: 5 } }
+        x: { ticks: { font: { size: 8.5, weight: 'bold' }, maxRotation: 0, autoSkip: false } },
+        y: { beginAtZero: true, ticks: { font: { size: 8.5 }, maxTicksLimit: 6 } }
       }
     }
   }));
 }
 
-function ensureGeneratorA4LandscapeStyle() {
-  let style = document.getElementById("generator-a4-landscape-style");
+function ensureGeneratorLandscapePrintStyle() {
+  let style = document.getElementById("generator-landscape-print-style");
   if (!style) {
     style = document.createElement("style");
-    style.id = "generator-a4-landscape-style";
+    style.id = "generator-landscape-print-style";
     document.head.appendChild(style);
   }
 
   style.textContent = `
-    @page {
-      size: A4 landscape;
-      margin: 4mm;
-    }
-
     @media print {
-      body.generator-only-print * {
+      body.generator-landscape-print {
+        size: A4 landscape;
+      }
+
+      @page {
+        size: A4 landscape;
+        margin: 3.5mm;
+      }
+
+      body.generator-landscape-print * {
         visibility: hidden !important;
       }
 
-      body.generator-only-print #report-container,
-      body.generator-only-print #report-container * {
+      body.generator-landscape-print #report-container,
+      body.generator-landscape-print #report-container * {
         visibility: visible !important;
       }
 
-      body.generator-only-print #report-container {
+      body.generator-landscape-print #report-container {
         position: static !important;
-        width: 289mm !important;
-        max-width: 289mm !important;
+        width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
       }
 
-      body.generator-only-print .no-print,
-      body.generator-only-print .perm-report-bar,
-      body.generator-only-print button {
+      body.generator-landscape-print .no-print,
+      body.generator-landscape-print .perm-report-bar,
+      body.generator-landscape-print button {
         display: none !important;
       }
 
-      /* Separate Pages: প্রতিটি শিফট পুরো A4 Landscape পেপার জুড়ে */
-      body.generator-only-print.print-mode-separate .report-page {
-        width: 289mm !important;
-        height: 202mm !important;
-        min-height: 202mm !important;
-        max-height: 202mm !important;
-        margin: 0 !important;
-        padding: 3mm 4mm !important;
+      /* Day & Night Separate Pages: প্রতি শিফট ১টি A4 Landscape পেপার জুড়ে */
+      body.generator-landscape-print.print-mode-separate .report-page {
+        width: 290mm !important;
+        height: 203mm !important;
+        min-height: 203mm !important;
+        max-height: 203mm !important;
+        margin: 0 auto !important;
+        padding: 2.5mm 3.5mm !important;
         box-sizing: border-box !important;
         display: flex !important;
         flex-direction: column !important;
@@ -5053,29 +5056,41 @@ function ensureGeneratorA4LandscapeStyle() {
         break-inside: avoid !important;
       }
 
-      body.generator-only-print.print-mode-separate .report-page:first-of-type {
+      body.generator-landscape-print.print-mode-separate .report-page:first-of-type {
         page-break-after: always !important;
         break-after: page !important;
       }
 
-      body.generator-only-print.print-mode-separate .report-page:last-of-type {
+      body.generator-landscape-print.print-mode-separate .report-page:last-of-type {
         page-break-after: avoid !important;
         break-after: avoid !important;
       }
 
-      body.generator-only-print.print-mode-separate .page-break {
+      body.generator-landscape-print.print-mode-separate .page-break {
         display: none !important;
       }
 
-      /* Combined (1 Page): Day ও Night একসাথে পুরো ১টি A4 Landscape পেপার জুড়ে */
-      body.generator-only-print.print-mode-combined #report-output {
-        width: 289mm !important;
-        height: 202mm !important;
-        min-height: 202mm !important;
-        max-height: 202mm !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        box-sizing: border-box !important;
+      body.generator-landscape-print.print-mode-separate .rep-charts {
+        flex: 1 1 auto !important;
+        min-height: 112px !important;
+        max-height: 132px !important;
+        gap: 8px !important;
+        margin-top: 4px !important;
+        margin-bottom: 3px !important;
+      }
+
+      body.generator-landscape-print.print-mode-separate .rep-chart-card .canvas-wrap {
+        height: 92px !important;
+        min-height: 92px !important;
+      }
+
+      /* Day & Night Combined (1 Page): Day ও Night একসাথে ১টি A4 Landscape পেপারে */
+      body.generator-landscape-print.print-mode-combined #report-output {
+        width: 290mm !important;
+        height: 203mm !important;
+        min-height: 203mm !important;
+        max-height: 203mm !important;
+        margin: 0 auto !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: space-between !important;
@@ -5086,7 +5101,7 @@ function ensureGeneratorA4LandscapeStyle() {
         break-after: avoid !important;
       }
 
-      body.generator-only-print.print-mode-combined .report-page {
+      body.generator-landscape-print.print-mode-combined .report-page {
         width: 100% !important;
         height: 49.6% !important;
         min-height: 49.6% !important;
@@ -5102,57 +5117,50 @@ function ensureGeneratorA4LandscapeStyle() {
         break-inside: avoid !important;
       }
 
-      body.generator-only-print.print-mode-combined .page-break,
-      body.generator-only-print.print-mode-combined .night-page-spacer {
+      body.generator-landscape-print.print-mode-combined .page-break,
+      body.generator-landscape-print.print-mode-combined .night-page-spacer {
         display: none !important;
       }
 
-      body.generator-only-print .report-page .clean-rep-table {
-        width: 100% !important;
-        flex: 1 1 auto !important;
-        border-collapse: collapse !important;
-        table-layout: fixed !important;
+      body.generator-landscape-print.print-mode-combined .rep-charts {
+        min-height: 54px !important;
+        max-height: 64px !important;
+        gap: 6px !important;
+        margin-top: 2px !important;
+        margin-bottom: 1px !important;
       }
 
-      body.generator-only-print.print-mode-separate .report-page .clean-rep-table th,
-      body.generator-only-print.print-mode-separate .report-page .clean-rep-table td {
-        padding: 1.5px 2px !important;
-        font-size: 7.5px !important;
-        line-height: 1.15 !important;
+      body.generator-landscape-print.print-mode-combined .rep-chart-card .canvas-wrap {
+        height: 42px !important;
+        min-height: 42px !important;
       }
 
-      body.generator-only-print.print-mode-combined .report-page .clean-rep-table th,
-      body.generator-only-print.print-mode-combined .report-page .clean-rep-table td {
-        padding: 0.6px 2px !important;
-        font-size: 6px !important;
-        line-height: 1.02 !important;
+      body.generator-landscape-print .report-page th,
+      body.generator-landscape-print .report-page td {
+        padding: 1.2px 2.5px !important;
+        font-size: 7.4px !important;
+        line-height: 1.12 !important;
       }
 
-      body.generator-only-print.print-mode-separate .report-page .rep-charts {
-        height: 52px !important;
-        min-height: 52px !important;
-        max-height: 52px !important;
-        flex-shrink: 0 !important;
+      body.generator-landscape-print.print-mode-combined .report-page th,
+      body.generator-landscape-print.print-mode-combined .report-page td {
+        padding: 0.8px 2px !important;
+        font-size: 6.4px !important;
+        line-height: 1.05 !important;
       }
 
-      body.generator-only-print.print-mode-combined .report-page .rep-charts {
-        height: 28px !important;
-        min-height: 28px !important;
-        max-height: 28px !important;
-        flex-shrink: 0 !important;
-      }
-
-      body.generator-only-print .report-page .rep-footer {
-        flex-shrink: 0 !important;
+      body.generator-landscape-print .report-page .rep-footer {
+        margin-top: 2px !important;
+        padding-top: 2px !important;
       }
     }
   `;
 }
 
 function buildFinalReport(mode = 'separate') {
-  ensureGeneratorA4LandscapeStyle();
+  ensureGeneratorLandscapePrintStyle();
   document.body.classList.remove("print-mode-gas-a4", "energy-only-print", "gas-only-print");
-  document.body.classList.add("generator-only-print");
+  document.body.classList.add("generator-only-print", "generator-landscape-print");
 
   if (mode === 'combined') {
     document.body.classList.remove("print-mode-separate");
@@ -5195,7 +5203,7 @@ function printSeparatePages() {
   setTimeout(() => {
     window.print();
     setTimeout(() => {
-      document.body.classList.remove("generator-only-print");
+      document.body.classList.remove("generator-only-print", "generator-landscape-print");
     }, 500);
   }, 300);
 }
@@ -5209,13 +5217,13 @@ function printCombinedSinglePage() {
   setTimeout(() => {
     window.print();
     setTimeout(() => {
-      document.body.classList.remove("generator-only-print");
+      document.body.classList.remove("generator-only-print", "generator-landscape-print");
     }, 500);
   }, 300);
 }
 
 window.addEventListener("afterprint", function () {
-  document.body.classList.remove("generator-only-print");
+  document.body.classList.remove("generator-only-print", "generator-landscape-print");
 });
 
 function downloadExcelSheet() {
