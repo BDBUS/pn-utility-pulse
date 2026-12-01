@@ -5391,33 +5391,9 @@ function createBoilerReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
       </thead>
       <tbody>`;
 
-  let sumHrNgM3 = 0;
-  let sumHrNgCost = 0;
-  let sumHrLpgKg = 0;
-  let sumHrLpgCost = 0;
-  let sumHrTotalCost = 0;
-
-  let sumDeptSteam = 0;
-  let sumDeptNgCost = 0;
-  let sumDeptLpgCost = 0;
-  let sumDeptTotalCost = 0;
-
   for (let i = 0; i < 12; i++) {
     const r = data.rows[i];
-    sumHrNgM3 += r.hrNgM3;
-    sumHrNgCost += r.hrNgCost;
-    sumHrLpgKg += r.hrLpgKg;
-    sumHrLpgCost += r.hrLpgCost;
-    sumHrTotalCost += r.hrTotalCost;
-
     const ds = data.deptSummary[i];
-    if (ds) {
-      sumDeptSteam += ds.steam;
-      sumDeptNgCost += ds.ngShareCost;
-      sumDeptLpgCost += ds.lpgShareCost;
-      sumDeptTotalCost += ds.totShareCost;
-    }
-
     html += `<tr>
       <td class="col-highlight">${r.time}</td>
       <td>${r.ngSt.toFixed(2)}</td>
@@ -5440,35 +5416,24 @@ function createBoilerReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
     </tr>`;
   }
 
-  const finalNgM3 = data.ngCons !== undefined ? Number(data.ngCons) : Number(sumHrNgM3.toFixed(2));
-  const finalLpgKg = data.lpgCons !== undefined ? Number(data.lpgCons) : Number(sumHrLpgKg.toFixed(2));
-  const finalNgCost = data.ngCost !== undefined ? Math.round(data.ngCost) : sumHrNgCost;
-  const finalLpgCost = data.lpgCost !== undefined ? Math.round(data.lpgCost) : sumHrLpgCost;
-  const finalFuelTotalCost = finalNgCost + finalLpgCost;
-
-  const finalDeptSteam = data.grandDeptSteam !== undefined ? Number(data.grandDeptSteam) : Number(sumDeptSteam.toFixed(2));
-  const finalDeptNgCost = sumDeptNgCost > 0 ? sumDeptNgCost : finalNgCost;
-  const finalDeptLpgCost = sumDeptLpgCost > 0 ? sumDeptLpgCost : finalLpgCost;
-  const finalDeptTotalCost = data.grandCost !== undefined ? Math.round(data.grandCost) : sumDeptTotalCost;
-
   html += `
     <tr class="total-row">
       <td>TOTAL:</td>
       <td>${data.sumNgSt.toFixed(2)}</td>
       <td>${data.sumLpgSt.toFixed(2)}</td>
       <td>${data.sumTotSt.toFixed(2)}</td>
-      <td>${finalNgM3.toLocaleString()}</td>
-      <td>${finalNgCost.toLocaleString()}</td>
-      <td>${finalLpgKg.toLocaleString()}</td>
-      <td>${finalLpgCost.toLocaleString()}</td>
-      <td style="color:#9a3412;">৳ ${finalFuelTotalCost.toLocaleString()}</td>
+      <td>${Number(data.ngCons).toLocaleString()}</td>
+      <td>${Math.round(data.ngCost).toLocaleString()}</td>
+      <td>${Number(data.lpgCons).toLocaleString()}</td>
+      <td>${Math.round(data.lpgCost).toLocaleString()}</td>
+      <td style="color:#9a3412;">৳ ${Math.round(data.grandCost).toLocaleString()}</td>
       ${BOILER_DEPTS.map(d => `<td>${data.deptColSums[d.toLowerCase()].toFixed(2)}</td>`).join('')}
       <td>${data.sumHrDeptTot.toFixed(2)}</td>
       <td>TOTAL</td>
-      <td>${finalDeptSteam.toFixed(2)}</td>
-      <td>${finalDeptNgCost.toLocaleString()}</td>
-      <td>${finalDeptLpgCost.toLocaleString()}</td>
-      <td style="color:#9a3412;">৳ ${finalDeptTotalCost.toLocaleString()}</td>
+      <td>${Number(data.grandDeptSteam).toFixed(2)}</td>
+      <td>${Math.round(data.ngCost).toLocaleString()}</td>
+      <td>${Math.round(data.lpgCost).toLocaleString()}</td>
+      <td style="color:#9a3412;">৳ ${Math.round(data.grandCost).toLocaleString()}</td>
     </tr>
     <tr class="pct-row">
       <td colspan="9" style="text-align:right; padding-right:6px;">DEPT SHARE %:</td>
@@ -5601,12 +5566,11 @@ function ensureBoilerPrintStyle() {
       }
 
       body.boiler-only-print.print-mode-separate .report-page {
-        width: 202mm !important;
-        height: 289mm !important;
-        min-height: 289mm !important;
-        max-height: 289mm !important;
-        margin: 0 auto !important;
-        padding: 3mm 4mm !important;
+        width: 100% !important;
+        min-height: 286mm !important;
+        max-height: 286mm !important;
+        margin: 0 !important;
+        padding: 2mm 3mm !important;
         box-sizing: border-box !important;
         display: flex !important;
         flex-direction: column !important;
@@ -5631,11 +5595,10 @@ function ensureBoilerPrintStyle() {
       }
 
       body.boiler-only-print.print-mode-combined #boiler-report-output {
-        width: 202mm !important;
-        height: 289mm !important;
-        min-height: 289mm !important;
-        max-height: 289mm !important;
-        margin: 0 auto !important;
+        width: 100% !important;
+        height: 286mm !important;
+        max-height: 286mm !important;
+        margin: 0 !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: space-between !important;
@@ -5648,11 +5611,10 @@ function ensureBoilerPrintStyle() {
 
       body.boiler-only-print.print-mode-combined .report-page {
         width: 100% !important;
-        height: 49.5% !important;
-        min-height: 49.5% !important;
-        max-height: 49.5% !important;
+        height: 49.4% !important;
+        max-height: 49.4% !important;
         margin: 0 !important;
-        padding: 2mm 3mm !important;
+        padding: 1.5mm 2.5mm !important;
         box-sizing: border-box !important;
         display: flex !important;
         flex-direction: column !important;
@@ -5667,26 +5629,31 @@ function ensureBoilerPrintStyle() {
         display: none !important;
       }
 
+      body.boiler-only-print .report-page .clean-rep-table {
+        width: 100% !important;
+        table-layout: auto !important;
+      }
+
       body.boiler-only-print .report-page th,
       body.boiler-only-print .report-page td {
-        padding: 1px 3px !important;
-        font-size: 7.5px !important;
-        line-height: 1.1 !important;
+        padding: 1px 2.5px !important;
+        font-size: 7.2px !important;
+        line-height: 1.12 !important;
       }
 
       body.boiler-only-print .report-page .rep-charts {
-        height: 78px !important;
-        min-height: 78px !important;
-        max-height: 78px !important;
+        height: 82px !important;
+        min-height: 82px !important;
+        max-height: 82px !important;
         margin-top: 3px !important;
         overflow: hidden !important;
         flex-shrink: 0 !important;
       }
 
       body.boiler-only-print.print-mode-combined .report-page .rep-charts {
-        height: 42px !important;
-        min-height: 42px !important;
-        max-height: 42px !important;
+        height: 44px !important;
+        min-height: 44px !important;
+        max-height: 44px !important;
         margin-top: 2px !important;
       }
 
