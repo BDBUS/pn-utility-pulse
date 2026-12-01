@@ -4997,17 +4997,17 @@ function renderCharts(prefix, data) {
   }));
 }
 
-function ensureGeneratorFullPaperPrintStyle() {
-  let style = document.getElementById("generator-full-paper-print-style");
+function ensureGeneratorLandscapeStyle() {
+  let style = document.getElementById("generator-landscape-fullpage-style");
   if (!style) {
     style = document.createElement("style");
-    style.id = "generator-full-paper-print-style";
+    style.id = "generator-landscape-fullpage-style";
     document.head.appendChild(style);
   }
 
   style.textContent = `
     @page {
-      size: A4 portrait;
+      size: A4 landscape;
       margin: 4mm;
     }
 
@@ -5023,9 +5023,9 @@ function ensureGeneratorFullPaperPrintStyle() {
 
       body.generator-only-print #report-container {
         position: static !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        margin: 0 !important;
+        width: 289mm !important;
+        max-width: 289mm !important;
+        margin: 0 auto !important;
         padding: 0 !important;
         background: #ffffff !important;
       }
@@ -5036,12 +5036,11 @@ function ensureGeneratorFullPaperPrintStyle() {
         display: none !important;
       }
 
-      /* Separate Pages: প্রতিটি শিফট পুরো A4 পেপার জুড়ে */
       body.generator-only-print.print-mode-separate .report-page {
-        width: 100% !important;
-        min-height: 289mm !important;
-        height: 289mm !important;
-        max-height: 289mm !important;
+        width: 289mm !important;
+        height: 202mm !important;
+        min-height: 202mm !important;
+        max-height: 202mm !important;
         margin: 0 !important;
         padding: 3mm 4mm !important;
         box-sizing: border-box !important;
@@ -5067,18 +5066,18 @@ function ensureGeneratorFullPaperPrintStyle() {
         display: none !important;
       }
 
-      /* Combined 1 Page: Day ও Night একসাথে পুরো ১টি A4 পেপার জুড়ে */
       body.generator-only-print.print-mode-combined #report-output {
-        width: 100% !important;
-        min-height: 289mm !important;
-        height: 289mm !important;
-        max-height: 289mm !important;
+        width: 289mm !important;
+        height: 202mm !important;
+        min-height: 202mm !important;
+        max-height: 202mm !important;
         margin: 0 !important;
         padding: 0 !important;
         box-sizing: border-box !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: space-between !important;
+        gap: 2mm !important;
         overflow: hidden !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
@@ -5088,9 +5087,9 @@ function ensureGeneratorFullPaperPrintStyle() {
 
       body.generator-only-print.print-mode-combined .report-page {
         width: 100% !important;
-        height: 49.6% !important;
-        min-height: 49.6% !important;
-        max-height: 49.6% !important;
+        height: 49.4% !important;
+        min-height: 49.4% !important;
+        max-height: 49.4% !important;
         margin: 0 !important;
         padding: 2mm 3mm !important;
         box-sizing: border-box !important;
@@ -5111,42 +5110,39 @@ function ensureGeneratorFullPaperPrintStyle() {
         width: 100% !important;
         flex: 1 1 auto !important;
         border-collapse: collapse !important;
-        table-layout: fixed !important;
       }
 
       body.generator-only-print .report-page .clean-rep-table th,
       body.generator-only-print .report-page .clean-rep-table td {
-        padding: 1px 2px !important;
+        padding: 1.5px 3px !important;
         font-size: 7.4px !important;
-        line-height: 1.12 !important;
-        word-wrap: break-word !important;
-      }
-
-      body.generator-only-print.print-mode-combined .report-page .clean-rep-table th,
-      body.generator-only-print.print-mode-combined .report-page .clean-rep-table td {
-        padding: 0.8px 2px !important;
-        font-size: 6.4px !important;
-        line-height: 1.05 !important;
+        line-height: 1.15 !important;
       }
 
       body.generator-only-print .report-page .rep-charts {
-        width: 100% !important;
-        flex-shrink: 0 !important;
+        flex: 0 0 auto !important;
+        height: 82px !important;
+        max-height: 82px !important;
+        margin-top: 3px !important;
       }
 
-      body.generator-only-print.print-mode-separate .report-page .canvas-wrap {
-        height: 95px !important;
+      body.generator-only-print.print-mode-combined .report-page .rep-charts {
+        height: 44px !important;
+        max-height: 44px !important;
+        margin-top: 2px !important;
       }
 
-      body.generator-only-print.print-mode-combined .report-page .canvas-wrap {
-        height: 48px !important;
+      body.generator-only-print .report-page .rep-footer {
+        flex: 0 0 auto !important;
+        margin-top: 3px !important;
+        padding-top: 2px !important;
       }
     }
   `;
 }
 
 function buildFinalReport(mode = 'separate') {
-  ensureGeneratorFullPaperPrintStyle();
+  ensureGeneratorLandscapeStyle();
   document.body.classList.remove("print-mode-gas-a4", "energy-only-print", "gas-only-print");
   document.body.classList.add("generator-only-print");
 
