@@ -4997,25 +4997,21 @@ function renderCharts(prefix, data) {
   }));
 }
 
-function ensureGeneratorLandscapePrintStyle() {
-  let style = document.getElementById("generator-landscape-print-style");
+function ensureGeneratorA4LandscapeStyle() {
+  let style = document.getElementById("generator-a4-landscape-style");
   if (!style) {
     style = document.createElement("style");
-    style.id = "generator-landscape-print-style";
+    style.id = "generator-a4-landscape-style";
     document.head.appendChild(style);
   }
 
   style.textContent = `
+    @page {
+      size: A4 landscape;
+      margin: 4mm;
+    }
+
     @media print {
-      body.generator-only-print {
-        size: A4 landscape;
-      }
-
-      @page {
-        size: A4 landscape;
-        margin: 4mm;
-      }
-
       body.generator-only-print * {
         visibility: hidden !important;
       }
@@ -5027,7 +5023,8 @@ function ensureGeneratorLandscapePrintStyle() {
 
       body.generator-only-print #report-container {
         position: static !important;
-        width: 100% !important;
+        width: 289mm !important;
+        max-width: 289mm !important;
         margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
@@ -5042,10 +5039,11 @@ function ensureGeneratorLandscapePrintStyle() {
       /* Separate Pages: প্রতিটি শিফট পুরো A4 Landscape পেপার জুড়ে */
       body.generator-only-print.print-mode-separate .report-page {
         width: 289mm !important;
+        height: 202mm !important;
         min-height: 202mm !important;
         max-height: 202mm !important;
-        margin: 0 auto !important;
-        padding: 2.5mm 3.5mm !important;
+        margin: 0 !important;
+        padding: 3mm 4mm !important;
         box-sizing: border-box !important;
         display: flex !important;
         flex-direction: column !important;
@@ -5069,28 +5067,19 @@ function ensureGeneratorLandscapePrintStyle() {
         display: none !important;
       }
 
-      body.generator-only-print.print-mode-separate .report-page .rep-charts {
-        height: 115px !important;
-        min-height: 115px !important;
-        max-height: 115px !important;
-        margin-top: 4px !important;
-      }
-
-      body.generator-only-print.print-mode-separate .report-page .rep-charts .canvas-wrap {
-        height: 88px !important;
-      }
-
-      /* Combined (1 Page): Day ও Night একসাথে পুরো A4 Landscape পেজে */
+      /* Combined (1 Page): Day ও Night একসাথে পুরো ১টি A4 Landscape পেপার জুড়ে */
       body.generator-only-print.print-mode-combined #report-output {
         width: 289mm !important;
         height: 202mm !important;
+        min-height: 202mm !important;
         max-height: 202mm !important;
-        margin: 0 auto !important;
-        overflow: hidden !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: space-between !important;
-        gap: 2mm !important;
+        overflow: hidden !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
         page-break-after: avoid !important;
@@ -5099,10 +5088,11 @@ function ensureGeneratorLandscapePrintStyle() {
 
       body.generator-only-print.print-mode-combined .report-page {
         width: 100% !important;
-        height: 49.5% !important;
-        max-height: 49.5% !important;
+        height: 49.6% !important;
+        min-height: 49.6% !important;
+        max-height: 49.6% !important;
         margin: 0 !important;
-        padding: 1.5mm 2.5mm !important;
+        padding: 1.5mm 3mm !important;
         box-sizing: border-box !important;
         display: flex !important;
         flex-direction: column !important;
@@ -5117,46 +5107,50 @@ function ensureGeneratorLandscapePrintStyle() {
         display: none !important;
       }
 
-      body.generator-only-print.print-mode-combined .report-page .rep-charts {
-        height: 68px !important;
-        min-height: 68px !important;
-        max-height: 68px !important;
-        margin-top: 2px !important;
-      }
-
-      body.generator-only-print.print-mode-combined .report-page .rep-charts .canvas-wrap {
-        height: 48px !important;
-      }
-
       body.generator-only-print .report-page .clean-rep-table {
         width: 100% !important;
+        flex: 1 1 auto !important;
         border-collapse: collapse !important;
+        table-layout: fixed !important;
       }
 
       body.generator-only-print.print-mode-separate .report-page .clean-rep-table th,
       body.generator-only-print.print-mode-separate .report-page .clean-rep-table td {
         padding: 1.5px 2px !important;
-        font-size: 7.4px !important;
+        font-size: 7.5px !important;
         line-height: 1.15 !important;
       }
 
       body.generator-only-print.print-mode-combined .report-page .clean-rep-table th,
       body.generator-only-print.print-mode-combined .report-page .clean-rep-table td {
-        padding: 0.8px 2px !important;
-        font-size: 6.4px !important;
-        line-height: 1.05 !important;
+        padding: 0.6px 2px !important;
+        font-size: 6px !important;
+        line-height: 1.02 !important;
+      }
+
+      body.generator-only-print.print-mode-separate .report-page .rep-charts {
+        height: 52px !important;
+        min-height: 52px !important;
+        max-height: 52px !important;
+        flex-shrink: 0 !important;
+      }
+
+      body.generator-only-print.print-mode-combined .report-page .rep-charts {
+        height: 28px !important;
+        min-height: 28px !important;
+        max-height: 28px !important;
+        flex-shrink: 0 !important;
       }
 
       body.generator-only-print .report-page .rep-footer {
-        margin-top: 3px !important;
-        padding-top: 2px !important;
+        flex-shrink: 0 !important;
       }
     }
   `;
 }
 
 function buildFinalReport(mode = 'separate') {
-  ensureGeneratorLandscapePrintStyle();
+  ensureGeneratorA4LandscapeStyle();
   document.body.classList.remove("print-mode-gas-a4", "energy-only-print", "gas-only-print");
   document.body.classList.add("generator-only-print");
 
