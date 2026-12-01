@@ -3462,17 +3462,126 @@ function createGasReportPageHtml(gData) {
   <div class="rep-creator-faint-left"> </div>`;
 }
 
+function ensureGasSinglePageA4Style() {
+  let style = document.getElementById("gas-single-page-a4-style");
+  if (!style) {
+    style = document.createElement("style");
+    style.id = "gas-single-page-a4-style";
+    document.head.appendChild(style);
+  }
+
+  style.textContent = `
+    @page {
+      size: A4 portrait;
+      margin: 4mm;
+    }
+
+    @media print {
+      body.gas-only-print * {
+        visibility: hidden !important;
+      }
+
+      body.gas-only-print #gas-report-container,
+      body.gas-only-print #gas-report-container * {
+        visibility: visible !important;
+      }
+
+      body.gas-only-print #gas-report-container {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 202mm !important;
+        height: 289mm !important;
+        min-height: 289mm !important;
+        max-height: 289mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        background: #ffffff !important;
+        z-index: 999999 !important;
+      }
+
+      body.gas-only-print #gas-report-output,
+      body.gas-only-print .gas-report-page {
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 100% !important;
+        max-height: 100% !important;
+        margin: 0 !important;
+        padding: 3mm 4mm !important;
+        box-sizing: border-box !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        page-break-before: avoid !important;
+        page-break-after: avoid !important;
+        page-break-inside: avoid !important;
+        break-before: avoid !important;
+        break-after: avoid !important;
+        break-inside: avoid !important;
+        overflow: hidden !important;
+      }
+
+      body.gas-only-print .no-print,
+      body.gas-only-print .perm-report-bar,
+      body.gas-only-print button {
+        display: none !important;
+      }
+
+      body.gas-only-print .gas-report-page .rep-header {
+        margin-bottom: 3px !important;
+        padding-bottom: 2px !important;
+        flex-shrink: 0 !important;
+      }
+
+      body.gas-only-print .gas-report-page .kpi-strip-4 {
+        margin-bottom: 4px !important;
+        gap: 6px !important;
+        flex-shrink: 0 !important;
+      }
+
+      body.gas-only-print .gas-report-page .gas-a4-table {
+        width: 100% !important;
+        flex: 1 1 auto !important;
+        height: 100% !important;
+        border-collapse: collapse !important;
+        table-layout: fixed !important;
+      }
+
+      body.gas-only-print .gas-report-page .gas-a4-table th,
+      body.gas-only-print .gas-report-page .gas-a4-table td {
+        padding: 1.5px 4px !important;
+        font-size: 8.2px !important;
+        line-height: 1.15 !important;
+        word-wrap: break-word !important;
+      }
+
+      body.gas-only-print .gas-report-page .rep-footer {
+        margin-top: 4px !important;
+        padding-top: 3px !important;
+        flex-shrink: 0 !important;
+      }
+    }
+  `;
+}
+
 function buildGasReport() {
-  document.body.classList.remove("print-mode-separate", "print-mode-combined");
-  document.body.classList.add("print-mode-gas-a4");
+  ensureGasSinglePageA4Style();
+  document.body.classList.remove("print-mode-separate", "print-mode-combined", "energy-only-print");
+  document.body.classList.add("print-mode-gas-a4", "gas-only-print");
 
   const gData = computeGasData();
-  document.getElementById("gas-report-output").innerHTML = `
-    <div class="gas-report-page">${createGasReportPageHtml(gData)}</div>
-  `;
-  document.getElementById("gas-report-container").style.display = "block";
-  saveCurrentSectionData("gas", true);
-  document.getElementById("gas-report-container").scrollIntoView({ behavior: "smooth" });
+  const outputEl = document.getElementById("gas-report-output");
+  const containerEl = document.getElementById("gas-report-container");
+
+  if (outputEl) {
+    outputEl.innerHTML = `<div class="gas-report-page">${createGasReportPageHtml(gData)}</div>`;
+  }
+  if (containerEl) {
+    containerEl.style.display = "block";
+    saveCurrentSectionData("gas", true);
+    containerEl.scrollIntoView({ behavior: "smooth" });
+  }
 }
 
 function printGasA4Format() {
@@ -3481,8 +3590,17 @@ function printGasA4Format() {
     return;
   }
   buildGasReport();
-  setTimeout(() => window.print(), 250);
+  setTimeout(() => {
+    window.print();
+    setTimeout(() => {
+      document.body.classList.remove("gas-only-print");
+    }, 500);
+  }, 250);
 }
+
+window.addEventListener("afterprint", function () {
+  document.body.classList.remove("gas-only-print");
+});
 
 function downloadGasExcelSheet() {
   if (!getEffectivePermissions(currentActiveUser).canDownloadExcel) {
