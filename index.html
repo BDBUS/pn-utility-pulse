@@ -5082,7 +5082,7 @@ function downloadExcelSheet() {
   URL.revokeObjectURL(url);
 }
 
-/* ================= BOILER MODULE (MATCHING GENERATOR REPORT DESIGN) ================= */
+/* ================= BOILER MODULE (MATCHING GENERATOR REPORT DESIGN + CHARTS + A4 LANDSCAPE) ================= */
 function renderBoilerShiftGrid(shift, hoursArray) {
   let html = `<table class="entry-grid"><thead><tr>
     <th>Time</th>
@@ -5268,7 +5268,7 @@ function computeBoilerShift(shift, hoursArray) {
   }
 
   const grandDeptSteam = Object.values(calc.deptColSums).reduce((a, b) => a + b, 0) + stenter12h;
-  const deptSummary = BOILER_DEPTS.map((d) => {
+  const deptSummary = BOILER_DEPTS.map((d, idx) => {
     const k = d.toLowerCase();
     const steam = calc.deptColSums[k] + (d === "Finishing" ? stenter12h : 0);
     const pct = grandDeptSteam > 0 ? ((steam / grandDeptSteam) * 100) : 0;
@@ -5277,7 +5277,6 @@ function computeBoilerShift(shift, hoursArray) {
     const totShareCost = ngShareCost + lpgShareCost;
     return {
       label: d + (d === "Finishing" ? " (+Stenter)" : ""),
-      shortLabel: d,
       steam,
       pct: pct.toFixed(1),
       ngShareCost,
@@ -5293,7 +5292,7 @@ function computeBoilerShift(shift, hoursArray) {
   };
 }
 
-function createBoilerReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
+function createBoilerReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix = "boilerChart") {
   let html = `
     <div class="rep-header">
       <div class="rep-company">
@@ -5391,7 +5390,7 @@ function createBoilerReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
   </tbody></table>
 
   <div class="rep-charts">
-    <div class="rep-chart-card"><h4>Hourly Total Steam Production (Ton)</h4><div class="canvas-wrap"><canvas id="${chartIdPrefix}_steam"></canvas></div></div>
+    <div class="rep-chart-card"><h4>Hourly Total Steam Generation (Ton)</h4><div class="canvas-wrap"><canvas id="${chartIdPrefix}_steam"></canvas></div></div>
     <div class="rep-chart-card"><h4>Departmental Steam Cost (Tk)</h4><div class="canvas-wrap"><canvas id="${chartIdPrefix}_dept"></canvas></div></div>
   </div>
 
@@ -5431,7 +5430,7 @@ function renderBoilerCharts(prefix, data) {
         datalabels: {
           anchor: 'end', align: 'top', color: '#0f172a',
           font: { size: 7.5, weight: 'bold' },
-          formatter: v => v > 0 ? v.toFixed(2) : ''
+          formatter: v => v > 0 ? v.toLocaleString() : ''
         }
       },
       scales: {
@@ -5444,7 +5443,7 @@ function renderBoilerCharts(prefix, data) {
   activeCharts.push(new Chart(deptCtx, {
     type: 'bar',
     data: {
-      labels: data.deptSummary.map(d => d.shortLabel),
+      labels: data.deptSummary.map(d => d.label),
       datasets: [{
         label: 'Cost (Tk)',
         data: data.deptSummary.map(d => Math.round(d.totShareCost)),
@@ -5472,11 +5471,11 @@ function renderBoilerCharts(prefix, data) {
   }));
 }
 
-function ensureBoilerLandscapeStyle() {
-  let style = document.getElementById("boiler-landscape-fullpage-style");
+function ensureBoilerLandscapePrintStyle() {
+  let style = document.getElementById("boiler-landscape-print-style");
   if (!style) {
     style = document.createElement("style");
-    style.id = "boiler-landscape-fullpage-style";
+    style.id = "boiler-landscape-print-style";
     document.head.appendChild(style);
   }
 
@@ -5498,9 +5497,8 @@ function ensureBoilerLandscapeStyle() {
 
       body.boiler-only-print #boiler-report-container {
         position: static !important;
-        width: 289mm !important;
-        max-width: 289mm !important;
-        margin: 0 auto !important;
+        width: 100% !important;
+        margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
       }
@@ -5511,13 +5509,14 @@ function ensureBoilerLandscapeStyle() {
         display: none !important;
       }
 
+      /* Day & Night Separate Pages: A4 Landscape এ Day এক পেজে, Night পরের পেজে */
       body.boiler-only-print.print-mode-separate .report-page {
         width: 289mm !important;
         height: 202mm !important;
         min-height: 202mm !important;
         max-height: 202mm !important;
-        margin: 0 !important;
-        padding: 3mm 4mm !important;
+        margin: 0 auto !important;
+        padding: 2.5mm 3.5mm !important;
         box-sizing: border-box !important;
         display: flex !important;
         flex-direction: column !important;
@@ -5541,18 +5540,15 @@ function ensureBoilerLandscapeStyle() {
         display: none !important;
       }
 
+      /* Day & Night (1 Page): A4 Landscape এর ১টি পেজে উভয় শিফট */
       body.boiler-only-print.print-mode-combined #boiler-report-output {
         width: 289mm !important;
         height: 202mm !important;
-        min-height: 202mm !important;
         max-height: 202mm !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        box-sizing: border-box !important;
+        margin: 0 auto !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: space-between !important;
-        gap: 2mm !important;
         overflow: hidden !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
@@ -5562,11 +5558,11 @@ function ensureBoilerLandscapeStyle() {
 
       body.boiler-only-print.print-mode-combined .report-page {
         width: 100% !important;
-        height: 49.4% !important;
-        min-height: 49.4% !important;
-        max-height: 49.4% !important;
+        height: 49.5% !important;
+        min-height: 49.5% !important;
+        max-height: 49.5% !important;
         margin: 0 !important;
-        padding: 2mm 3mm !important;
+        padding: 1.5mm 3mm !important;
         box-sizing: border-box !important;
         display: flex !important;
         flex-direction: column !important;
@@ -5581,43 +5577,23 @@ function ensureBoilerLandscapeStyle() {
         display: none !important;
       }
 
-      body.boiler-only-print .report-page .clean-rep-table {
-        width: 100% !important;
-        flex: 1 1 auto !important;
-        border-collapse: collapse !important;
-      }
-
-      body.boiler-only-print .report-page .clean-rep-table th,
-      body.boiler-only-print .report-page .clean-rep-table td {
-        padding: 1.5px 3px !important;
-        font-size: 7.4px !important;
-        line-height: 1.15 !important;
+      body.boiler-only-print .report-page th,
+      body.boiler-only-print .report-page td {
+        padding: 1px 2.5px !important;
+        font-size: 7.2px !important;
+        line-height: 1.08 !important;
       }
 
       body.boiler-only-print .report-page .rep-charts {
-        flex: 0 0 auto !important;
-        height: 82px !important;
-        max-height: 82px !important;
-        margin-top: 3px !important;
-      }
-
-      body.boiler-only-print.print-mode-combined .report-page .rep-charts {
-        height: 44px !important;
-        max-height: 44px !important;
-        margin-top: 2px !important;
-      }
-
-      body.boiler-only-print .report-page .rep-footer {
-        flex: 0 0 auto !important;
-        margin-top: 3px !important;
-        padding-top: 2px !important;
+        max-height: 62px !important;
+        overflow: hidden !important;
       }
     }
   `;
 }
 
 function buildBoilerReport(mode = 'separate') {
-  ensureBoilerLandscapeStyle();
+  ensureBoilerLandscapePrintStyle();
   document.body.classList.remove("print-mode-gas-a4", "energy-only-print", "gas-only-print", "generator-only-print");
   document.body.classList.add("boiler-only-print");
 
@@ -5632,7 +5608,7 @@ function buildBoilerReport(mode = 'separate') {
   activeCharts.forEach(c => c.destroy());
   activeCharts = [];
 
-  const rawDate = document.getElementById("boilerDate").value || "2026-11-27";
+  const rawDate = document.getElementById("boilerDate")?.value || "2026-11-27";
   const formattedDate = new Date(rawDate + 'T00:00:00').toLocaleDateString('en-GB', {
     day: '2-digit', month: 'short', year: 'numeric'
   });
