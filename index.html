@@ -4921,7 +4921,7 @@ function createReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
   </div>
 
   <div class="rep-footer">
-    <div class="sig-line">Prepared & Entry by (Emon)</div>
+      <div class="sig-line">Prepared & Entry by (Emon)</div>
     <div class="sig-line">Checked By</div>
     <div class="sig-line">Re-checked By</div>
     <div class="sig-line">Approved By (Head of Utility)</div>
@@ -4935,10 +4935,6 @@ function renderCharts(prefix, data) {
   const genCtx = document.getElementById(`${prefix}_gen`);
   const deptCtx = document.getElementById(`${prefix}_dept`);
   if (!genCtx || !deptCtx) return;
-
-  const isLandscapePrint = document.body.classList.contains("generator-only-print");
-  const labelFontSize = isLandscapePrint ? 8.5 : 7.5;
-  const tickFontSize = isLandscapePrint ? 8.5 : 7.5;
 
   activeCharts.push(new Chart(genCtx, {
     type: 'bar',
@@ -4954,18 +4950,18 @@ function renderCharts(prefix, data) {
     options: {
       responsive: true, maintainAspectRatio: false,
       animation: false,
-      layout: { padding: { top: 16, right: 6, left: 2, bottom: 0 } },
+      layout: { padding: { top: 14, right: 6, left: 2, bottom: 0 } },
       plugins: {
         legend: { display: false },
         datalabels: {
           anchor: 'end', align: 'top', color: '#0f172a',
-          font: { size: labelFontSize, weight: 'bold' },
+          font: { size: 7.5, weight: 'bold' },
           formatter: v => v > 0 ? v.toLocaleString() : ''
         }
       },
       scales: {
-        x: { ticks: { font: { size: tickFontSize }, maxRotation: 0, autoSkip: false } },
-        y: { beginAtZero: true, ticks: { font: { size: tickFontSize }, maxTicksLimit: 5 } }
+        x: { ticks: { font: { size: 7.5 }, maxRotation: 0, autoSkip: false } },
+        y: { beginAtZero: true, ticks: { font: { size: 7.5 }, maxTicksLimit: 5 } }
       }
     }
   }));
@@ -4984,18 +4980,18 @@ function renderCharts(prefix, data) {
     options: {
       responsive: true, maintainAspectRatio: false,
       animation: false,
-      layout: { padding: { top: 16, right: 6, left: 2, bottom: 0 } },
+      layout: { padding: { top: 14, right: 6, left: 2, bottom: 0 } },
       plugins: {
         legend: { display: false },
         datalabels: {
           anchor: 'end', align: 'top', color: '#9a3412',
-          font: { size: labelFontSize, weight: 'bold' },
+          font: { size: 7.5, weight: 'bold' },
           formatter: v => v > 0 ? '৳' + v.toLocaleString() : ''
         }
       },
       scales: {
-        x: { ticks: { font: { size: tickFontSize }, maxRotation: 0, autoSkip: false } },
-        y: { beginAtZero: true, ticks: { font: { size: tickFontSize }, maxTicksLimit: 5 } }
+        x: { ticks: { font: { size: 7.5 }, maxRotation: 0, autoSkip: false } },
+        y: { beginAtZero: true, ticks: { font: { size: 7.5 }, maxTicksLimit: 5 } }
       }
     }
   }));
@@ -5011,6 +5007,10 @@ function ensureGeneratorLandscapePrintStyle() {
 
   style.textContent = `
     @media print {
+      body.generator-only-print {
+        size: A4 landscape;
+      }
+
       @page {
         size: A4 landscape;
         margin: 4mm;
@@ -5042,7 +5042,6 @@ function ensureGeneratorLandscapePrintStyle() {
       /* Separate Pages: প্রতিটি শিফট পুরো A4 Landscape পেপার জুড়ে */
       body.generator-only-print.print-mode-separate .report-page {
         width: 289mm !important;
-        height: 202mm !important;
         min-height: 202mm !important;
         max-height: 202mm !important;
         margin: 0 auto !important;
@@ -5070,36 +5069,28 @@ function ensureGeneratorLandscapePrintStyle() {
         display: none !important;
       }
 
-      body.generator-only-print.print-mode-separate .clean-rep-table th,
-      body.generator-only-print.print-mode-separate .clean-rep-table td {
-        padding: 1.4px 2.2px !important;
-        font-size: 6.7px !important;
-        line-height: 1.15 !important;
-      }
-
-      body.generator-only-print.print-mode-separate .rep-charts {
-        flex: 1 1 auto !important;
-        min-height: 105px !important;
-        max-height: 125px !important;
+      body.generator-only-print.print-mode-separate .report-page .rep-charts {
+        height: 115px !important;
+        min-height: 115px !important;
+        max-height: 115px !important;
         margin-top: 4px !important;
       }
 
-      body.generator-only-print.print-mode-separate .rep-chart-card,
-      body.generator-only-print.print-mode-separate .canvas-wrap {
-        height: 100% !important;
+      body.generator-only-print.print-mode-separate .report-page .rep-charts .canvas-wrap {
+        height: 88px !important;
       }
 
-      /* Combined (1 Page): Day ও Night একসাথে পুরো A4 Landscape পেপার জুড়ে */
+      /* Combined (1 Page): Day ও Night একসাথে পুরো A4 Landscape পেজে */
       body.generator-only-print.print-mode-combined #report-output {
         width: 289mm !important;
         height: 202mm !important;
         max-height: 202mm !important;
         margin: 0 auto !important;
+        overflow: hidden !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: space-between !important;
         gap: 2mm !important;
-        overflow: hidden !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
         page-break-after: avoid !important;
@@ -5109,10 +5100,9 @@ function ensureGeneratorLandscapePrintStyle() {
       body.generator-only-print.print-mode-combined .report-page {
         width: 100% !important;
         height: 49.5% !important;
-        min-height: 49.5% !important;
         max-height: 49.5% !important;
         margin: 0 !important;
-        padding: 1.5mm 3mm !important;
+        padding: 1.5mm 2.5mm !important;
         box-sizing: border-box !important;
         display: flex !important;
         flex-direction: column !important;
@@ -5127,47 +5117,39 @@ function ensureGeneratorLandscapePrintStyle() {
         display: none !important;
       }
 
-      body.generator-only-print.print-mode-combined .clean-rep-table th,
-      body.generator-only-print.print-mode-combined .clean-rep-table td {
-        padding: 0.7px 2px !important;
-        font-size: 5.4px !important;
+      body.generator-only-print.print-mode-combined .report-page .rep-charts {
+        height: 68px !important;
+        min-height: 68px !important;
+        max-height: 68px !important;
+        margin-top: 2px !important;
+      }
+
+      body.generator-only-print.print-mode-combined .report-page .rep-charts .canvas-wrap {
+        height: 48px !important;
+      }
+
+      body.generator-only-print .report-page .clean-rep-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+      }
+
+      body.generator-only-print.print-mode-separate .report-page .clean-rep-table th,
+      body.generator-only-print.print-mode-separate .report-page .clean-rep-table td {
+        padding: 1.5px 2px !important;
+        font-size: 7.4px !important;
+        line-height: 1.15 !important;
+      }
+
+      body.generator-only-print.print-mode-combined .report-page .clean-rep-table th,
+      body.generator-only-print.print-mode-combined .report-page .clean-rep-table td {
+        padding: 0.8px 2px !important;
+        font-size: 6.4px !important;
         line-height: 1.05 !important;
       }
 
-      body.generator-only-print.print-mode-combined .rep-charts {
-        flex: 1 1 auto !important;
-        min-height: 42px !important;
-        max-height: 52px !important;
-        margin-top: 2px !important;
-      }
-
-      body.generator-only-print.print-mode-combined .rep-chart-card,
-      body.generator-only-print.print-mode-combined .canvas-wrap {
-        height: 100% !important;
-      }
-
-      body.generator-only-print .clean-rep-table {
-        width: 100% !important;
-        border-collapse: collapse !important;
-        table-layout: fixed !important;
-      }
-
-      body.generator-only-print .rep-header {
-        margin-bottom: 2px !important;
-        padding-bottom: 1px !important;
-        flex-shrink: 0 !important;
-      }
-
-      body.generator-only-print .kpi-strip {
-        margin-bottom: 2px !important;
-        gap: 3px !important;
-        flex-shrink: 0 !important;
-      }
-
-      body.generator-only-print .rep-footer {
-        margin-top: 2px !important;
+      body.generator-only-print .report-page .rep-footer {
+        margin-top: 3px !important;
         padding-top: 2px !important;
-        flex-shrink: 0 !important;
       }
     }
   `;
