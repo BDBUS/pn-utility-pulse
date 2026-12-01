@@ -4997,125 +4997,9 @@ function renderCharts(prefix, data) {
   }));
 }
 
-ffunction ensureGeneratorPrintStyle() {
-  let style = document.getElementById("generator-print-style");
-  if (!style) {
-    style = document.createElement("style");
-    style.id = "generator-print-style";
-    document.head.appendChild(style);
-  }
-
-  style.textContent = `
-    @page {
-      size: A4 portrait;
-      margin: 4mm;
-    }
-
-    @media print {
-      body.generator-only-print * {
-        visibility: hidden !important;
-      }
-
-      body.generator-only-print #report-container,
-      body.generator-only-print #report-container * {
-        visibility: visible !important;
-      }
-
-      body.generator-only-print #report-container {
-        position: static !important;
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #ffffff !important;
-      }
-
-      body.generator-only-print .no-print,
-      body.generator-only-print .perm-report-bar,
-      body.generator-only-print button {
-        display: none !important;
-      }
-
-      /* Day & Night Separate Pages: Day এক পেজে, Night পরের পেজে */
-      body.generator-only-print.print-mode-separate .report-page {
-        width: 202mm !important;
-        min-height: 289mm !important;
-        max-height: 289mm !important;
-        margin: 0 auto !important;
-        padding: 3mm 4mm !important;
-        box-sizing: border-box !important;
-        overflow: hidden !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-      }
-
-      body.generator-only-print.print-mode-separate .report-page:first-of-type {
-        page-break-after: always !important;
-        break-after: page !important;
-      }
-
-      body.generator-only-print.print-mode-separate .report-page:last-of-type {
-        page-break-after: avoid !important;
-        break-after: avoid !important;
-      }
-
-      body.generator-only-print.print-mode-separate .page-break {
-        display: none !important;
-      }
-
-      /* Day & Night Combined (1 Page): Day ও Night একসাথে ১টি A4 পেজে */
-      body.generator-only-print.print-mode-combined #report-output {
-        width: 202mm !important;
-        height: 289mm !important;
-        max-height: 289mm !important;
-        margin: 0 auto !important;
-        overflow: hidden !important;
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: space-between !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-        page-break-after: avoid !important;
-        break-after: avoid !important;
-      }
-
-      body.generator-only-print.print-mode-combined .report-page {
-        width: 100% !important;
-        height: 49.5% !important;
-        max-height: 49.5% !important;
-        margin: 0 !important;
-        padding: 2mm 3mm !important;
-        box-sizing: border-box !important;
-        overflow: hidden !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-      }
-
-      body.generator-only-print.print-mode-combined .page-break,
-      body.generator-only-print.print-mode-combined .night-page-spacer {
-        display: none !important;
-      }
-
-      body.generator-only-print .report-page th,
-      body.generator-only-print .report-page td {
-        padding: 1px 3px !important;
-        font-size: 7.5px !important;
-        line-height: 1.1 !important;
-      }
-
-      body.generator-only-print .report-page .rep-charts {
-        max-height: 75px !important;
-        overflow: hidden !important;
-      }
-    }
-  `;
-}
-
-function buildFinalReport(mode = "separate") {
-  ensureGeneratorPrintStyle();
-  document.body.classList.remove("print-mode-gas-a4", "energy-only-print", "gas-only-print");
-  document.body.classList.add("generator-only-print");
-
-  if (mode === "combined") {
+function buildFinalReport(mode = 'separate') {
+  document.body.classList.remove("print-mode-gas-a4");
+  if (mode === 'combined') {
     document.body.classList.remove("print-mode-separate");
     document.body.classList.add("print-mode-combined");
   } else {
@@ -5126,18 +5010,18 @@ function buildFinalReport(mode = "separate") {
   activeCharts.forEach(c => c.destroy());
   activeCharts = [];
 
-  const rawDate = document.getElementById("reportDate")?.value || "2026-11-27";
-  const formattedDate = new Date(rawDate + "T00:00:00").toLocaleDateString("en-GB", {
-    day: "2-digit", month: "short", year: "numeric"
+  const rawDate = document.getElementById("reportDate").value || "2026-11-27";
+  const formattedDate = new Date(rawDate + 'T00:00:00').toLocaleDateString('en-GB', {
+    day: '2-digit', month: 'short', year: 'numeric'
   });
 
-  const dayData = computeShiftMetrics("day", DAY_HOURS);
-  const nightData = computeShiftMetrics("night", NIGHT_HOURS);
+  const dayData = computeShiftMetrics('day', DAY_HOURS);
+  const nightData = computeShiftMetrics('night', NIGHT_HOURS);
 
   document.getElementById("report-output").innerHTML = `
-    <div class="report-page">${createReportPageHtml("Day Shift (8:00 AM - 8:00 PM)", formattedDate, dayData, "dayChart")}</div>
+    <div class="report-page">${createReportPageHtml("Day Shift (9:00 AM – 8:00 PM)", formattedDate, dayData, "dayChart")}</div>
     <div class="page-break"></div>
-    <div class="report-page night-page-spacer">${createReportPageHtml("Night Shift (8:00 PM - 8:00 AM)", formattedDate, nightData, "nightChart")}</div>
+    <div class="report-page night-page-spacer">${createReportPageHtml("Night Shift (9:00 PM – 8:00 AM)", formattedDate, nightData, "nightChart")}</div>
   `;
 
   document.getElementById("report-container").style.display = "block";
@@ -5152,13 +5036,8 @@ function printSeparatePages() {
     alert(currentLang === "bn" ? "ডাউনলোড পারমিশন চালু নেই।" : "Download permission is not enabled.");
     return;
   }
-  buildFinalReport("separate");
-  setTimeout(() => {
-    window.print();
-    setTimeout(() => {
-      document.body.classList.remove("generator-only-print");
-    }, 500);
-  }, 300);
+  buildFinalReport('separate');
+  setTimeout(() => window.print(), 300);
 }
 
 function printCombinedSinglePage() {
@@ -5166,13 +5045,8 @@ function printCombinedSinglePage() {
     alert(currentLang === "bn" ? "ডে ও নাইট PDF পারমিশন চালু নেই।" : "Day & Night PDF permission is not enabled.");
     return;
   }
-  buildFinalReport("combined");
-  setTimeout(() => {
-    window.print();
-    setTimeout(() => {
-      document.body.classList.remove("generator-only-print");
-    }, 500);
-  }, 300);
+  buildFinalReport('combined');
+  setTimeout(() => window.print(), 300);
 }
 
 window.addEventListener("afterprint", function () {
