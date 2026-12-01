@@ -3755,66 +3755,125 @@ function createEnergyReportPageHtml(eData) {
 }
 
 function ensureEnergySinglePageA4Style() {
-  if (document.getElementById("energy-single-page-a4-style")) return;
-  const style = document.createElement("style");
-  style.id = "energy-single-page-a4-style";
+  let style = document.getElementById("energy-single-page-a4-style");
+  if (!style) {
+    style = document.createElement("style");
+    style.id = "energy-single-page-a4-style";
+    document.head.appendChild(style);
+  }
+
   style.textContent = `
+    @page {
+      size: A4 portrait;
+      margin: 4mm;
+    }
+
     @media print {
-      body.print-mode-gas-a4 #energy-report-container,
-      body.print-mode-gas-a4 #energy-report-output,
-      body.print-mode-gas-a4 .gas-report-page {
-        width: 100% !important;
-        min-height: 277mm !important;
-        max-height: 277mm !important;
+      body.energy-only-print * {
+        visibility: hidden !important;
+      }
+
+      body.energy-only-print #energy-report-container,
+      body.energy-only-print #energy-report-container * {
+        visibility: visible !important;
+      }
+
+      body.energy-only-print #energy-report-container {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 202mm !important;
+        height: 289mm !important;
+        min-height: 289mm !important;
+        max-height: 289mm !important;
         margin: 0 !important;
-        padding: 4mm 5mm !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        background: #ffffff !important;
+        z-index: 999999 !important;
+      }
+
+      body.energy-only-print #energy-report-output,
+      body.energy-only-print .gas-report-page {
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 100% !important;
+        max-height: 100% !important;
+        margin: 0 !important;
+        padding: 3mm 4mm !important;
         box-sizing: border-box !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        page-break-before: avoid !important;
         page-break-after: avoid !important;
+        page-break-inside: avoid !important;
+        break-before: avoid !important;
         break-after: avoid !important;
+        break-inside: avoid !important;
         overflow: hidden !important;
       }
-      body.print-mode-gas-a4 .gas-report-page .rep-header {
-        margin-bottom: 4px !important;
-        padding-bottom: 3px !important;
+
+      body.energy-only-print .no-print,
+      body.energy-only-print .perm-report-bar,
+      body.energy-only-print button {
+        display: none !important;
       }
-      body.print-mode-gas-a4 .gas-report-page .kpi-strip-3 {
+
+      body.energy-only-print .gas-report-page .rep-header {
+        margin-bottom: 3px !important;
+        padding-bottom: 2px !important;
+        flex-shrink: 0 !important;
+      }
+
+      body.energy-only-print .gas-report-page .kpi-strip-3 {
         margin-bottom: 4px !important;
         gap: 6px !important;
+        flex-shrink: 0 !important;
       }
-      body.print-mode-gas-a4 .gas-report-page .gas-a4-table {
+
+      body.energy-only-print .gas-report-page .gas-a4-table {
         width: 100% !important;
-        height: calc(100% - 95px) !important;
+        flex: 1 1 auto !important;
+        height: 100% !important;
         border-collapse: collapse !important;
+        table-layout: fixed !important;
       }
-      body.print-mode-gas-a4 .gas-report-page .gas-a4-table th,
-      body.print-mode-gas-a4 .gas-report-page .gas-a4-table td {
+
+      body.energy-only-print .gas-report-page .gas-a4-table th,
+      body.energy-only-print .gas-report-page .gas-a4-table td {
         padding: 1.5px 4px !important;
-        font-size: 8.5px !important;
+        font-size: 8.2px !important;
         line-height: 1.15 !important;
+        word-wrap: break-word !important;
       }
-      body.print-mode-gas-a4 .gas-report-page .rep-footer {
-        margin-top: 6px !important;
-        padding-top: 4px !important;
+
+      body.energy-only-print .gas-report-page .rep-footer {
+        margin-top: 4px !important;
+        padding-top: 3px !important;
+        flex-shrink: 0 !important;
       }
     }
   `;
-  document.head.appendChild(style);
 }
 
 function buildEnergyReport() {
   ensureEnergySinglePageA4Style();
   document.body.classList.remove("print-mode-separate", "print-mode-combined");
-  document.body.classList.add("print-mode-gas-a4");
+  document.body.classList.add("print-mode-gas-a4", "energy-only-print");
 
   const eData = computeEnergyData();
-  document.getElementById("energy-report-output").innerHTML = `
-    <div class="gas-report-page">${createEnergyReportPageHtml(eData)}</div>
-  `;
-  document.getElementById("energy-report-container").style.display = "block";
-  saveCurrentSectionData("energy", true);
-  document.getElementById("energy-report-container").scrollIntoView({ behavior: "smooth" });
+  const outputEl = document.getElementById("energy-report-output");
+  const containerEl = document.getElementById("energy-report-container");
+
+  if (outputEl) {
+    outputEl.innerHTML = `<div class="gas-report-page">${createEnergyReportPageHtml(eData)}</div>`;
+  }
+  if (containerEl) {
+    containerEl.style.display = "block";
+    saveCurrentSectionData("energy", true);
+    containerEl.scrollIntoView({ behavior: "smooth" });
+  }
 }
 
 function printEnergyA4Format() {
@@ -3823,8 +3882,17 @@ function printEnergyA4Format() {
     return;
   }
   buildEnergyReport();
-  setTimeout(() => window.print(), 250);
+  setTimeout(() => {
+    window.print();
+    setTimeout(() => {
+      document.body.classList.remove("energy-only-print");
+    }, 500);
+  }, 250);
 }
+
+window.addEventListener("afterprint", function () {
+  document.body.classList.remove("energy-only-print");
+});
 
 function downloadEnergyExcelSheet() {
   if (!getEffectivePermissions(currentActiveUser).canDownloadExcel) {
