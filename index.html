@@ -5082,7 +5082,9 @@ function downloadExcelSheet() {
   URL.revokeObjectURL(url);
 }
 
-/* ================= BOILER MODULE (MATCHING GENERATOR REPORT DESIGN + CHARTS + A4 LANDSCAPE) ================= */
+/* ================= BOILER MODULE (MATCHING GENERATOR REPORT DESIGN + CHARTS + ISOLATED PRINT) ================= */
+let activeBoilerCharts = [];
+
 function renderBoilerShiftGrid(shift, hoursArray) {
   let html = `<table class="entry-grid"><thead><tr>
     <th>Time</th>
@@ -5292,7 +5294,7 @@ function computeBoilerShift(shift, hoursArray) {
   };
 }
 
-function createBoilerReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix = "boilerChart") {
+function createBoilerReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
   let html = `
     <div class="rep-header">
       <div class="rep-company">
@@ -5390,8 +5392,8 @@ function createBoilerReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix = "
   </tbody></table>
 
   <div class="rep-charts">
-    <div class="rep-chart-card"><h4>Hourly Total Steam Generation (Ton)</h4><div class="canvas-wrap"><canvas id="${chartIdPrefix}_steam"></canvas></div></div>
-    <div class="rep-chart-card"><h4>Departmental Steam Cost (Tk)</h4><div class="canvas-wrap"><canvas id="${chartIdPrefix}_dept"></canvas></div></div>
+    <div class="rep-chart-card"><h4>Hourly Total Steam Generation (Ton)</h4><div class="canvas-wrap"><canvas id="${chartIdPrefix}_st"></canvas></div></div>
+    <div class="rep-chart-card"><h4>Departmental Steam Cost (Tk)</h4><div class="canvas-wrap"><canvas id="${chartIdPrefix}_cost"></canvas></div></div>
   </div>
 
   <div class="rep-footer">
@@ -5406,11 +5408,11 @@ function createBoilerReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix = "
 }
 
 function renderBoilerCharts(prefix, data) {
-  const steamCtx = document.getElementById(`${prefix}_steam`);
-  const deptCtx = document.getElementById(`${prefix}_dept`);
-  if (!steamCtx || !deptCtx) return;
+  const stCtx = document.getElementById(`${prefix}_st`);
+  const costCtx = document.getElementById(`${prefix}_cost`);
+  if (!stCtx || !costCtx) return;
 
-  activeCharts.push(new Chart(steamCtx, {
+  activeBoilerCharts.push(new Chart(stCtx, {
     type: 'bar',
     data: {
       labels: data.rows.map(r => r.time),
@@ -5440,7 +5442,7 @@ function renderBoilerCharts(prefix, data) {
     }
   }));
 
-  activeCharts.push(new Chart(deptCtx, {
+  activeBoilerCharts.push(new Chart(costCtx, {
     type: 'bar',
     data: {
       labels: data.deptSummary.map(d => d.label),
@@ -5471,17 +5473,17 @@ function renderBoilerCharts(prefix, data) {
   }));
 }
 
-function ensureBoilerLandscapePrintStyle() {
-  let style = document.getElementById("boiler-landscape-print-style");
+function ensureBoilerPrintStyle() {
+  let style = document.getElementById("boiler-print-style");
   if (!style) {
     style = document.createElement("style");
-    style.id = "boiler-landscape-print-style";
+    style.id = "boiler-print-style";
     document.head.appendChild(style);
   }
 
   style.textContent = `
     @page {
-      size: A4 landscape;
+      size: A4 portrait;
       margin: 4mm;
     }
 
@@ -5509,14 +5511,14 @@ function ensureBoilerLandscapePrintStyle() {
         display: none !important;
       }
 
-      /* Day & Night Separate Pages: A4 Landscape এ Day এক পেজে, Night পরের পেজে */
+      /* Separate Pages: Day এক পেজে, Night পরের পেজে (মোট ২ পেজ) */
       body.boiler-only-print.print-mode-separate .report-page {
-        width: 289mm !important;
-        height: 202mm !important;
-        min-height: 202mm !important;
-        max-height: 202mm !important;
+        width: 202mm !important;
+        height: 289mm !important;
+        min-height: 289mm !important;
+        max-height: 289mm !important;
         margin: 0 auto !important;
-        padding: 2.5mm 3.5mm !important;
+        padding: 3mm 4mm !important;
         box-sizing: border-box !important;
         display: flex !important;
         flex-direction: column !important;
@@ -5540,11 +5542,12 @@ function ensureBoilerLandscapePrintStyle() {
         display: none !important;
       }
 
-      /* Day & Night (1 Page): A4 Landscape এর ১টি পেজে উভয় শিফট */
+      /* Combined 1 Page: Day ও Night একসাথে ১টি A4 পেজে */
       body.boiler-only-print.print-mode-combined #boiler-report-output {
-        width: 289mm !important;
-        height: 202mm !important;
-        max-height: 202mm !important;
+        width: 202mm !important;
+        height: 289mm !important;
+        min-height: 289mm !important;
+        max-height: 289mm !important;
         margin: 0 auto !important;
         display: flex !important;
         flex-direction: column !important;
@@ -5562,7 +5565,7 @@ function ensureBoilerLandscapePrintStyle() {
         min-height: 49.5% !important;
         max-height: 49.5% !important;
         margin: 0 !important;
-        padding: 1.5mm 3mm !important;
+        padding: 2mm 3mm !important;
         box-sizing: border-box !important;
         display: flex !important;
         flex-direction: column !important;
@@ -5579,21 +5582,38 @@ function ensureBoilerLandscapePrintStyle() {
 
       body.boiler-only-print .report-page th,
       body.boiler-only-print .report-page td {
-        padding: 1px 2.5px !important;
-        font-size: 7.2px !important;
-        line-height: 1.08 !important;
+        padding: 1px 3px !important;
+        font-size: 7.5px !important;
+        line-height: 1.1 !important;
       }
 
       body.boiler-only-print .report-page .rep-charts {
-        max-height: 62px !important;
+        height: 78px !important;
+        min-height: 78px !important;
+        max-height: 78px !important;
+        margin-top: 3px !important;
         overflow: hidden !important;
+        flex-shrink: 0 !important;
+      }
+
+      body.boiler-only-print.print-mode-combined .report-page .rep-charts {
+        height: 42px !important;
+        min-height: 42px !important;
+        max-height: 42px !important;
+        margin-top: 2px !important;
+      }
+
+      body.boiler-only-print .report-page .rep-footer {
+        margin-top: 3px !important;
+        padding-top: 2px !important;
+        flex-shrink: 0 !important;
       }
     }
   `;
 }
 
 function buildBoilerReport(mode = 'separate') {
-  ensureBoilerLandscapePrintStyle();
+  ensureBoilerPrintStyle();
   document.body.classList.remove("print-mode-gas-a4", "energy-only-print", "gas-only-print", "generator-only-print");
   document.body.classList.add("boiler-only-print");
 
@@ -5605,10 +5625,10 @@ function buildBoilerReport(mode = 'separate') {
     document.body.classList.add("print-mode-separate");
   }
 
-  activeCharts.forEach(c => c.destroy());
-  activeCharts = [];
+  activeBoilerCharts.forEach(c => c.destroy());
+  activeBoilerCharts = [];
 
-  const rawDate = document.getElementById("boilerDate")?.value || "2026-11-27";
+  const rawDate = document.getElementById("boilerDate").value || "2026-11-27";
   const formattedDate = new Date(rawDate + 'T00:00:00').toLocaleDateString('en-GB', {
     day: '2-digit', month: 'short', year: 'numeric'
   });
