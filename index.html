@@ -5082,7 +5082,7 @@ function downloadExcelSheet() {
   URL.revokeObjectURL(url);
 }
 
-/* ================= BOILER MODULE (MATCHING GENERATOR REPORT DESIGN + CHARTS + ISOLATED PRINT) ================= */
+/* ================= BOILER MODULE (MATCHING GENERATOR REPORT DESIGN & CALCULATIONS) ================= */
 let activeBoilerCharts = [];
 
 function renderBoilerShiftGrid(shift, hoursArray) {
@@ -5107,15 +5107,18 @@ function renderBoilerShiftGrid(shift, hoursArray) {
   });
 
   html += `</tbody></table>`;
-  document.getElementById(`bgrid-${shift}`).innerHTML = html;
+  const gridEl = document.getElementById(`bgrid-${shift}`);
+  if (gridEl) gridEl.innerHTML = html;
 }
 
 function switchBoilerShift(shift, btn) {
   currentBoilerShift = shift;
   document.querySelectorAll("#view-boiler .shift-tab").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-  document.getElementById("bpanel-day").style.display = shift === "day" ? "block" : "none";
-  document.getElementById("bpanel-night").style.display = shift === "night" ? "block" : "none";
+  if (btn) btn.classList.add("active");
+  const dayPanel = document.getElementById("bpanel-day");
+  const nightPanel = document.getElementById("bpanel-night");
+  if (dayPanel) dayPanel.style.display = shift === "day" ? "block" : "none";
+  if (nightPanel) nightPanel.style.display = shift === "night" ? "block" : "none";
 }
 
 function recalcBoilerShift(shift) {
@@ -5127,7 +5130,9 @@ function recalcBoilerShift(shift) {
     const ngSt = getNum(`b_${shift}_ng_st_${i}`);
     const lpgSt = getNum(`b_${shift}_lpg_st_${i}`);
     const totSt = ngSt + lpgSt;
-    document.getElementById(`b_${shift}_tot_st_${i}`).value = totSt.toFixed(2);
+
+    const totEl = document.getElementById(`b_${shift}_tot_st_${i}`);
+    if (totEl) totEl.value = totSt.toFixed(2);
 
     let hrDept = 0;
     BOILER_DEPTS.forEach(d => {
@@ -5136,7 +5141,9 @@ function recalcBoilerShift(shift) {
       deptColSums[key] += val;
       hrDept += val;
     });
-    document.getElementById(`b_${shift}_hr_dept_tot_${i}`).value = hrDept.toFixed(2);
+
+    const hrDeptEl = document.getElementById(`b_${shift}_hr_dept_tot_${i}`);
+    if (hrDeptEl) hrDeptEl.value = hrDept.toFixed(2);
 
     sumNgSt += ngSt;
     sumLpgSt += lpgSt;
@@ -5144,9 +5151,13 @@ function recalcBoilerShift(shift) {
     sumHrDeptTot += hrDept;
   }
 
-  document.getElementById(`b_${shift}_ng_steam_auto`).value = sumNgSt.toFixed(2);
-  document.getElementById(`b_${shift}_lpg_steam_auto`).value = sumLpgSt.toFixed(2);
-  document.getElementById(`b_${shift}_tot_steam_auto`).value = sumTotSt.toFixed(2);
+  const ngAutoEl = document.getElementById(`b_${shift}_ng_steam_auto`);
+  const lpgAutoEl = document.getElementById(`b_${shift}_lpg_steam_auto`);
+  const totAutoEl = document.getElementById(`b_${shift}_tot_steam_auto`);
+
+  if (ngAutoEl) ngAutoEl.value = sumNgSt.toFixed(2);
+  if (lpgAutoEl) lpgAutoEl.value = sumLpgSt.toFixed(2);
+  if (totAutoEl) totAutoEl.value = sumTotSt.toFixed(2);
 
   return { sumNgSt, sumLpgSt, sumTotSt, sumHrDeptTot, deptColSums };
 }
@@ -5254,6 +5265,7 @@ function computeBoilerShift(shift, hoursArray) {
     const ngSt = getNum(`b_${shift}_ng_st_${i}`);
     const lpgSt = getNum(`b_${shift}_lpg_st_${i}`);
     const totSt = ngSt + lpgSt;
+
     const dVals = {};
     let hrDeptTot = 0;
     BOILER_DEPTS.forEach(d => {
@@ -5262,11 +5274,27 @@ function computeBoilerShift(shift, hoursArray) {
       dVals[k] = v;
       hrDeptTot += v;
     });
+
     const ratio = calc.sumTotSt > 0 ? (totSt / calc.sumTotSt) : 0;
+    const hrNgM3 = Number((ngCons * ratio).toFixed(2));
+    const hrLpgKg = Number((lpgCons * ratio).toFixed(2));
     const hrNgCost = Math.round(ratio * ngCost);
     const hrLpgCost = Math.round(ratio * lpgCost);
     const hrTotalCost = hrNgCost + hrLpgCost;
-    rows.push({ time: hoursArray[i], ngSt, lpgSt, totSt, dVals, hrDeptTot, hrNgCost, hrLpgCost, hrTotalCost });
+
+    rows.push({
+      time: hoursArray[i],
+      ngSt,
+      lpgSt,
+      totSt,
+      dVals,
+      hrDeptTot,
+      hrNgM3,
+      hrLpgKg,
+      hrNgCost,
+      hrLpgCost,
+      hrTotalCost
+    });
   }
 
   const grandDeptSteam = Object.values(calc.deptColSums).reduce((a, b) => a + b, 0) + stenter12h;
@@ -5277,20 +5305,37 @@ function computeBoilerShift(shift, hoursArray) {
     const ngShareCost = Math.round(ngCost * (pct / 100));
     const lpgShareCost = Math.round(lpgCost * (pct / 100));
     const totShareCost = ngShareCost + lpgShareCost;
+    const hourRow = rows[idx];
+
     return {
       label: d + (d === "Finishing" ? " (+Stenter)" : ""),
       steam,
       pct: pct.toFixed(1),
       ngShareCost,
       lpgShareCost,
-      totShareCost
+      totShareCost,
+      hrTime: hourRow ? hourRow.time : "",
+      hrTotalCost: hourRow ? hourRow.hrTotalCost : 0
     };
   });
 
   return {
-    ngCons, lpgCons, ngCost, lpgCost, grandCost, stenter12h,
-    sumNgSt: calc.sumNgSt, sumLpgSt: calc.sumLpgSt, sumTotSt: calc.sumTotSt,
-    deptColSums: calc.deptColSums, grandDeptSteam, rows, deptSummary
+    ngCons,
+    lpgCons,
+    ngRate,
+    lpgRate,
+    ngCost,
+    lpgCost,
+    grandCost,
+    stenter12h,
+    sumNgSt: calc.sumNgSt,
+    sumLpgSt: calc.sumLpgSt,
+    sumTotSt: calc.sumTotSt,
+    sumHrDeptTot: calc.sumHrDeptTot,
+    deptColSums: calc.deptColSums,
+    grandDeptSteam,
+    rows,
+    deptSummary
   };
 }
 
@@ -5313,15 +5358,15 @@ function createBoilerReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
       <div class="kpi-item"><div class="k-lbl">LPG Boiler Steam</div><div class="k-val">${data.sumLpgSt.toFixed(2)} Ton</div></div>
       <div class="kpi-item"><div class="k-lbl">Total Steam Produced</div><div class="k-val">${data.sumTotSt.toFixed(2)} Ton</div></div>
       <div class="kpi-item"><div class="k-lbl">Fuel Consumed (NG / LPG)</div><div class="k-val">${data.ngCons.toLocaleString()} m³ / ${data.lpgCons.toLocaleString()} Kg</div></div>
-      <div class="kpi-item orange"><div class="k-lbl">Total Shift Fuel Cost</div><div class="k-val">৳ ${data.grandCost.toLocaleString()}</div></div>
-      <div class="kpi-item orange"><div class="k-lbl">Stenter (Finishing 12h)</div><div class="k-val">${data.stenter12h.toFixed(2)} Ton</div></div>
+      <div class="kpi-item orange"><div class="k-lbl">Total Shift Fuel Cost</div><div class="k-val">৳ ${Math.round(data.grandCost).toLocaleString()}</div></div>
+      <div class="kpi-item orange"><div class="k-lbl">Avg. Steam Cost</div><div class="k-val">৳ ${data.sumTotSt > 0 ? (data.grandCost / data.sumTotSt).toFixed(2) : '0.00'}/Ton</div></div>
     </div>
 
     <table class="clean-rep-table">
       <thead>
         <tr>
           <th colspan="4" class="grp-gen">Boiler Steam Production (Ton)</th>
-          <th colspan="3" class="grp-cost">Hourly Steam Fuel Cost (Tk)</th>
+          <th colspan="5" class="grp-cost">Hourly Fuel & Steam Cost (Tk)</th>
           <th colspan="${BOILER_DEPTS.length + 1}" class="grp-dept">Department-Wise Hourly Steam (Ton)</th>
           <th colspan="5" class="grp-sum">Department-Wise Shift Cost Summary</th>
         </tr>
@@ -5330,7 +5375,9 @@ function createBoilerReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
           <th class="sub-gen">NG St</th>
           <th class="sub-gen">LPG St</th>
           <th class="sub-gen">T-Steam</th>
+          <th class="sub-cost">NG (M³)</th>
           <th class="sub-cost">NG Cost</th>
+          <th class="sub-cost">LPG (Kg)</th>
           <th class="sub-cost">LPG Cost</th>
           <th class="sub-cost">Total Cost</th>
           ${BOILER_DEPTS.map(d => `<th class="sub-dept">${d}</th>`).join('')}
@@ -5344,15 +5391,41 @@ function createBoilerReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
       </thead>
       <tbody>`;
 
+  let sumHrNgM3 = 0;
+  let sumHrNgCost = 0;
+  let sumHrLpgKg = 0;
+  let sumHrLpgCost = 0;
+  let sumHrTotalCost = 0;
+
+  let sumDeptSteam = 0;
+  let sumDeptNgCost = 0;
+  let sumDeptLpgCost = 0;
+  let sumDeptTotalCost = 0;
+
   for (let i = 0; i < 12; i++) {
     const r = data.rows[i];
+    sumHrNgM3 += r.hrNgM3;
+    sumHrNgCost += r.hrNgCost;
+    sumHrLpgKg += r.hrLpgKg;
+    sumHrLpgCost += r.hrLpgCost;
+    sumHrTotalCost += r.hrTotalCost;
+
     const ds = data.deptSummary[i];
+    if (ds) {
+      sumDeptSteam += ds.steam;
+      sumDeptNgCost += ds.ngShareCost;
+      sumDeptLpgCost += ds.lpgShareCost;
+      sumDeptTotalCost += ds.totShareCost;
+    }
+
     html += `<tr>
       <td class="col-highlight">${r.time}</td>
       <td>${r.ngSt.toFixed(2)}</td>
       <td>${r.lpgSt.toFixed(2)}</td>
       <td class="col-highlight">${r.totSt.toFixed(2)}</td>
+      <td>${r.hrNgM3.toLocaleString()}</td>
       <td>${r.hrNgCost.toLocaleString()}</td>
+      <td>${r.hrLpgKg.toLocaleString()}</td>
       <td>${r.hrLpgCost.toLocaleString()}</td>
       <td class="col-highlight" style="font-weight:700;">${r.hrTotalCost.toLocaleString()}</td>
       ${BOILER_DEPTS.map(d => `<td>${r.dVals[d.toLowerCase()].toFixed(2)}</td>`).join('')}
@@ -5367,27 +5440,43 @@ function createBoilerReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
     </tr>`;
   }
 
+  const finalNgM3 = data.ngCons !== undefined ? Number(data.ngCons) : Number(sumHrNgM3.toFixed(2));
+  const finalLpgKg = data.lpgCons !== undefined ? Number(data.lpgCons) : Number(sumHrLpgKg.toFixed(2));
+  const finalNgCost = data.ngCost !== undefined ? Math.round(data.ngCost) : sumHrNgCost;
+  const finalLpgCost = data.lpgCost !== undefined ? Math.round(data.lpgCost) : sumHrLpgCost;
+  const finalFuelTotalCost = finalNgCost + finalLpgCost;
+
+  const finalDeptSteam = data.grandDeptSteam !== undefined ? Number(data.grandDeptSteam) : Number(sumDeptSteam.toFixed(2));
+  const finalDeptNgCost = sumDeptNgCost > 0 ? sumDeptNgCost : finalNgCost;
+  const finalDeptLpgCost = sumDeptLpgCost > 0 ? sumDeptLpgCost : finalLpgCost;
+  const finalDeptTotalCost = data.grandCost !== undefined ? Math.round(data.grandCost) : sumDeptTotalCost;
+
   html += `
     <tr class="total-row">
       <td>TOTAL:</td>
       <td>${data.sumNgSt.toFixed(2)}</td>
       <td>${data.sumLpgSt.toFixed(2)}</td>
       <td>${data.sumTotSt.toFixed(2)}</td>
-      <td>${Math.round(data.ngCost).toLocaleString()}</td>
-      <td>${Math.round(data.lpgCost).toLocaleString()}</td>
-      <td style="color:#9a3412;">৳ ${Math.round(data.grandCost).toLocaleString()}</td>
+      <td>${finalNgM3.toLocaleString()}</td>
+      <td>${finalNgCost.toLocaleString()}</td>
+      <td>${finalLpgKg.toLocaleString()}</td>
+      <td>${finalLpgCost.toLocaleString()}</td>
+      <td style="color:#9a3412;">৳ ${finalFuelTotalCost.toLocaleString()}</td>
       ${BOILER_DEPTS.map(d => `<td>${data.deptColSums[d.toLowerCase()].toFixed(2)}</td>`).join('')}
-      <td>${data.grandDeptSteam.toFixed(2)}</td>
-      <td>STENTER</td>
-      <td colspan="4" style="color:#9a3412;">Finishing 12h: ${data.stenter12h.toFixed(2)} Ton</td>
+      <td>${data.sumHrDeptTot.toFixed(2)}</td>
+      <td>TOTAL</td>
+      <td>${finalDeptSteam.toFixed(2)}</td>
+      <td>${finalDeptNgCost.toLocaleString()}</td>
+      <td>${finalDeptLpgCost.toLocaleString()}</td>
+      <td style="color:#9a3412;">৳ ${finalDeptTotalCost.toLocaleString()}</td>
     </tr>
     <tr class="pct-row">
-      <td colspan="7" style="text-align:right; padding-right:6px;">DEPT SHARE %:</td>
+      <td colspan="9" style="text-align:right; padding-right:6px;">DEPT SHARE %:</td>
       ${BOILER_DEPTS.map(d => {
         const match = data.deptSummary.find(item => item.label.startsWith(d));
         return `<td>${match ? match.pct + '%' : '0%'}</td>`;
       }).join('')}
-      <td>100%</td><td colspan="5">Steam Distribution & Fuel Cost Summary</td>
+      <td>100%</td><td>STENTER</td><td colspan="4" style="color:#9a3412;">Finishing 12h: ${data.stenter12h.toFixed(2)} Ton</td>
     </tr>
   </tbody></table>
 
@@ -5511,7 +5600,6 @@ function ensureBoilerPrintStyle() {
         display: none !important;
       }
 
-      /* Separate Pages: Day এক পেজে, Night পরের পেজে (মোট ২ পেজ) */
       body.boiler-only-print.print-mode-separate .report-page {
         width: 202mm !important;
         height: 289mm !important;
@@ -5542,7 +5630,6 @@ function ensureBoilerPrintStyle() {
         display: none !important;
       }
 
-      /* Combined 1 Page: Day ও Night একসাথে ১টি A4 পেজে */
       body.boiler-only-print.print-mode-combined #boiler-report-output {
         width: 202mm !important;
         height: 289mm !important;
@@ -5628,7 +5715,7 @@ function buildBoilerReport(mode = 'separate') {
   activeBoilerCharts.forEach(c => c.destroy());
   activeBoilerCharts = [];
 
-  const rawDate = document.getElementById("boilerDate").value || "2026-11-27";
+  const rawDate = document.getElementById("boilerDate")?.value || "2026-11-27";
   const formattedDate = new Date(rawDate + 'T00:00:00').toLocaleDateString('en-GB', {
     day: '2-digit', month: 'short', year: 'numeric'
   });
@@ -5686,7 +5773,7 @@ function downloadBoilerExcelSheet() {
     alert(currentLang === "bn" ? "এক্সেল ডাউনলোড পারমিশন চালু নেই।" : "Excel Download permission is not enabled.");
     return;
   }
-  const rawDate = document.getElementById("boilerDate").value || "2026-11-27";
+  const rawDate = document.getElementById("boilerDate")?.value || "2026-11-27";
   const dayBoiler = computeBoilerShift('day', DAY_HOURS);
   const nightBoiler = computeBoilerShift('night', NIGHT_HOURS);
 
