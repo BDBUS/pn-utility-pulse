@@ -5339,6 +5339,145 @@ function computeBoilerShift(shift, hoursArray) {
   };
 }
 
+let activeBoilerCharts = [];
+
+function ensureBoilerReportPrintStyle() {
+  let style = document.getElementById("boiler-report-print-style");
+  if (!style) {
+    style = document.createElement("style");
+    style.id = "boiler-report-print-style";
+    document.head.appendChild(style);
+  }
+
+  style.textContent = `
+    @page {
+      size: A4 portrait;
+      margin: 4mm;
+    }
+
+    @media print {
+      body.boiler-only-print * {
+        visibility: hidden !important;
+      }
+
+      body.boiler-only-print #boiler-report-container,
+      body.boiler-only-print #boiler-report-container * {
+        visibility: visible !important;
+      }
+
+      body.boiler-only-print #boiler-report-container {
+        position: static !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+
+      body.boiler-only-print .no-print,
+      body.boiler-only-print .perm-report-bar,
+      body.boiler-only-print button {
+        display: none !important;
+      }
+
+      body.boiler-only-print.print-mode-separate .report-page {
+        width: 202mm !important;
+        height: 289mm !important;
+        min-height: 289mm !important;
+        max-height: 289mm !important;
+        margin: 0 auto !important;
+        padding: 3mm 4mm !important;
+        box-sizing: border-box !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        overflow: hidden !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      body.boiler-only-print.print-mode-separate .report-page:first-of-type {
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      body.boiler-only-print.print-mode-separate .report-page:last-of-type {
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+
+      body.boiler-only-print.print-mode-separate .page-break {
+        display: none !important;
+      }
+
+      body.boiler-only-print.print-mode-combined #boiler-report-output {
+        width: 202mm !important;
+        height: 289mm !important;
+        min-height: 289mm !important;
+        max-height: 289mm !important;
+        margin: 0 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        overflow: hidden !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+
+      body.boiler-only-print.print-mode-combined .report-page {
+        width: 100% !important;
+        height: 49.5% !important;
+        min-height: 49.5% !important;
+        max-height: 49.5% !important;
+        margin: 0 !important;
+        padding: 2mm 3mm !important;
+        box-sizing: border-box !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        overflow: hidden !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      body.boiler-only-print.print-mode-combined .page-break,
+      body.boiler-only-print.print-mode-combined .night-page-spacer {
+        display: none !important;
+      }
+
+      body.boiler-only-print .report-page th,
+      body.boiler-only-print .report-page td {
+        padding: 1px 3px !important;
+        font-size: 7.5px !important;
+        line-height: 1.1 !important;
+      }
+
+      body.boiler-only-print .report-page .rep-charts {
+        height: 78px !important;
+        min-height: 78px !important;
+        max-height: 78px !important;
+        margin-top: 3px !important;
+        overflow: hidden !important;
+        flex-shrink: 0 !important;
+      }
+
+      body.boiler-only-print.print-mode-combined .report-page .rep-charts {
+        height: 42px !important;
+        min-height: 42px !important;
+        max-height: 42px !important;
+        margin-top: 2px !important;
+      }
+
+      body.boiler-only-print .report-page .rep-footer {
+        margin-top: 3px !important;
+        padding-top: 2px !important;
+        flex-shrink: 0 !important;
+      }
+    }
+  `;
+}
+
 function createBoilerReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
   let html = `
     <div class="rep-header">
@@ -5359,14 +5498,14 @@ function createBoilerReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
       <div class="kpi-item"><div class="k-lbl">Total Steam Produced</div><div class="k-val">${data.sumTotSt.toFixed(2)} Ton</div></div>
       <div class="kpi-item"><div class="k-lbl">Fuel Consumed (NG / LPG)</div><div class="k-val">${data.ngCons.toLocaleString()} m³ / ${data.lpgCons.toLocaleString()} Kg</div></div>
       <div class="kpi-item orange"><div class="k-lbl">Total Shift Fuel Cost</div><div class="k-val">৳ ${Math.round(data.grandCost).toLocaleString()}</div></div>
-      <div class="kpi-item orange"><div class="k-lbl">Avg. Steam Cost</div><div class="k-val">৳ ${data.sumTotSt > 0 ? (data.grandCost / data.sumTotSt).toFixed(2) : '0.00'}/Ton</div></div>
+      <div class="kpi-item orange"><div class="k-lbl">Stenter (Finishing 12h)</div><div class="k-val">${data.stenter12h.toFixed(2)} Ton</div></div>
     </div>
 
     <table class="clean-rep-table">
       <thead>
         <tr>
           <th colspan="4" class="grp-gen">Boiler Steam Production (Ton)</th>
-          <th colspan="5" class="grp-cost">Hourly Fuel & Steam Cost (Tk)</th>
+          <th colspan="3" class="grp-cost">Hourly Steam Fuel Cost (Tk)</th>
           <th colspan="${BOILER_DEPTS.length + 1}" class="grp-dept">Department-Wise Hourly Steam (Ton)</th>
           <th colspan="5" class="grp-sum">Department-Wise Shift Cost Summary</th>
         </tr>
@@ -5375,9 +5514,7 @@ function createBoilerReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
           <th class="sub-gen">NG St</th>
           <th class="sub-gen">LPG St</th>
           <th class="sub-gen">T-Steam</th>
-          <th class="sub-cost">NG (M³)</th>
           <th class="sub-cost">NG Cost</th>
-          <th class="sub-cost">LPG (Kg)</th>
           <th class="sub-cost">LPG Cost</th>
           <th class="sub-cost">Total Cost</th>
           ${BOILER_DEPTS.map(d => `<th class="sub-dept">${d}</th>`).join('')}
@@ -5399,9 +5536,7 @@ function createBoilerReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
       <td>${r.ngSt.toFixed(2)}</td>
       <td>${r.lpgSt.toFixed(2)}</td>
       <td class="col-highlight">${r.totSt.toFixed(2)}</td>
-      <td>${r.hrNgM3.toLocaleString()}</td>
       <td>${r.hrNgCost.toLocaleString()}</td>
-      <td>${r.hrLpgKg.toLocaleString()}</td>
       <td>${r.hrLpgCost.toLocaleString()}</td>
       <td class="col-highlight" style="font-weight:700;">${r.hrTotalCost.toLocaleString()}</td>
       ${BOILER_DEPTS.map(d => `<td>${r.dVals[d.toLowerCase()].toFixed(2)}</td>`).join('')}
@@ -5422,26 +5557,21 @@ function createBoilerReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
       <td>${data.sumNgSt.toFixed(2)}</td>
       <td>${data.sumLpgSt.toFixed(2)}</td>
       <td>${data.sumTotSt.toFixed(2)}</td>
-      <td>${Number(data.ngCons).toLocaleString()}</td>
       <td>${Math.round(data.ngCost).toLocaleString()}</td>
-      <td>${Number(data.lpgCons).toLocaleString()}</td>
       <td>${Math.round(data.lpgCost).toLocaleString()}</td>
       <td style="color:#9a3412;">৳ ${Math.round(data.grandCost).toLocaleString()}</td>
       ${BOILER_DEPTS.map(d => `<td>${data.deptColSums[d.toLowerCase()].toFixed(2)}</td>`).join('')}
-      <td>${data.sumHrDeptTot.toFixed(2)}</td>
-      <td>TOTAL</td>
-      <td>${Number(data.grandDeptSteam).toFixed(2)}</td>
-      <td>${Math.round(data.ngCost).toLocaleString()}</td>
-      <td>${Math.round(data.lpgCost).toLocaleString()}</td>
-      <td style="color:#9a3412;">৳ ${Math.round(data.grandCost).toLocaleString()}</td>
+      <td>${data.grandDeptSteam.toFixed(2)}</td>
+      <td>STENTER</td>
+      <td colspan="4" style="color:#9a3412;">Finishing 12h: ${data.stenter12h.toFixed(2)} Ton</td>
     </tr>
     <tr class="pct-row">
-      <td colspan="9" style="text-align:right; padding-right:6px;">DEPT SHARE %:</td>
+      <td colspan="7" style="text-align:right; padding-right:6px;">DEPT SHARE %:</td>
       ${BOILER_DEPTS.map(d => {
         const match = data.deptSummary.find(item => item.label.startsWith(d));
         return `<td>${match ? match.pct + '%' : '0%'}</td>`;
       }).join('')}
-      <td>100%</td><td>STENTER</td><td colspan="4" style="color:#9a3412;">Finishing 12h: ${data.stenter12h.toFixed(2)} Ton</td>
+      <td>100%</td><td colspan="5">Steam Distribution & Fuel Cost Summary</td>
     </tr>
   </tbody></table>
 
@@ -5527,147 +5657,8 @@ function renderBoilerCharts(prefix, data) {
   }));
 }
 
-function ensureBoilerPrintStyle() {
-  let style = document.getElementById("boiler-print-style");
-  if (!style) {
-    style = document.createElement("style");
-    style.id = "boiler-print-style";
-    document.head.appendChild(style);
-  }
-
-  style.textContent = `
-    @page {
-      size: A4 portrait;
-      margin: 4mm;
-    }
-
-    @media print {
-      body.boiler-only-print * {
-        visibility: hidden !important;
-      }
-
-      body.boiler-only-print #boiler-report-container,
-      body.boiler-only-print #boiler-report-container * {
-        visibility: visible !important;
-      }
-
-      body.boiler-only-print #boiler-report-container {
-        position: static !important;
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #ffffff !important;
-      }
-
-      body.boiler-only-print .no-print,
-      body.boiler-only-print .perm-report-bar,
-      body.boiler-only-print button {
-        display: none !important;
-      }
-
-      body.boiler-only-print.print-mode-separate .report-page {
-        width: 100% !important;
-        min-height: 286mm !important;
-        max-height: 286mm !important;
-        margin: 0 !important;
-        padding: 2mm 3mm !important;
-        box-sizing: border-box !important;
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: space-between !important;
-        overflow: hidden !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-      }
-
-      body.boiler-only-print.print-mode-separate .report-page:first-of-type {
-        page-break-after: always !important;
-        break-after: page !important;
-      }
-
-      body.boiler-only-print.print-mode-separate .report-page:last-of-type {
-        page-break-after: avoid !important;
-        break-after: avoid !important;
-      }
-
-      body.boiler-only-print.print-mode-separate .page-break {
-        display: none !important;
-      }
-
-      body.boiler-only-print.print-mode-combined #boiler-report-output {
-        width: 100% !important;
-        height: 286mm !important;
-        max-height: 286mm !important;
-        margin: 0 !important;
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: space-between !important;
-        overflow: hidden !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-        page-break-after: avoid !important;
-        break-after: avoid !important;
-      }
-
-      body.boiler-only-print.print-mode-combined .report-page {
-        width: 100% !important;
-        height: 49.4% !important;
-        max-height: 49.4% !important;
-        margin: 0 !important;
-        padding: 1.5mm 2.5mm !important;
-        box-sizing: border-box !important;
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: space-between !important;
-        overflow: hidden !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-      }
-
-      body.boiler-only-print.print-mode-combined .page-break,
-      body.boiler-only-print.print-mode-combined .night-page-spacer {
-        display: none !important;
-      }
-
-      body.boiler-only-print .report-page .clean-rep-table {
-        width: 100% !important;
-        table-layout: auto !important;
-      }
-
-      body.boiler-only-print .report-page th,
-      body.boiler-only-print .report-page td {
-        padding: 1px 2.5px !important;
-        font-size: 7.2px !important;
-        line-height: 1.12 !important;
-      }
-
-      body.boiler-only-print .report-page .rep-charts {
-        height: 82px !important;
-        min-height: 82px !important;
-        max-height: 82px !important;
-        margin-top: 3px !important;
-        overflow: hidden !important;
-        flex-shrink: 0 !important;
-      }
-
-      body.boiler-only-print.print-mode-combined .report-page .rep-charts {
-        height: 44px !important;
-        min-height: 44px !important;
-        max-height: 44px !important;
-        margin-top: 2px !important;
-      }
-
-      body.boiler-only-print .report-page .rep-footer {
-        margin-top: 3px !important;
-        padding-top: 2px !important;
-        flex-shrink: 0 !important;
-      }
-    }
-  `;
-}
-
 function buildBoilerReport(mode = 'separate') {
-  ensureBoilerPrintStyle();
+  ensureBoilerReportPrintStyle();
   document.body.classList.remove("print-mode-gas-a4", "energy-only-print", "gas-only-print", "generator-only-print");
   document.body.classList.add("boiler-only-print");
 
@@ -5682,7 +5673,7 @@ function buildBoilerReport(mode = 'separate') {
   activeBoilerCharts.forEach(c => c.destroy());
   activeBoilerCharts = [];
 
-  const rawDate = document.getElementById("boilerDate")?.value || "2026-11-27";
+  const rawDate = document.getElementById("boilerDate").value || "2026-11-27";
   const formattedDate = new Date(rawDate + 'T00:00:00').toLocaleDateString('en-GB', {
     day: '2-digit', month: 'short', year: 'numeric'
   });
@@ -5734,7 +5725,6 @@ function printBoilerCombinedSinglePage() {
 window.addEventListener("afterprint", function () {
   document.body.classList.remove("boiler-only-print");
 });
-
 function downloadBoilerExcelSheet() {
   if (!getEffectivePermissions(currentActiveUser).canDownloadExcel) {
     alert(currentLang === "bn" ? "এক্সেল ডাউনলোড পারমিশন চালু নেই।" : "Excel Download permission is not enabled.");
