@@ -5837,7 +5837,8 @@ function recalcCompShift(shift) {
     sumCompProd += hrComp;
     sumHrDeptAir += hrSec;
   }
-const kwh = getNum(`c_${shift}_kwh`);
+
+  const kwh = getNum(`c_${shift}_kwh`);
   const rate = getNum("compElecRate");
   const shiftCost = Math.round(kwh * rate);
 
@@ -5896,7 +5897,164 @@ function computeCompShift(shift, hoursArray) {
     unitSums: calc.unitSums, secSums: calc.secSums, rows, secSummary
   };
 }
-function createCompReportPageHtml(shiftLabel, dateStr, data) {
+
+function ensureCompPrintStyle() {
+  let style = document.getElementById("comp-print-style");
+  if (!style) {
+    style = document.createElement("style");
+    style.id = "comp-print-style";
+    document.head.appendChild(style);
+  }
+
+  style.textContent = `
+    @page {
+      size: A4 landscape;
+      margin: 4mm;
+    }
+
+    @media print {
+      body.compressor-only-print * {
+        visibility: hidden !important;
+      }
+
+      body.compressor-only-print #comp-report-container,
+      body.compressor-only-print #comp-report-container * {
+        visibility: visible !important;
+      }
+
+      body.compressor-only-print #comp-report-container {
+        position: static !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+
+      body.compressor-only-print .no-print,
+      body.compressor-only-print .perm-report-bar,
+      body.compressor-only-print button {
+        display: none !important;
+      }
+
+      /* Day & Night Separate Pages: Day ১টি A4 Landscape পেজে, Night পরের ১টি A4 Landscape পেজে */
+      body.compressor-only-print.print-mode-separate .report-page {
+        width: 289mm !important;
+        min-height: 202mm !important;
+        max-height: 202mm !important;
+        margin: 0 auto !important;
+        padding: 3mm 4mm !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      body.compressor-only-print.print-mode-separate .report-page:first-of-type {
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      body.compressor-only-print.print-mode-separate .report-page:last-of-type {
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+
+      body.compressor-only-print.print-mode-separate .page-break {
+        display: none !important;
+      }
+
+      /* Day & Night Combined (1 Page): Day ও Night একসাথে ১টি A4 Landscape পেজে */
+      body.compressor-only-print.print-mode-combined #comp-report-output {
+        width: 289mm !important;
+        height: 202mm !important;
+        max-height: 202mm !important;
+        margin: 0 auto !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+
+      body.compressor-only-print.print-mode-combined .report-page {
+        width: 100% !important;
+        height: 49.5% !important;
+        max-height: 49.5% !important;
+        margin: 0 !important;
+        padding: 1.5mm 3mm !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      body.compressor-only-print.print-mode-combined .page-break,
+      body.compressor-only-print.print-mode-combined .night-page-spacer {
+        display: none !important;
+      }
+
+      body.compressor-only-print .report-page .rep-header {
+        margin-bottom: 2px !important;
+        padding-bottom: 2px !important;
+        flex-shrink: 0 !important;
+      }
+
+      body.compressor-only-print .report-page .kpi-strip {
+        margin-bottom: 3px !important;
+        flex-shrink: 0 !important;
+      }
+
+      body.compressor-only-print .report-page .clean-rep-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+      }
+
+      body.compressor-only-print .report-page th,
+      body.compressor-only-print .report-page td {
+        padding: 1.5px 3px !important;
+        font-size: 8px !important;
+        line-height: 1.15 !important;
+      }
+
+      body.compressor-only-print.print-mode-combined .report-page th,
+      body.compressor-only-print.print-mode-combined .report-page td {
+        padding: 0.5px 2px !important;
+        font-size: 6.2px !important;
+        line-height: 1.05 !important;
+      }
+
+      body.compressor-only-print .report-page .rep-charts {
+        height: 115px !important;
+        max-height: 115px !important;
+        margin-top: 3px !important;
+        flex-shrink: 0 !important;
+      }
+
+      body.compressor-only-print.print-mode-combined .report-page .rep-charts {
+        height: 48px !important;
+        max-height: 48px !important;
+        margin-top: 2px !important;
+      }
+
+      body.compressor-only-print .report-page .rep-footer {
+        margin-top: 3px !important;
+        padding-top: 2px !important;
+        flex-shrink: 0 !important;
+      }
+    }
+  `;
+}
+
+function createCompReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
   let html = `
     <div class="rep-header">
       <div class="rep-company">
@@ -5957,7 +6115,8 @@ function createCompReportPageHtml(shiftLabel, dateStr, data) {
       ` : `<td></td><td></td><td></td><td></td>`}
     </tr>`;
   }
-html += `
+
+  html += `
     <tr class="total-row">
       <td>TOTAL:</td>
       ${COMP_UNITS.map(u => `<td>${data.unitSums[u.toLowerCase().replace('-', '')].toFixed(1)}</td>`).join('')}
@@ -5979,6 +6138,11 @@ html += `
     </tr>
   </tbody></table>
 
+  <div class="rep-charts">
+    <div class="rep-chart-card"><h4>Hourly Compressed Air Production (Kg)</h4><div class="canvas-wrap"><canvas id="${chartIdPrefix}_air"></canvas></div></div>
+    <div class="rep-chart-card"><h4>Section-Wise Compressed Air Cost (Tk)</h4><div class="canvas-wrap"><canvas id="${chartIdPrefix}_sec"></canvas></div></div>
+  </div>
+
   <div class="rep-footer">
     <div class="sig-line">Prepared & Entry by (Emon)</div>
     <div class="sig-line">Checked By</div>
@@ -5990,8 +6154,77 @@ html += `
   return html;
 }
 
+function renderCompCharts(prefix, data) {
+  const airCtx = document.getElementById(`${prefix}_air`);
+  const secCtx = document.getElementById(`${prefix}_sec`);
+  if (!airCtx || !secCtx) return;
+
+  activeCharts.push(new Chart(airCtx, {
+    type: 'bar',
+    data: {
+      labels: data.rows.map(r => r.time),
+      datasets: [{
+        label: 'Hourly Air (Kg)',
+        data: data.rows.map(r => Number(r.hrAirKg.toFixed(1))),
+        backgroundColor: '#14452f',
+        borderRadius: 3
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: false,
+      layout: { padding: { top: 14, right: 6, left: 2, bottom: 0 } },
+      plugins: {
+        legend: { display: false },
+        datalabels: {
+          anchor: 'end', align: 'top', color: '#0f172a',
+          font: { size: 7.5, weight: 'bold' },
+          formatter: v => v > 0 ? v.toFixed(1) : ''
+        }
+      },
+      scales: {
+        x: { ticks: { font: { size: 7.5 }, maxRotation: 0, autoSkip: false } },
+        y: { beginAtZero: true, ticks: { font: { size: 7.5 }, maxTicksLimit: 5 } }
+      }
+    }
+  }));
+
+  activeCharts.push(new Chart(secCtx, {
+    type: 'bar',
+    data: {
+      labels: data.secSummary.map(s => s.label),
+      datasets: [{
+        label: 'Cost (Tk)',
+        data: data.secSummary.map(s => Math.round(s.shareCost)),
+        backgroundColor: '#e86c1f',
+        borderRadius: 3
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: false,
+      layout: { padding: { top: 14, right: 6, left: 2, bottom: 0 } },
+      plugins: {
+        legend: { display: false },
+        datalabels: {
+          anchor: 'end', align: 'top', color: '#9a3412',
+          font: { size: 7.5, weight: 'bold' },
+          formatter: v => v > 0 ? '৳' + v.toLocaleString() : ''
+        }
+      },
+      scales: {
+        x: { ticks: { font: { size: 7.5 }, maxRotation: 0, autoSkip: false } },
+        y: { beginAtZero: true, ticks: { font: { size: 7.5 }, maxTicksLimit: 5 } }
+      }
+    }
+  }));
+}
+
 function buildCompReport(mode = 'separate') {
-  document.body.classList.remove("print-mode-gas-a4");
+  ensureCompPrintStyle();
+  document.body.classList.remove("print-mode-gas-a4", "energy-only-print", "gas-only-print", "generator-only-print", "boiler-only-print");
+  document.body.classList.add("compressor-only-print");
+
   if (mode === 'combined') {
     document.body.classList.remove("print-mode-separate");
     document.body.classList.add("print-mode-combined");
@@ -6000,7 +6233,10 @@ function buildCompReport(mode = 'separate') {
     document.body.classList.add("print-mode-separate");
   }
 
-  const rawDate = document.getElementById("compDate").value || "2026-11-27";
+  activeCharts.forEach(c => c.destroy());
+  activeCharts = [];
+
+  const rawDate = document.getElementById("compDate")?.value || "2026-11-27";
   const formattedDate = new Date(rawDate + 'T00:00:00').toLocaleDateString('en-GB', {
     day: '2-digit', month: 'short', year: 'numeric'
   });
@@ -6009,12 +6245,14 @@ function buildCompReport(mode = 'separate') {
   const nightComp = computeCompShift('night', NIGHT_HOURS);
 
   document.getElementById("comp-report-output").innerHTML = `
-    <div class="report-page">${createCompReportPageHtml("Day Shift (9:00 AM – 8:00 PM)", formattedDate, dayComp)}</div>
+    <div class="report-page">${createCompReportPageHtml("Day Shift (8:00 AM – 8:00 PM)", formattedDate, dayComp, "compDayChart")}</div>
     <div class="page-break"></div>
-    <div class="report-page night-page-spacer">${createCompReportPageHtml("Night Shift (9:00 PM – 8:00 AM)", formattedDate, nightComp)}</div>
+    <div class="report-page night-page-spacer">${createCompReportPageHtml("Night Shift (8:00 PM – 8:00 AM)", formattedDate, nightComp, "compNightChart")}</div>
   `;
 
   document.getElementById("comp-report-container").style.display = "block";
+  renderCompCharts("compDayChart", dayComp);
+  renderCompCharts("compNightChart", nightComp);
   saveCurrentSectionData("compressor", true);
   document.getElementById("comp-report-container").scrollIntoView({ behavior: "smooth" });
 }
@@ -6025,7 +6263,12 @@ function printCompSeparatePages() {
     return;
   }
   buildCompReport('separate');
-  setTimeout(() => window.print(), 250);
+  setTimeout(() => {
+    window.print();
+    setTimeout(() => {
+      document.body.classList.remove("compressor-only-print");
+    }, 500);
+  }, 300);
 }
 
 function printCompCombinedSinglePage() {
@@ -6034,15 +6277,24 @@ function printCompCombinedSinglePage() {
     return;
   }
   buildCompReport('combined');
-  setTimeout(() => window.print(), 250);
+  setTimeout(() => {
+    window.print();
+    setTimeout(() => {
+      document.body.classList.remove("compressor-only-print");
+    }, 500);
+  }, 300);
 }
+
+window.addEventListener("afterprint", function () {
+  document.body.classList.remove("compressor-only-print");
+});
 
 function downloadCompExcelSheet() {
   if (!getEffectivePermissions(currentActiveUser).canDownloadExcel) {
     alert(currentLang === "bn" ? "এক্সেল ডাউনলোড পারমিশন চালু নেই।" : "Excel Download permission is not enabled.");
     return;
   }
-  const rawDate = document.getElementById("compDate").value || "2026-11-27";
+  const rawDate = document.getElementById("compDate")?.value || "2026-11-27";
   const dayComp = computeCompShift('day', DAY_HOURS);
   const nightComp = computeCompShift('night', NIGHT_HOURS);
 
