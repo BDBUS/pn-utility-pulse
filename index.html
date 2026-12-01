@@ -4921,7 +4921,7 @@ function createReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
   </div>
 
   <div class="rep-footer">
-      <div class="sig-line">Prepared & Entry by (Emon)</div>
+    <div class="sig-line">Prepared & Entry by (Emon)</div>
     <div class="sig-line">Checked By</div>
     <div class="sig-line">Re-checked By</div>
     <div class="sig-line">Approved By (Head of Utility)</div>
@@ -4997,11 +4997,11 @@ function renderCharts(prefix, data) {
   }));
 }
 
-function ensureGeneratorLandscapeStyle() {
-  let style = document.getElementById("generator-landscape-fullpage-style");
+function ensureGeneratorLandscapePrintStyle() {
+  let style = document.getElementById("generator-landscape-print-style");
   if (!style) {
     style = document.createElement("style");
-    style.id = "generator-landscape-fullpage-style";
+    style.id = "generator-landscape-print-style";
     document.head.appendChild(style);
   }
 
@@ -5023,7 +5023,7 @@ function ensureGeneratorLandscapeStyle() {
 
       body.generator-only-print #report-container {
         position: static !important;
-        width: 289mm !important;
+        width: 100% !important;
         max-width: 289mm !important;
         margin: 0 auto !important;
         padding: 0 !important;
@@ -5036,13 +5036,14 @@ function ensureGeneratorLandscapeStyle() {
         display: none !important;
       }
 
+      /* A4 Landscape full-width & full-height fill without empty gap */
       body.generator-only-print.print-mode-separate .report-page {
         width: 289mm !important;
-        height: 202mm !important;
         min-height: 202mm !important;
+        height: 202mm !important;
         max-height: 202mm !important;
-        margin: 0 !important;
-        padding: 3mm 4mm !important;
+        margin: 0 auto !important;
+        padding: 2.5mm 3.5mm !important;
         box-sizing: border-box !important;
         display: flex !important;
         flex-direction: column !important;
@@ -5066,19 +5067,18 @@ function ensureGeneratorLandscapeStyle() {
         display: none !important;
       }
 
+      /* Combined 1 Page in A4 Landscape: Day & Night fill full sheet with no blank space */
       body.generator-only-print.print-mode-combined #report-output {
         width: 289mm !important;
         height: 202mm !important;
         min-height: 202mm !important;
         max-height: 202mm !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        box-sizing: border-box !important;
+        margin: 0 auto !important;
+        overflow: hidden !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: space-between !important;
         gap: 2mm !important;
-        overflow: hidden !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
         page-break-after: avoid !important;
@@ -5087,11 +5087,11 @@ function ensureGeneratorLandscapeStyle() {
 
       body.generator-only-print.print-mode-combined .report-page {
         width: 100% !important;
-        height: 49.4% !important;
-        min-height: 49.4% !important;
-        max-height: 49.4% !important;
+        height: calc(50% - 1mm) !important;
+        min-height: calc(50% - 1mm) !important;
+        max-height: calc(50% - 1mm) !important;
         margin: 0 !important;
-        padding: 2mm 3mm !important;
+        padding: 1.5mm 3mm !important;
         box-sizing: border-box !important;
         display: flex !important;
         flex-direction: column !important;
@@ -5110,39 +5110,39 @@ function ensureGeneratorLandscapeStyle() {
         width: 100% !important;
         flex: 1 1 auto !important;
         border-collapse: collapse !important;
+        table-layout: fixed !important;
       }
 
-      body.generator-only-print .report-page .clean-rep-table th,
-      body.generator-only-print .report-page .clean-rep-table td {
-        padding: 1.5px 3px !important;
-        font-size: 7.4px !important;
-        line-height: 1.15 !important;
+      body.generator-only-print .report-page th,
+      body.generator-only-print .report-page td {
+        padding: 1px 2px !important;
+        font-size: 6.8px !important;
+        line-height: 1.12 !important;
+        word-wrap: break-word !important;
+      }
+
+      body.generator-only-print.print-mode-combined .report-page th,
+      body.generator-only-print.print-mode-combined .report-page td {
+        padding: 0.5px 2px !important;
+        font-size: 6px !important;
+        line-height: 1.05 !important;
       }
 
       body.generator-only-print .report-page .rep-charts {
-        flex: 0 0 auto !important;
-        height: 82px !important;
-        max-height: 82px !important;
-        margin-top: 3px !important;
+        flex-shrink: 0 !important;
+        max-height: 58px !important;
+        overflow: hidden !important;
       }
 
       body.generator-only-print.print-mode-combined .report-page .rep-charts {
-        height: 44px !important;
-        max-height: 44px !important;
-        margin-top: 2px !important;
-      }
-
-      body.generator-only-print .report-page .rep-footer {
-        flex: 0 0 auto !important;
-        margin-top: 3px !important;
-        padding-top: 2px !important;
+        max-height: 36px !important;
       }
     }
   `;
 }
 
 function buildFinalReport(mode = 'separate') {
-  ensureGeneratorLandscapeStyle();
+  ensureGeneratorLandscapePrintStyle();
   document.body.classList.remove("print-mode-gas-a4", "energy-only-print", "gas-only-print");
   document.body.classList.add("generator-only-print");
 
