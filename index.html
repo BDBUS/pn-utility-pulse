@@ -1906,6 +1906,40 @@ try {
     firebaseDb = firebase.firestore();
     firebaseDb.enablePersistence({ synchronizeTabs: true }).catch(() => {});
     firestoreReady = true;
+
+    // লগ আউট না করা পর্যন্ত Firebase Auth সেশন সক্রিয় রাখা
+    firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+
+    firebaseAuth.onAuthStateChanged(async function(authUser) {
+      if (authUser && authUser.email) {
+        let profile = {
+          uid: authUser.uid,
+          email: authUser.email,
+          name: authUser.displayName || authUser.email.split("@")[0]
+        };
+
+        if (firestoreReady && firebaseDb) {
+          try {
+            const snap = await firebaseDb.collection("users").where("email", "==", authUser.email).limit(1).get();
+            if (!snap.empty) {
+              const docData = snap.docs[0].data() || {};
+              profile = { ...docData, id: snap.docs[0].id, email: authUser.email };
+            }
+          } catch (err) {}
+        }
+
+        currentActiveUser = profile;
+        applyRoleAndPermissionRestrictions();
+
+        const authWrapper = document.getElementById("auth-wrapper");
+        const appShell = document.getElementById("app-shell");
+        if (authWrapper) authWrapper.style.display = "none";
+        if (appShell) appShell.style.display = "block";
+      } else {
+        currentActiveUser = null;
+        applyRoleAndPermissionRestrictions();
+      }
+    });
   }
 } catch (e) {}
 
