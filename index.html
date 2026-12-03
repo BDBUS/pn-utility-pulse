@@ -3124,6 +3124,37 @@ function closeSidebar() {
   document.getElementById("sidebarBackdrop").classList.remove("open");
 }
 
+function getAllowedSavedCategories(perms) {
+  const isSuper = isSuperAdminUser(currentActiveUser);
+  if (isSuper) return ["generator", "compressor", "boiler", "gas", "energy"];
+
+  const allowed = [];
+  if (perms.canGenerator) allowed.push("generator");
+  if (perms.canCompressor) allowed.push("compressor");
+  if (perms.canBoiler) allowed.push("boiler");
+  if (perms.canGasConsumption) allowed.push("gas");
+  if (perms.canEnergyConsumption) allowed.push("energy");
+  return allowed;
+}
+
+function applySectionPermissionsToSavedTabs(perms) {
+  const isSuper = isSuperAdminUser(currentActiveUser);
+  const tabMap = {
+    generator: { tabId: "stab-generator", allowed: isSuper || !!perms.canGenerator },
+    compressor: { tabId: "stab-compressor", allowed: isSuper || !!perms.canCompressor },
+    boiler: { tabId: "stab-boiler", allowed: isSuper || !!perms.canBoiler },
+    gas: { tabId: "stab-gas", allowed: isSuper || !!perms.canGasConsumption },
+    energy: { tabId: "stab-energy", allowed: isSuper || !!perms.canEnergyConsumption }
+  };
+
+  Object.values(tabMap).forEach(({ tabId, allowed }) => {
+    const tabEl = document.getElementById(tabId);
+    if (tabEl) {
+      tabEl.style.display = allowed ? "" : "none";
+    }
+  });
+}
+
 function navigateSection(section, btnEl = null) {
   closeSidebar();
   const perms = getEffectivePermissions(currentActiveUser);
@@ -3165,7 +3196,14 @@ function navigateSection(section, btnEl = null) {
   if (section !== "energy") document.getElementById("energy-report-container").style.display = "none";
 
   if (section === "saved") {
-    const activeTab = document.querySelector("#view-saved .shift-tab.active") || document.getElementById("stab-generator");
+    applySectionPermissionsToSavedTabs(perms);
+    const allowedCats = getAllowedSavedCategories(perms);
+    if (allowedCats.length > 0 && !allowedCats.includes(currentSavedCategory)) {
+      currentSavedCategory = allowedCats[0];
+    }
+    const activeTab = document.getElementById(`stab-${currentSavedCategory}`) || document.querySelector("#view-saved .shift-tab:not([style*='display: none'])");
+    document.querySelectorAll("#view-saved .shift-tab").forEach(b => b.classList.remove("active"));
+    if (activeTab) activeTab.classList.add("active");
     renderSavedCategory(currentSavedCategory, activeTab);
   }
   if (section === "admin") {
