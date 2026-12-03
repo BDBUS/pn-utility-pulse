@@ -2229,8 +2229,17 @@ function startRealtimeFirestoreListeners() {
   });
 }
 
+function isApprovedOrSuperUser(profile) {
+  if (!profile || !profile.email) return false;
+  const emailLower = String(profile.email).trim().toLowerCase();
+  if (typeof SUPER_ADMIN_EMAIL === "string" && emailLower === SUPER_ADMIN_EMAIL.trim().toLowerCase()) {
+    return true;
+  }
+  return profile.approved === true || profile.status === "approved";
+}
+
 function persistLifetimeSessionInFirestore(userProfile, sectionOverride = null) {
-  if (!userProfile || !userProfile.email) return;
+  if (!isApprovedOrSuperUser(userProfile)) return;
   const emailLower = userProfile.email.trim().toLowerCase();
   const secToSave = sectionOverride || activeCurrentSection || "home";
   writeTabState({
