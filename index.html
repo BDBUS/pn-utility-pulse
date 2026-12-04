@@ -6420,56 +6420,6 @@ function downloadCompExcelSheet() {
   URL.revokeObjectURL(url);
 }
 
-  <!-- ================= DOCUMENTS VIEW ================= -->
-  function openDocumentTab(tabKey, btnEl) {
-  const container = document.getElementById('documents-subpage-content');
-  if (!container) return;
-
-  if (tabKey === 'gen-log') {
-    container.innerHTML = `
-      <div class="upcoming-card" style="text-align:left; padding:20px; margin-bottom:0;">
-        <span class="upcoming-pill">Logsheet</span>
-        <h3 style="margin:10px 0 6px 0; color:var(--brand-dark);">Generator Log sheet</h3>
-        <p style="margin-bottom:14px;">Open the Generator section to fill out or generate the Generator Log Sheet.</p>
-        <button type="button" class="btn btn-primary" onclick="navigateSection('generator', document.getElementById('nav-generator'))">
-          Go to Generator Sheet →
-        </button>
-      </div>
-    `;
-    return;
-  }
-
-  if (tabKey === 'comp-log') {
-    container.innerHTML = `
-      <div class="upcoming-card" style="text-align:left; padding:20px; margin-bottom:0;">
-        <span class="upcoming-pill">Logsheet</span>
-        <h3 style="margin:10px 0 6px 0; color:var(--brand-dark);">Air Compressor Log Sheet</h3>
-        <p style="margin-bottom:14px;">Open the Air Compressor section to fill out or generate the Air Compressor Log Sheet.</p>
-        <button type="button" class="btn btn-accent" onclick="navigateSection('compressor', document.getElementById('nav-compressor'))">
-          Go to Air Compressor Sheet →
-        </button>
-      </div>
-    `;
-    return;
-  }
-
-  const labels = {
-    'upcoming-1': 'Upcoming 1',
-    'upcoming-2': 'Upcoming 2',
-    'upcoming-3': 'Upcoming 3'
-  };
-  const title = labels[tabKey] || 'Upcoming';
-
-  container.innerHTML = `
-    <div class="upcoming-card" style="margin-bottom:0;">
-      <span class="upcoming-pill">Upcoming</span>
-      <h2>${title}</h2>
-      <p>This document section is coming soon.</p>
-    </div>
-  `;
-}
-
-
 /* ================= INITIALIZE GRIDS & LIFETIME AUTO-RESTORE ================= */
 renderShiftGrid('day', DAY_HOURS);
 renderShiftGrid('night', NIGHT_HOURS);
