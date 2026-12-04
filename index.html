@@ -3001,11 +3001,13 @@ async function handleLogin() {
 
 async function handleLogout() {
   closeSidebar();
+  if (typeof logoutFromFirebaseSession === "function") {
+    await logoutFromFirebaseSession();
+  }
   await clearLifetimeSessionInFirestore();
   currentActiveUser = null;
   activeCurrentSection = "home";
   document.body.classList.remove("member-restricted", "member-restricted-print");
-  document.getElementById("app-shell").style.display = "none";
   document.getElementById("report-container").style.display = "none";
   document.getElementById("boiler-report-container").style.display = "none";
   document.getElementById("comp-report-container").style.display = "none";
