@@ -1872,6 +1872,30 @@ function setAuthShellVisibility(isLoggedIn) {
   if (appShell) appShell.style.display = isLoggedIn ? "block" : "none";
 }
 
+async function resolveUserProfileFromAuth(authUser) {
+  let profile = {
+    uid: authUser.uid,
+    email: authUser.email,
+    name: authUser.displayName || authUser.email.split("@")[0]
+  };
+
+  if (firestoreReady && firebaseDb && authUser.email) {
+    try {
+      const snap = await firebaseDb
+        .collection("users")
+        .where("email", "==", authUser.email)
+        .limit(1)
+        .get();
+      if (!snap.empty) {
+        const docData = snap.docs[0].data() || {};
+        profile = { ...docData, id: snap.docs[0].id, email: authUser.email };
+      }
+    } catch (err) {}
+  }
+
+  return profile;
+}
+
 async function logoutFromFirebaseSession() {
   isExplicitLogout = true;
   currentActiveUser = null;
@@ -1904,22 +1928,7 @@ try {
       }
 
       if (authUser && authUser.email) {
-        let profile = {
-          uid: authUser.uid,
-          email: authUser.email,
-          name: authUser.displayName || authUser.email.split("@")[0]
-        };
-
-        if (firestoreReady && firebaseDb) {
-          try {
-            const snap = await firebaseDb.collection("users").where("email", "==", authUser.email).limit(1).get();
-            if (!snap.empty) {
-              const docData = snap.docs[0].data() || {};
-              profile = { ...docData, id: snap.docs[0].id, email: authUser.email };
-            }
-          } catch (err) {}
-        }
-
+        const profile = await resolveUserProfileFromAuth(authUser);
         currentActiveUser = profile;
         setAuthShellVisibility(true);
         applyRoleAndPermissionRestrictions();
