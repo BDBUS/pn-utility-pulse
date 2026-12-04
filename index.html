@@ -1840,6 +1840,7 @@ let liveSavedLogs = {
 let currentActiveUser = null;
 let currentSavedCategory = "generator";
 let activeCurrentSection = "home";
+let isExplicitLogout = false;
 
 // Live entry sync state
 const LIVE_CLIENT_ID = "client_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36);
@@ -1864,39 +1865,26 @@ const DEFAULT_MEMBER_PERMISSIONS = {
   canUploadPhoto: false
 };
 
-function readTabState() {
+function setAuthShellVisibility(isLoggedIn) {
+  const authWrapper = document.getElementById("auth-wrapper");
+  const appShell = document.getElementById("app-shell");
+  if (authWrapper) authWrapper.style.display = isLoggedIn ? "none" : "block";
+  if (appShell) appShell.style.display = isLoggedIn ? "block" : "none";
+}
+
+async function logoutFromFirebaseSession() {
+  isExplicitLogout = true;
+  currentActiveUser = null;
+  setAuthShellVisibility(false);
+  applyRoleAndPermissionRestrictions();
   try {
-    if (window.name && window.name.startsWith("PN_TAB_STATE:")) {
-      return JSON.parse(window.name.slice("PN_TAB_STATE:".length));
+    if (firebaseAuth && firebaseAuth.currentUser) {
+      await firebaseAuth.signOut();
     }
   } catch (e) {}
-  return {};
-}
-
-function writeTabState(patch) {
-  try {
-    const prev = readTabState();
-    const safePatch = { ...patch };
-    delete safePatch.userProfile;
-    window.name = "PN_TAB_STATE:" + JSON.stringify({ ...prev, ...safePatch });
-  } catch (e) {}
-}
-
-function clearTabState() {
-  try { window.name = ""; } catch (e) {}
-}
-
-function getSessionDeviceId() {
-  const tab = readTabState();
-  if (tab.deviceKey && typeof tab.deviceKey === "string") {
-    return tab.deviceKey;
-  }
-  const randomPart = (typeof crypto !== "undefined" && crypto.randomUUID)
-    ? crypto.randomUUID().replace(/-/g, "")
-    : (Math.random().toString(36).slice(2) + Date.now().toString(36));
-  const key = "pn_session_" + randomPart;
-  writeTabState({ deviceKey: key });
-  return key;
+  setTimeout(() => {
+    isExplicitLogout = false;
+  }, 400);
 }
 
 try {
@@ -1911,6 +1899,10 @@ try {
     firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
 
     firebaseAuth.onAuthStateChanged(async function(authUser) {
+      if (isExplicitLogout && authUser) {
+        return;
+      }
+
       if (authUser && authUser.email) {
         let profile = {
           uid: authUser.uid,
@@ -1929,14 +1921,11 @@ try {
         }
 
         currentActiveUser = profile;
+        setAuthShellVisibility(true);
         applyRoleAndPermissionRestrictions();
-
-        const authWrapper = document.getElementById("auth-wrapper");
-        const appShell = document.getElementById("app-shell");
-        if (authWrapper) authWrapper.style.display = "none";
-        if (appShell) appShell.style.display = "block";
       } else {
         currentActiveUser = null;
+        setAuthShellVisibility(false);
         applyRoleAndPermissionRestrictions();
       }
     });
