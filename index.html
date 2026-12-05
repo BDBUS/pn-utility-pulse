@@ -1127,17 +1127,18 @@
       <span style="font-size:12px; font-weight:800; color:var(--brand-dark);">PN. COMPOSITE LTD.</span>
     </div>
     <div class="drawer-nav">
-      <button type="button" class="drawer-item active" id="nav-home" onclick="navigateSection('home', this)" data-i18n="navHome">Home</button>
-      <button type="button" class="drawer-item" id="nav-compressor" onclick="navigateSection('compressor', this)" data-i18n="navCompressor">Air Compressor</button>
-      <button type="button" class="drawer-item" id="nav-generator" onclick="navigateSection('generator', this)" data-i18n="navGenerator">Generator</button>
-      <button type="button" class="drawer-item" id="nav-boiler" onclick="navigateSection('boiler', this)" data-i18n="navBoiler">Boiler</button>
-      <button type="button" class="drawer-item" id="nav-gas" onclick="navigateSection('gas', this)" data-i18n="navGas">Gas Consumption</button>
-      <button type="button" class="drawer-item" id="nav-energy" onclick="navigateSection('energy', this)" data-i18n="navEnergy">Energy Consumption</button>
-      <button type="button" class="drawer-item" id="nav-saved" onclick="navigateSection('saved', this)" data-i18n="navSaved">Saved Data</button>
-      <button type="button" class="drawer-item" id="nav-admin" onclick="navigateSection('admin', this)" data-i18n="navAdmin">Admin Panel</button>
-      <a class="drawer-item" href="https://pn.esimsol.com/Auth/Login" target="_blank" rel="noopener noreferrer">PN Erp ↗</a>
-      <button type="button" class="drawer-item" onclick="reopenMyIdCard()" data-i18n="myIdCard">My ID Card</button>
-    </div>
+  <button type="button" class="drawer-item active" id="nav-home" onclick="navigateSection('home', this)" data-i18n="navHome">Home</button>
+  <button type="button" class="drawer-item" id="nav-compressor" onclick="navigateSection('compressor', this)" data-i18n="navCompressor">Air Compressor</button>
+  <button type="button" class="drawer-item" id="nav-generator" onclick="navigateSection('generator', this)" data-i18n="navGenerator">Generator</button>
+  <button type="button" class="drawer-item" id="nav-boiler" onclick="navigateSection('boiler', this)" data-i18n="navBoiler">Boiler</button>
+  <button type="button" class="drawer-item" id="nav-gas" onclick="navigateSection('gas', this)" data-i18n="navGas">Gas Consumption</button>
+  <button type="button" class="drawer-item" id="nav-energy" onclick="navigateSection('energy', this)" data-i18n="navEnergy">Energy Consumption</button>
+  <button type="button" class="drawer-item" id="nav-documents" onclick="navigateSection('documents', this)" data-i18n="navDocuments">Documents</button>
+  <button type="button" class="drawer-item" id="nav-saved" onclick="navigateSection('saved', this)" data-i18n="navSaved">Saved Data</button>
+  <button type="button" class="drawer-item" id="nav-admin" onclick="navigateSection('admin', this)" data-i18n="navAdmin">Admin Panel</button>
+  <a class="drawer-item" href="https://pn.esimsol.com/Auth/Login" target="_blank" rel="noopener noreferrer">PN Erp ↗</a>
+  <button type="button" class="drawer-item" onclick="reopenMyIdCard()" data-i18n="myIdCard">My ID Card</button>
+</div>
     <div class="drawer-footer">
       <button type="button" class="logout-red-btn" onclick="handleLogout()" data-i18n="logoutBtn">Logout</button>
     </div>
@@ -1241,6 +1242,7 @@
         </div>
       </div>
     </div>
+    <!-- ================= END COMPRESSOR VIEW ================= -->
 
     <!-- ================= COMPRESSOR REPORT SECTION ================= -->
     <div id="comp-report-container">
@@ -1253,6 +1255,7 @@
       </div>
       <div id="comp-report-output"></div>
     </div>
+    <!-- ================= END COMPRESSOR REPORT SECTION VIEW ================= -->
 
     <!-- ================= BOILER VIEW ================= -->
     <div id="view-boiler" style="display:none;">
@@ -1339,6 +1342,7 @@
         </div>
       </div>
     </div>
+    <!--  =================END BOILER VIEW VIEW ================= -->
 
     <!-- ================= BOILER REPORT SECTION ================= -->
     <div id="boiler-report-container">
@@ -1351,6 +1355,7 @@
       </div>
       <div id="boiler-report-output"></div>
     </div>
+    <!-- ================= END BOILER REPORT SECTION ================= -->
 
     <!-- ================= GAS CONSUMPTION VIEW ================= -->
     <div id="view-gas" style="display:none;">
@@ -1409,6 +1414,7 @@
         </div>
       </div>
     </div>
+    <!--  =================END GAS CONSUMPTION VIEW ================= -->
 
     <!-- ================= GAS CONSUMPTION A4 REPORT SECTION ================= -->
     <div id="gas-report-container">
@@ -1420,6 +1426,7 @@
       </div>
       <div id="gas-report-output"></div>
     </div>
+    <!-- ================= END GAS CONSUMPTION A4 REPORT SECTION VIEW ================= -->
 
     <!-- ================= ENERGY CONSUMPTION VIEW ================= -->
     <div id="view-energy" style="display:none;">
@@ -1492,7 +1499,8 @@
         </div>
       </div>
     </div>
-
+    <!--  =================END ENERGY CONSUMPTION VIEW ================= -->
+    
     <!-- ================= ENERGY CONSUMPTION A4 REPORT SECTION ================= -->
     <div id="energy-report-container">
       <div class="no-print perm-report-bar" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid #e2e8f0;">
@@ -1503,7 +1511,19 @@
       </div>
       <div id="energy-report-output"></div>
     </div>
-
+    <!--  =================END ENERGY CONSUMPTION A4 REPORT SECTION VIEW ================= -->
+    
+    <!-- ================= DOCUMENTS VIEW ================= -->
+<section id="view-documents" class="view-section" style="display:none;">
+  <div class="section-header">
+    <h2 data-i18n="navDocuments">Documents</h2>
+  </div>
+  <div class="card" style="text-align:center; padding:40px 20px;">
+    <h3 style="margin:0;">Upcoming</h3>
+  </div>
+</section>
+    <!--  =================END DOCUMENTS VIEW ================= -->
+    
     <!-- ================= SAVED DATA VIEW ================= -->
     <div id="view-saved" class="no-print" style="display:none;">
       <div class="control-card">
@@ -1519,6 +1539,7 @@
         <div id="savedFullReportViewer" class="saved-report-viewer" style="display:none;"></div>
       </div>
     </div>
+    <!-- ================= END SAVED DATA VIEW ================= -->
 
     <!-- ================= GENERATOR VIEW ================= -->
     <div id="view-generator">
@@ -1605,7 +1626,8 @@
         </div>
       </div>
     </div>
-
+     <!-- ================= END GENERATOR VIEW ================= -->
+    
     <!-- ================= GENERATOR REPORT SECTION ================= -->
     <div id="report-container">
       <div class="no-print perm-report-bar" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid #e2e8f0;">
@@ -1617,6 +1639,7 @@
       </div>
       <div id="report-output"></div>
     </div>
+    <!-- ================= END GENERATOR REPORT SECTION VIEW ================= -->
 
     <div class="creator-faint-footer">Website Creator By Emon Talukder</div>
   </div>
