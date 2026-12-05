@@ -2986,7 +2986,7 @@ async function handleLogout() {
   if (typeof logoutFromFirebaseSession === "function") {
     await logoutFromFirebaseSession();
   }
-  await clearLifetimeSessionInFirestore();
+    await clearLifetimeSessionInFirestore();
   currentActiveUser = null;
   activeCurrentSection = "home";
   document.body.classList.remove("member-restricted", "member-restricted-print");
@@ -2996,6 +2996,10 @@ async function handleLogout() {
   document.getElementById("gas-report-container").style.display = "none";
   document.getElementById("energy-report-container").style.display = "none";
   document.getElementById("auth-wrapper").style.display = "block";
+  document.getElementById("app-shell").style.display = "none";
+  document.querySelectorAll(".view-section").forEach(sec => {
+    sec.style.display = "none";
+  });
   showAuthPanel("login");
 }
 
