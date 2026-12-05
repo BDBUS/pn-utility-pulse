@@ -2984,28 +2984,46 @@ async function handleLogin() {
   navigateSection("home");
 }
 
+// ================= LOGOUT CLEANUP FUNCTION =================
 async function handleLogout() {
   closeSidebar();
   if (typeof logoutFromFirebaseSession === "function") {
     await logoutFromFirebaseSession();
   }
-    await clearLifetimeSessionInFirestore();
+  await clearLifetimeSessionInFirestore();
+
   currentActiveUser = null;
   activeCurrentSection = "home";
   document.body.classList.remove("member-restricted", "member-restricted-print");
-  document.getElementById("report-container").style.display = "none";
-  document.getElementById("boiler-report-container").style.display = "none";
-  document.getElementById("comp-report-container").style.display = "none";
-  document.getElementById("gas-report-container").style.display = "none";
-  document.getElementById("energy-report-container").style.display = "none";
-  document.getElementById("auth-wrapper").style.display = "block";
-  document.getElementById("app-shell").style.display = "none";
-  document.querySelectorAll(".view-section").forEach(sec => {
+
+  const reportContainers = [
+    "report-container",
+    "boiler-report-container",
+    "comp-report-container",
+    "gas-report-container",
+    "energy-report-container"
+  ];
+  reportContainers.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = "none";
+  });
+
+  document.querySelectorAll(".view-section").forEach((sec) => {
     sec.style.display = "none";
   });
-  showAuthPanel("login");
+
+  const appShell = document.getElementById("app-shell");
+  if (appShell) appShell.style.display = "none";
+
+  const authWrapper = document.getElementById("auth-wrapper");
+  if (authWrapper) authWrapper.style.display = "block";
+
+  if (typeof showAuthPanel === "function") {
+    showAuthPanel("login");
+  }
 }
-}
+// ================= END LOGOUT CLEANUP FUNCTION =================
+
 
 /* ================= ADMIN PANEL & PERMISSION CONTROLS ================= */
 async function approveMemberAccount(email) {
