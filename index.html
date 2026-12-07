@@ -4615,8 +4615,8 @@ function recalcRow(shift, idx) {
 function updateTotalKwh(shift) {
   const dgKwh = getNum(`${shift}_dg_kwh`);
   const ggKwh = getNum(`${shift}_gg_kwh`);
-  const totEl = document.getElementById(`${shift}_total_kwh`);
-  if (totEl) totEl.value = dgKwh + ggKwh;
+  const totalEl = document.getElementById(`${shift}_total_kwh`);
+  if (totalEl) totalEl.value = dgKwh + ggKwh;
 }
 
 function switchShift(shift, btn) {
@@ -4711,8 +4711,8 @@ function renderParsedPreviewTable(rows) {
   });
 
   html += `</tbody></table>`;
-  const target = document.getElementById("parsedTableContainer");
-  if (target) target.innerHTML = html;
+  const container = document.getElementById("parsedTableContainer");
+  if (container) container.innerHTML = html;
 }
 
 async function handleImageScan(event) {
@@ -4773,7 +4773,7 @@ function applyScannedDataToShift() {
     recalcRow(shift, idx);
   });
   triggerAutoSave();
-  if (typeof broadcastLiveEntry === "function") broadcastLiveEntry("generator");
+  broadcastLiveEntry("generator");
   alert(`Auto-filled ${shift.toUpperCase()} shift successfully!`);
 }
 
@@ -4866,11 +4866,11 @@ function computeShiftMetrics(shift, hoursArray) {
   };
 }
 
-function ensureGeneratorPrintStyle() {
-  let style = document.getElementById("generator-print-style");
+function ensureGenPrintStyle() {
+  let style = document.getElementById("gen-print-style");
   if (!style) {
     style = document.createElement("style");
-    style.id = "generator-print-style";
+    style.id = "gen-print-style";
     document.head.appendChild(style);
   }
 
@@ -4881,69 +4881,46 @@ function ensureGeneratorPrintStyle() {
     }
 
     @media print {
-      body.generator-only-print * {
-        visibility: hidden !important;
-      }
-
-      body.generator-only-print #report-container,
-      body.generator-only-print #report-container * {
-        visibility: visible !important;
-      }
-
-      body.generator-only-print #report-container {
-        position: static !important;
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #ffffff !important;
-        overflow: visible !important;
-      }
-
-      body.generator-only-print .no-print,
-      body.generator-only-print .perm-report-bar,
-      body.generator-only-print button {
-        display: none !important;
-      }
-
-      /* Day & Night Separate Pages: সর্বোচ্চ ২টি A4 Landscape পেজ (Day ১ পেজ + Night ১ পেজ) */
-      body.generator-only-print.print-mode-separate #report-output {
+      body.print-mode-separate #report-output {
         width: 289mm !important;
         margin: 0 auto !important;
         overflow: visible !important;
       }
 
-      body.generator-only-print.print-mode-separate .report-page {
+      body.print-mode-separate .report-page {
         width: 289mm !important;
         height: 199mm !important;
         min-height: 199mm !important;
         max-height: 199mm !important;
         margin: 0 auto !important;
-        padding: 3.5mm 4mm !important;
         box-sizing: border-box !important;
         overflow: hidden !important;
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: space-between !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
 
-      body.generator-only-print.print-mode-separate .report-page:first-of-type {
+      body.print-mode-separate .report-page:first-of-type {
         page-break-after: always !important;
         break-after: page !important;
       }
 
-      body.generator-only-print.print-mode-separate .report-page:last-of-type {
+      body.print-mode-separate .report-page:last-of-type {
         page-break-after: avoid !important;
         break-after: avoid !important;
       }
 
-      body.generator-only-print.print-mode-separate .page-break {
+      body.print-mode-separate .page-break {
         display: none !important;
       }
 
-      /* Day & Night Combined (1 Page): Day ও Night একসাথে মাত্র ১টি A4 Landscape পেজে */
-      body.generator-only-print.print-mode-combined #report-output {
+      /* ডিজাইন পরিবর্তন না করে শুধু চার্ট হাইট হালকা বাড়ানো */
+      body.print-mode-separate .report-page .rep-charts {
+        height: 132px !important;
+        max-height: 132px !important;
+      }
+
+      /* 1 Page মোড: দুই শিফট ১টি পেজের মধ্যেই, অতিরিক্ত পেজ নেই */
+      body.print-mode-combined #report-output {
         width: 289mm !important;
         height: 199mm !important;
         min-height: 199mm !important;
@@ -4959,84 +4936,27 @@ function ensureGeneratorPrintStyle() {
         break-after: avoid !important;
       }
 
-      body.generator-only-print.print-mode-combined .report-page {
+      body.print-mode-combined .report-page {
         width: 100% !important;
         height: 49.5% !important;
         min-height: 0 !important;
         max-height: 49.5% !important;
         margin: 0 !important;
-        padding: 1.5mm 3mm !important;
-        box-sizing: border-box !important;
         overflow: hidden !important;
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: space-between !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
         page-break-after: avoid !important;
         break-after: avoid !important;
       }
 
-      body.generator-only-print.print-mode-combined .page-break,
-      body.generator-only-print.print-mode-combined .night-page-spacer {
+      body.print-mode-combined .page-break,
+      body.print-mode-combined .night-page-spacer {
         display: none !important;
       }
 
-      body.generator-only-print .report-page .rep-header {
-        margin-bottom: 3px !important;
-        padding-bottom: 2px !important;
-        flex-shrink: 0 !important;
-      }
-
-      body.generator-only-print .report-page .kpi-strip {
-        margin-bottom: 4px !important;
-        flex-shrink: 0 !important;
-      }
-
-      body.generator-only-print.print-mode-separate .report-page .clean-rep-table {
-        width: 100% !important;
-        flex: 1 1 auto !important;
-        height: auto !important;
-        border-collapse: collapse !important;
-      }
-
-      body.generator-only-print.print-mode-separate .report-page th,
-      body.generator-only-print.print-mode-separate .report-page td {
-        padding: 2.6px 2.5px !important;
-        font-size: 7.4px !important;
-        line-height: 1.2 !important;
-      }
-
-      body.generator-only-print.print-mode-combined .report-page .clean-rep-table {
-        width: 100% !important;
-        border-collapse: collapse !important;
-      }
-
-      body.generator-only-print.print-mode-combined .report-page th,
-      body.generator-only-print.print-mode-combined .report-page td {
-        padding: 0.4px 1.5px !important;
-        font-size: 5.6px !important;
-        line-height: 1.02 !important;
-      }
-
-      body.generator-only-print.print-mode-separate .report-page .rep-charts {
-        height: 112px !important;
-        max-height: 112px !important;
-        margin-top: 4px !important;
-        flex-shrink: 0 !important;
-      }
-
-      body.generator-only-print.print-mode-combined .report-page .rep-charts {
-        height: 44px !important;
-        max-height: 44px !important;
-        margin-top: 2px !important;
-        flex-shrink: 0 !important;
-      }
-
-      body.generator-only-print .report-page .rep-footer {
-        margin-top: 3px !important;
-        padding-top: 2px !important;
-        flex-shrink: 0 !important;
+      body.print-mode-combined .report-page .rep-charts {
+        height: 54px !important;
+        max-height: 54px !important;
       }
     }
   `;
@@ -5284,7 +5204,7 @@ function renderCharts(prefix, data) {
   }));
 }
 
-function resizeGeneratorActiveCharts() {
+function resizeGenActiveCharts() {
   if (!Array.isArray(activeCharts)) return;
   activeCharts.forEach((chart) => {
     if (chart && typeof chart.resize === "function") {
@@ -5294,7 +5214,7 @@ function resizeGeneratorActiveCharts() {
 }
 
 function buildFinalReport(mode = 'separate') {
-  ensureGeneratorPrintStyle();
+  ensureGenPrintStyle();
   document.body.classList.remove("print-mode-gas-a4", "energy-only-print", "gas-only-print", "compressor-only-print", "boiler-only-print");
   document.body.classList.add("generator-only-print");
 
@@ -5337,7 +5257,7 @@ function buildFinalReport(mode = 'separate') {
 
   renderCharts("dayChart", dayData);
   renderCharts("nightChart", nightData);
-  resizeGeneratorActiveCharts();
+  resizeGenActiveCharts();
 
   if (typeof saveCurrentSectionData === "function") {
     saveCurrentSectionData("generator", true);
@@ -5347,9 +5267,9 @@ function buildFinalReport(mode = 'separate') {
   }
 }
 
-function triggerGeneratorPrintFlow() {
+function triggerGenPrintFlow() {
   requestAnimationFrame(() => {
-    resizeGeneratorActiveCharts();
+    resizeGenActiveCharts();
     setTimeout(() => {
       window.print();
       setTimeout(() => {
@@ -5365,7 +5285,7 @@ function printSeparatePages() {
     return;
   }
   buildFinalReport('separate');
-  triggerGeneratorPrintFlow();
+  triggerGenPrintFlow();
 }
 
 function printCombinedSinglePage() {
@@ -5374,7 +5294,7 @@ function printCombinedSinglePage() {
     return;
   }
   buildFinalReport('combined');
-  triggerGeneratorPrintFlow();
+  triggerGenPrintFlow();
 }
 
 window.addEventListener("afterprint", function () {
