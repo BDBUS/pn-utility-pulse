@@ -6198,135 +6198,140 @@ function ensureCompPrintStyle() {
       }
 
       /* Day & Night Separate Pages: সর্বোচ্চ ২টি A4 Landscape পেজ (Day ১ পেজ + Night ১ পেজ) */
-body.compressor-only-print.print-mode-separate #comp-report-output {
-  width: 289mm !important;
-  margin: 0 auto !important;
-  overflow: visible !important;
-}
+      body.compressor-only-print.print-mode-separate #comp-report-output {
+        width: 289mm !important;
+        margin: 0 auto !important;
+        overflow: visible !important;
+      }
 
-body.compressor-only-print.print-mode-separate .report-page {
-  width: 289mm !important;
-  height: 160mm !important;
-  min-height: 160mm !important;
-  max-height: 160mm !important;
-  margin: 0 auto !important;
-  padding: 3mm 4mm !important;
-  box-sizing: border-box !important;
-  overflow: hidden !important;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: space-between !important;
-  page-break-inside: avoid !important;
-  break-inside: avoid !important;
-}
+      body.compressor-only-print.print-mode-separate .report-page {
+        width: 285mm !important;
+        height: 160mm !important;
+        min-height: 160mm !important;
+        max-height: 160mm !important;
+        margin: 0 auto !important;
+        padding: 3mm 4mm !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
 
-body.compressor-only-print.print-mode-separate .report-page:first-of-type {
-  page-break-after: always !important;
-  break-after: page !important;
-}
+      body.compressor-only-print.print-mode-separate .report-page:first-of-type {
+        page-break-after: always !important;
+        break-after: page !important;
+      }
 
-body.compressor-only-print.print-mode-separate .report-page:last-of-type,
-body.compressor-only-print.print-mode-separate .page-break {
-  display: none !important;
-  page-break-after: avoid !important;
-  break-after: avoid !important;
-}
+      body.compressor-only-print.print-mode-separate .report-page:last-of-type {
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
 
-/* Day & Night Combined (1 Page): Day ও Night একসাথে মাত্র ১টি A4 Landscape পেজে */
-body.compressor-only-print.print-mode-combined #comp-report-output {
-  width: 289mm !important;
-  height: 170mm !important;
-  min-height: 170mm !important;
-  max-height: 170mm !important;
-  margin: 0 auto !important;
-  overflow: hidden !important;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: space-between !important;
-  page-break-inside: avoid !important;
-  break-inside: avoid !important;
-  page-break-after: avoid !important;
-  break-after: avoid !important;
-}
+      body.compressor-only-print.print-mode-separate .page-break {
+        display: none !important;
+      }
 
-body.compressor-only-print.print-mode-combined .report-page {
-  width: 100% !important;
-  height: 49.5% !important;
-  min-height: 0 !important;
-  max-height: 49.5% !important;
-  margin: 0 !important;
-  padding: 1.5mm 3mm !important;
-  box-sizing: border-box !important;
-  overflow: hidden !important;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: space-between !important;
-  page-break-inside: avoid !important;
-  break-inside: avoid !important;
-  page-break-after: avoid !important;
-  break-after: avoid !important;
-}
+      /* Day & Night Combined (1 Page): Day ও Night একসাথে মাত্র ১টি A4 Landscape পেজে */
+      body.compressor-only-print.print-mode-combined #comp-report-output {
+        width: 285mm !important;
+        height: 170mm !important;
+        min-height: 170mm !important;
+        max-height: 170mm !important;
+        margin: 0 auto !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
 
-body.compressor-only-print.print-mode-combined .page-break,
-body.compressor-only-print.print-mode-combined .night-page-spacer {
-  display: none !important;
-}
+      body.compressor-only-print.print-mode-combined .report-page {
+        width: 100% !important;
+        height: 49.5% !important;
+        min-height: 0 !important;
+        max-height: 49.5% !important;
+        margin: 0 !important;
+        padding: 1.5mm 3mm !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
 
-body.compressor-only-print .report-page .rep-header {
-  margin-bottom: 2px !important;
-  padding-bottom: 2px !important;
-  flex-shrink: 0 !important;
-}
+      body.compressor-only-print.print-mode-combined .page-break,
+      body.compressor-only-print.print-mode-combined .night-page-spacer {
+        display: none !important;
+      }
 
-body.compressor-only-print .report-page .kpi-strip {
-  margin-bottom: 3px !important;
-  flex-shrink: 0 !important;
-}
+      body.compressor-only-print .report-page .rep-header {
+        margin-bottom: 2px !important;
+        padding-bottom: 2px !important;
+        flex-shrink: 0 !important;
+      }
 
-body.compressor-only-print.print-mode-separate .report-page .clean-rep-table {
-  width: 100% !important;
-  flex: 1 1 auto !important;
-  height: auto !important;
-  border-collapse: collapse !important;
-}
+      body.compressor-only-print .report-page .kpi-strip {
+        margin-bottom: 3px !important;
+        flex-shrink: 0 !important;
+      }
 
-body.compressor-only-print.print-mode-separate .report-page th,
-body.compressor-only-print.print-mode-separate .report-page td {
-  padding: 2.6px 3.5px !important;
-  font-size: 8px !important;
-  line-height: 1.15 !important;
-}
+      body.compressor-only-print.print-mode-separate .report-page .clean-rep-table {
+        width: 100% !important;
+        flex: 1 1 auto !important;
+        height: auto !important;
+        border-collapse: collapse !important;
+      }
 
-body.compressor-only-print.print-mode-combined .report-page .clean-rep-table {
-  width: 100% !important;
-  border-collapse: collapse !important;
-}
+      body.compressor-only-print.print-mode-separate .report-page th,
+      body.compressor-only-print.print-mode-separate .report-page td {
+        padding: 3px 3.5px !important;
+        font-size: 8.2px !important;
+        line-height: 1.2 !important;
+      }
 
-body.compressor-only-print.print-mode-combined .report-page th,
-body.compressor-only-print.print-mode-combined .report-page td {
-  padding: 0.5px 2px !important;
-  font-size: 6.2px !important;
-  line-height: 1.05 !important;
-}
+      body.compressor-only-print.print-mode-combined .report-page .clean-rep-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+      }
 
-body.compressor-only-print.print-mode-separate .report-page .rep-charts {
-  height: 125px !important;
-  max-height: 125px !important;
-  margin-top: 4px !important;
-  flex-shrink: 0 !important;
-}
+      body.compressor-only-print.print-mode-combined .report-page th,
+      body.compressor-only-print.print-mode-combined .report-page td {
+        padding: 0.5px 2px !important;
+        font-size: 6.2px !important;
+        line-height: 1.05 !important;
+      }
 
-body.compressor-only-print.print-mode-combined .report-page .rep-charts {
-  height: 48px !important;
-  max-height: 48px !important;
-  margin-top: 2px !important;
-  flex-shrink: 0 !important;
-}
+      body.compressor-only-print.print-mode-separate .report-page .rep-charts {
+        height: 125px !important;
+        max-height: 125px !important;
+        margin-top: 4px !important;
+        flex-shrink: 0 !important;
+      }
 
-body.compressor-only-print .report-page .rep-footer {
-  margin-top: 3px !important;
-  padding-top: 2px !important;
-  flex-shrink: 0 !important;
+      body.compressor-only-print.print-mode-combined .report-page .rep-charts {
+        height: 48px !important;
+        max-height: 48px !important;
+        margin-top: 2px !important;
+        flex-shrink: 0 !important;
+      }
+
+      body.compressor-only-print .report-page .rep-footer {
+        margin-top: 3px !important;
+        padding-top: 2px !important;
+        flex-shrink: 0 !important;
+      }
+    }
+  `;
 }
 
 function createCompReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
