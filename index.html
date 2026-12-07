@@ -6441,6 +6441,7 @@ function createCompReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
 }
 
 function renderCompCharts(prefix, data) {
+function renderCompCharts(prefix, data) {
   const airCtx = document.getElementById(`${prefix}_air`);
   const secCtx = document.getElementById(`${prefix}_sec`);
   if (!airCtx || !secCtx || typeof Chart === "undefined") return;
@@ -6453,7 +6454,8 @@ function renderCompCharts(prefix, data) {
         label: 'Hourly Air (Kg)',
         data: data.rows.map(r => Number(r.hrAirKg.toFixed(1))),
         backgroundColor: '#14452f',
-        borderRadius: 3
+        borderRadius: 3,
+        maxBarThickness: 14
       }]
     },
     options: {
@@ -6483,9 +6485,29 @@ function renderCompCharts(prefix, data) {
         label: 'Cost (Tk)',
         data: data.secSummary.map(s => Math.round(s.shareCost)),
         backgroundColor: '#e86c1f',
-        borderRadius: 3
+        borderRadius: 3,
+        maxBarThickness: 14
       }]
     },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: false,
+      layout: { padding: { top: 14, right: 6, left: 2, bottom: 0 } },
+      plugins: {
+        legend: { display: false },
+        datalabels: {
+          anchor: 'end', align: 'top', color: '#9a3412',
+          font: { size: 7.5, weight: 'bold' },
+          formatter: v => v > 0 ? '৳' + v.toLocaleString() : ''
+        }
+      },
+      scales: {
+        x: { ticks: { font: { size: 7.5 }, maxRotation: 0, autoSkip: false } },
+        y: { beginAtZero: true, ticks: { font: { size: 7.5 }, maxTicksLimit: 5 } }
+      }
+    }
+  }));
+}
     options: {
       responsive: true, maintainAspectRatio: false,
       animation: false,
