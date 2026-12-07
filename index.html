@@ -6047,14 +6047,20 @@ function ensureCompPrintStyle() {
         display: none !important;
       }
 
-      /* Day & Night Separate Pages: Day ১টি A4 Landscape পেজে, Night পরের ১টি A4 Landscape পেজে */
+      /* Day & Night Separate Pages: সর্বোচ্চ ২টি A4 Landscape পেজ (Day ১ পেজ + Night ১ পেজ) */
+      body.compressor-only-print.print-mode-separate #comp-report-output {
+        width: 289mm !important;
+        margin: 0 auto !important;
+        overflow: visible !important;
+      }
+
       body.compressor-only-print.print-mode-separate .report-page {
         width: 289mm !important;
-        height: 200mm !important;
-        min-height: 200mm !important;
-        max-height: 200mm !important;
+        height: 199mm !important;
+        min-height: 199mm !important;
+        max-height: 199mm !important;
         margin: 0 auto !important;
-        padding: 3mm 4mm !important;
+        padding: 3.5mm 4mm !important;
         box-sizing: border-box !important;
         overflow: hidden !important;
         display: flex !important;
@@ -6078,11 +6084,12 @@ function ensureCompPrintStyle() {
         display: none !important;
       }
 
-      /* Day & Night Combined (1 Page): Day ও Night একসাথে ১টি A4 Landscape পেজে */
+      /* Day & Night Combined (1 Page): Day ও Night একসাথে মাত্র ১টি A4 Landscape পেজে */
       body.compressor-only-print.print-mode-combined #comp-report-output {
         width: 289mm !important;
-        height: 200mm !important;
-        max-height: 200mm !important;
+        height: 199mm !important;
+        min-height: 199mm !important;
+        max-height: 199mm !important;
         margin: 0 auto !important;
         overflow: hidden !important;
         display: flex !important;
@@ -6097,6 +6104,7 @@ function ensureCompPrintStyle() {
       body.compressor-only-print.print-mode-combined .report-page {
         width: 100% !important;
         height: 49.5% !important;
+        min-height: 0 !important;
         max-height: 49.5% !important;
         margin: 0 !important;
         padding: 1.5mm 3mm !important;
@@ -6107,6 +6115,8 @@ function ensureCompPrintStyle() {
         justify-content: space-between !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
       }
 
       body.compressor-only-print.print-mode-combined .page-break,
@@ -6115,54 +6125,48 @@ function ensureCompPrintStyle() {
       }
 
       body.compressor-only-print .report-page .rep-header {
-        margin-bottom: 2px !important;
+        margin-bottom: 3px !important;
         padding-bottom: 2px !important;
         flex-shrink: 0 !important;
       }
 
       body.compressor-only-print .report-page .kpi-strip {
-        margin-bottom: 3px !important;
+        margin-bottom: 4px !important;
         flex-shrink: 0 !important;
       }
 
-      /* চার্টের জায়গা অপরিবর্তিত রেখে টেবিল ও রো-এর উচ্চতা বাড়িয়ে ফাঁকা জায়গা পূরণ */
+      /* টেবিলের ডেটা হাইট হালকা বাড়িয়ে ফাঁকা জায়গা পূরণ, চার্ট আগের মতোই রাখা */
       body.compressor-only-print.print-mode-separate .report-page .clean-rep-table {
         width: 100% !important;
         flex: 1 1 auto !important;
-        height: 100% !important;
+        height: auto !important;
         border-collapse: collapse !important;
-      }
-
-      body.compressor-only-print.print-mode-separate .report-page .clean-rep-table tbody tr {
-        height: calc(100% / 14.5) !important;
       }
 
       body.compressor-only-print.print-mode-separate .report-page th,
       body.compressor-only-print.print-mode-separate .report-page td {
-        padding: 3.5px 4px !important;
-        font-size: 8.6px !important;
-        line-height: 1.3 !important;
-        vertical-align: middle !important;
+        padding: 3.4px 3.5px !important;
+        font-size: 8.3px !important;
+        line-height: 1.25 !important;
       }
 
       body.compressor-only-print.print-mode-combined .report-page .clean-rep-table {
         width: 100% !important;
-        flex: 1 1 auto !important;
         border-collapse: collapse !important;
       }
 
       body.compressor-only-print.print-mode-combined .report-page th,
       body.compressor-only-print.print-mode-combined .report-page td {
-        padding: 1px 2px !important;
-        font-size: 6.4px !important;
-        line-height: 1.15 !important;
-        vertical-align: middle !important;
+        padding: 0.5px 2px !important;
+        font-size: 6.2px !important;
+        line-height: 1.05 !important;
       }
 
-      body.compressor-only-print .report-page .rep-charts {
+      /* চার্ট আগের মতোই রাখা হয়েছে */
+      body.compressor-only-print.print-mode-separate .report-page .rep-charts {
         height: 115px !important;
         max-height: 115px !important;
-        margin-top: 4px !important;
+        margin-top: 5px !important;
         flex-shrink: 0 !important;
       }
 
@@ -6174,7 +6178,7 @@ function ensureCompPrintStyle() {
       }
 
       body.compressor-only-print .report-page .rep-footer {
-        margin-top: 3px !important;
+        margin-top: 4px !important;
         padding-top: 2px !important;
         flex-shrink: 0 !important;
       }
@@ -6385,11 +6389,16 @@ function buildCompReport(mode = 'separate') {
 
   const outputEl = document.getElementById("comp-report-output");
   if (outputEl) {
-    outputEl.innerHTML = `
-      <div class="report-page">${createCompReportPageHtml("Day Shift (8:00 AM – 8:00 PM)", formattedDate, dayComp, "compDayChart")}</div>
-      <div class="page-break"></div>
-      <div class="report-page night-page-spacer">${createCompReportPageHtml("Night Shift (8:00 PM – 8:00 AM)", formattedDate, nightComp, "compNightChart")}</div>
-    `;
+    outputEl.innerHTML = mode === "combined"
+      ? `
+        <div class="report-page">${createCompReportPageHtml("Day Shift (8:00 AM – 8:00 PM)", formattedDate, dayComp, "compDayChart")}</div>
+        <div class="report-page">${createCompReportPageHtml("Night Shift (8:00 PM – 8:00 AM)", formattedDate, nightComp, "compNightChart")}</div>
+      `
+      : `
+        <div class="report-page">${createCompReportPageHtml("Day Shift (8:00 AM – 8:00 PM)", formattedDate, dayComp, "compDayChart")}</div>
+        <div class="page-break"></div>
+        <div class="report-page night-page-spacer">${createCompReportPageHtml("Night Shift (8:00 PM – 8:00 AM)", formattedDate, nightComp, "compNightChart")}</div>
+      `;
   }
 
   const containerEl = document.getElementById("comp-report-container");
@@ -6407,7 +6416,7 @@ function buildCompReport(mode = 'separate') {
   }
 }
 
-function runCompPrintWhenReady() {
+function triggerCompPrintFlow() {
   requestAnimationFrame(() => {
     resizeCompActiveCharts();
     setTimeout(() => {
@@ -6425,7 +6434,7 @@ function printCompSeparatePages() {
     return;
   }
   buildCompReport('separate');
-  runCompPrintWhenReady();
+  triggerCompPrintFlow();
 }
 
 function printCompCombinedSinglePage() {
@@ -6434,7 +6443,7 @@ function printCompCombinedSinglePage() {
     return;
   }
   buildCompReport('combined');
-  runCompPrintWhenReady();
+  triggerCompPrintFlow();
 }
 
 window.addEventListener("afterprint", function () {
