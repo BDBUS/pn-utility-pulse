@@ -6440,7 +6440,7 @@ function createCompReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
   return html;
 }
 
-Function renderCompCharts(prefix, data) {
+function renderCompCharts(prefix, data) {
   const airCtx = document.getElementById(`${prefix}_air`);
   const secCtx = document.getElementById(`${prefix}_sec`);
   if (!airCtx || !secCtx || typeof Chart === "undefined") return;
@@ -6486,6 +6486,25 @@ Function renderCompCharts(prefix, data) {
         borderRadius: 3
       }]
     },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: false,
+      layout: { padding: { top: 14, right: 6, left: 2, bottom: 0 } },
+      plugins: {
+        legend: { display: false },
+        datalabels: {
+          anchor: 'end', align: 'top', color: '#9a3412',
+          font: { size: 7.5, weight: 'bold' },
+          formatter: v => v > 0 ? '৳' + v.toLocaleString() : ''
+        }
+      },
+      scales: {
+        x: { ticks: { font: { size: 7.5 }, maxRotation: 0, autoSkip: false } },
+        y: { beginAtZero: true, ticks: { font: { size: 7.5 }, maxTicksLimit: 5 } }
+      }
+    }
+  }));
+}
   
 function resizeCompActiveCharts() {
   if (!Array.isArray(activeCharts)) return;
