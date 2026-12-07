@@ -5878,126 +5878,125 @@ function downloadBoilerExcelSheet() {
   URL.revokeObjectURL(url);
 }
 
-/* ================= AIR COMPRESSOR MODULE (MATCHING GENERATOR REPORT DESIGN) ================= */
-function renderCompShiftGrid(shift, hoursArray) {
-  let html = `<table class="entry-grid"><thead><tr>
-    <th>Time</th>
-    ${COMP_UNITS.map(u => `<th>${u} (Kg)</th>`).join('')}
-    <th>Hourly Comp Prod (Kg)</th>
-    ${COMP_SECTIONS.map(s => `<th class="dept-th">${s} (Kg)</th>`).join('')}
-    <th>Hourly Dept Air (Kg)</th>
-  </tr></thead><tbody>`;
+/* ================= AIR COMPRESSOR MODULE (UPDATED FROM FIRST BASE) ================= */
+function compNum(id) {
+  if (typeof getNum === "function") return getNum(id);
+  const el = document.getElementById(id);
+  return el ? (parseFloat(el.value) || 0) : 0;
+}
 
-  hoursArray.forEach((timeLabel, idx) => {
+function renderCompGrid(shift, hours) {
+  const p = `c_${shift}`;
+  let html = `<table class="entry-grid">
+    <thead>
+      <tr>
+        <th>Time</th>
+        ${COMP_UNITS.map(u => `<th>${u}</th>`).join('')}
+        <th class="lpg-th">Hr Air<br>(Kg Auto)</th>
+        ${COMP_SECTIONS.map(s => `<th class="dept-th">${s}<br>(Kg)</th>`).join('')}
+      </tr>
+    </thead>
+    <tbody>`;
+
+  hours.forEach((time, idx) => {
     html += `<tr>
-      <td><strong>${timeLabel}</strong></td>
-      ${COMP_UNITS.map(u => `<td><input type="number" inputmode="decimal" step="any" id="c_${shift}_unit_${u.toLowerCase().replace('-', '')}_${idx}" value="0" oninput="recalcCompShift('${shift}'); triggerCompAutoSave();"></td>`).join('')}
-      <td><input type="number" id="c_${shift}_hr_comp_tot_${idx}" value="0.0" readonly></td>
-      ${COMP_SECTIONS.map(s => `<td><input type="number" inputmode="decimal" step="any" id="c_${shift}_sec_${s.toLowerCase()}_${idx}" value="0" oninput="recalcCompShift('${shift}'); triggerCompAutoSave();"></td>`).join('')}
-      <td><input type="number" id="c_${shift}_hr_sec_tot_${idx}" value="0.0" readonly></td>
+      <td><strong>${time}</strong></td>
+      ${COMP_UNITS.map((u, uIdx) => `<td><input type="number" inputmode="decimal" step="any" id="${p}_u${uIdx+1}_${idx}" oninput="recalcCompShift('${shift}'); triggerCompAutoSave();" value="0"></td>`).join('')}
+      <td><input type="number" id="${p}_hrair_${idx}" readonly value="0.0"></td>
+      ${COMP_SECTIONS.map(s => `<td><input type="number" inputmode="decimal" step="any" id="${p}_s_${s.toLowerCase()}_${idx}" oninput="recalcCompShift('${shift}'); triggerCompAutoSave();" value="0"></td>`).join('')}
     </tr>`;
   });
 
   html += `</tbody></table>`;
-  document.getElementById(`cgrid-${shift}`).innerHTML = html;
+  const gridEl = document.getElementById(`cgrid-${shift}`);
+  if (gridEl) gridEl.innerHTML = html;
+}
+
+function recalcCompShift(shift) {
+  const p = `c_${shift}`;
+  const kwh = compNum(`${p}_kwh`);
+  const rate = compNum('compElecRate');
+  const hourCount = document.querySelectorAll(`[id^="${p}_hrair_"]`).length || 12;
+  let totalDeptAir = 0;
+
+  for (let i = 0; i < hourCount; i++) {
+    let hrSum = 0;
+    COMP_SECTIONS.forEach(s => {
+      hrSum += compNum(`${p}_s_${s.toLowerCase()}_${i}`);
+    });
+    const hrEl = document.getElementById(`${p}_hrair_${i}`);
+    if (hrEl) hrEl.value = hrSum.toFixed(1);
+    totalDeptAir += hrSum;
+  }
+
+  const deptAirEl = document.getElementById(`${p}_dept_air_auto`);
+  if (deptAirEl) deptAirEl.value = totalDeptAir.toFixed(1);
+
+  const costEl = document.getElementById(`${p}_cost_auto`);
+  if (costEl) costEl.value = Math.round(kwh * rate);
+
+  return { kwh, rate, totalDeptAir, shiftCost: Math.round(kwh * rate) };
 }
 
 function switchCompShift(shift, btn) {
   currentCompShift = shift;
-  document.querySelectorAll("#view-compressor .shift-tab").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-  document.getElementById("cpanel-day").style.display = shift === "day" ? "block" : "none";
-  document.getElementById("cpanel-night").style.display = shift === "night" ? "block" : "none";
+  document.querySelectorAll('#view-compressor .shift-tab').forEach(el => el.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.getElementById('cpanel-day').style.display = shift === 'day' ? 'block' : 'none';
+  document.getElementById('cpanel-night').style.display = shift === 'night' ? 'block' : 'none';
 }
 
-function recalcCompShift(shift) {
-  let sumCompProd = 0, sumHrDeptAir = 0;
-  const unitSums = {};
-  COMP_UNITS.forEach(u => unitSums[u.toLowerCase().replace('-', '')] = 0);
-  const secSums = {};
+function computeCompShift(shift, hours) {
+  const p = `c_${shift}`;
+  const kwh = compNum(`${p}_kwh`);
+  const airKg = compNum(`${p}_air_kg`);
+  const rate = compNum('compElecRate');
+  const totalCost = Math.round(kwh * rate);
+
+  let rows = [];
+  let unitSums = Array(COMP_UNITS.length).fill(0);
+  let secSums = {};
   COMP_SECTIONS.forEach(s => secSums[s.toLowerCase()] = 0);
+  let totalHrDeptAir = 0;
 
-  for (let i = 0; i < 12; i++) {
-    let hrComp = 0;
-    COMP_UNITS.forEach(u => {
-      const k = u.toLowerCase().replace('-', '');
-      const v = getNum(`c_${shift}_unit_${k}_${i}`);
-      unitSums[k] += v;
-      hrComp += v;
+  hours.forEach((time, idx) => {
+    const uVals = COMP_UNITS.map((_, uIdx) => {
+      const v = compNum(`${p}_u${uIdx+1}_${idx}`);
+      unitSums[uIdx] += v;
+      return v;
     });
-    document.getElementById(`c_${shift}_hr_comp_tot_${i}`).value = hrComp.toFixed(1);
 
-    let hrSec = 0;
+    let sVals = {};
+    let hrDeptAir = 0;
     COMP_SECTIONS.forEach(s => {
       const k = s.toLowerCase();
-      const v = getNum(`c_${shift}_sec_${k}_${i}`);
-      secSums[k] += v;
-      hrSec += v;
-    });
-    document.getElementById(`c_${shift}_hr_sec_tot_${i}`).value = hrSec.toFixed(1);
-
-    sumCompProd += hrComp;
-    sumHrDeptAir += hrSec;
-  }
-
-  const kwh = getNum(`c_${shift}_kwh`);
-  const rate = getNum("compElecRate");
-  const shiftCost = Math.round(kwh * rate);
-
-  document.getElementById(`c_${shift}_comp_prod_auto`).value = sumCompProd.toFixed(1);
-  document.getElementById(`c_${shift}_dept_air_auto`).value = sumHrDeptAir.toFixed(1);
-  document.getElementById(`c_${shift}_cost_auto`).value = shiftCost;
-
-  return { sumCompProd, sumHrDeptAir, unitSums, secSums, kwh, shiftCost };
-}
-
-function computeCompShift(shift, hoursArray) {
-  const calc = recalcCompShift(shift);
-  const totalProdAir = getNum(`c_${shift}_air_kg`) || calc.sumCompProd;
-  const rate = getNum("compElecRate");
-  const shiftCost = Math.round(calc.kwh * rate);
-
-  const rows = [];
-  for (let i = 0; i < 12; i++) {
-    const uVals = {};
-    let hrComp = 0;
-    COMP_UNITS.forEach(u => {
-      const k = u.toLowerCase().replace('-', '');
-      const v = getNum(`c_${shift}_unit_${k}_${i}`);
-      uVals[k] = v;
-      hrComp += v;
-    });
-
-    const sVals = {};
-    let hrSec = 0;
-    COMP_SECTIONS.forEach(s => {
-      const k = s.toLowerCase();
-      const v = getNum(`c_${shift}_sec_${k}_${i}`);
+      const v = compNum(`${p}_s_${k}_${idx}`);
       sVals[k] = v;
-      hrSec += v;
+      secSums[k] += v;
+      hrDeptAir += v;
     });
+    totalHrDeptAir += hrDeptAir;
 
-    const ratio = calc.sumHrDeptAir > 0 ? (hrSec / calc.sumHrDeptAir) : 0;
-    const hrAirKg = ratio * totalProdAir;
-    const hrCost = Math.round(ratio * shiftCost);
+    const ratio = totalHrDeptAir > 0 ? (hrDeptAir / totalHrDeptAir) : 0;
+    const hrCost = Math.round(ratio * totalCost);
 
-    rows.push({ time: hoursArray[i], uVals, hrComp, sVals, hrSec, hrAirKg, hrCost });
-  }
-
-  const secSummary = COMP_SECTIONS.map((s, idx) => {
-    const k = s.toLowerCase();
-    const airKg = calc.secSums[k];
-    const pct = calc.sumHrDeptAir > 0 ? ((airKg / calc.sumHrDeptAir) * 100) : 0;
-    const shareAirKg = totalProdAir * (pct / 100);
-    const shareCost = Math.round(shiftCost * (pct / 100));
-    return { label: s, airKg, pct: pct.toFixed(1), shareAirKg, shareCost };
+    rows.push({ time, uVals, hrDeptAir, sVals, hrCost });
   });
 
-  return {
-    kwh: calc.kwh, totalProdAir, shiftCost,
-    sumCompProd: calc.sumCompProd, sumHrDeptAir: calc.sumHrDeptAir,
-    unitSums: calc.unitSums, secSums: calc.secSums, rows, secSummary
-  };
+  const secSummary = COMP_SECTIONS.map(sec => {
+    const k = sec.toLowerCase();
+    const kgVal = secSums[k];
+    const ratio = totalHrDeptAir > 0 ? (kgVal / totalHrDeptAir) : 0;
+    return {
+      sec,
+      airKg: kgVal,
+      pct: (ratio * 100).toFixed(1),
+      kwhShare: (ratio * kwh).toFixed(1),
+      costShare: Math.round(ratio * totalCost)
+    };
+  });
+
+  return { rows, kwh, airKg, rate, totalCost, unitSums, secSums, totalHrDeptAir, secSummary };
 }
 
 function ensureCompPrintStyle() {
@@ -6038,7 +6037,6 @@ function ensureCompPrintStyle() {
         display: none !important;
       }
 
-      /* Day & Night Separate Pages: Day ১টি A4 Landscape পেজে, Night পরের ১টি A4 Landscape পেজে */
       body.compressor-only-print.print-mode-separate .report-page {
         width: 289mm !important;
         min-height: 202mm !important;
@@ -6068,7 +6066,6 @@ function ensureCompPrintStyle() {
         display: none !important;
       }
 
-      /* Day & Night Combined (1 Page): Day ও Night একসাথে ১টি A4 Landscape পেজে */
       body.compressor-only-print.print-mode-combined #comp-report-output {
         width: 289mm !important;
         height: 202mm !important;
@@ -6157,6 +6154,8 @@ function ensureCompPrintStyle() {
 }
 
 function createCompReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
+  const rowCount = Math.max(data.rows.length, data.secSummary.length);
+
   let html = `
     <div class="rep-header">
       <div class="rep-company">
@@ -6164,159 +6163,142 @@ function createCompReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
         <p>529, Ambag, Nilnagar, Konabari, Gazipur</p>
       </div>
       <div class="rep-title-box">
-        <h3>Air Compressor & Compressed Air Hourly Analysis</h3>
+        <h3>Air Compressor Hourly Air & Cost Analysis</h3>
         <span>${shiftLabel} &bull; Date: ${dateStr}</span>
       </div>
-      <div class="rep-logo">${getLogoHtml()}</div>
+      <div class="rep-logo">${typeof getLogoHtml === "function" ? getLogoHtml() : ""}</div>
     </div>
 
     <div class="kpi-strip">
       <div class="kpi-item"><div class="k-lbl">Electricity Used</div><div class="k-val">${data.kwh.toLocaleString()} kWh</div></div>
-      <div class="kpi-item"><div class="k-lbl">Air Produced (Kg)</div><div class="k-val">${data.totalProdAir.toLocaleString()} Kg</div></div>
-      <div class="kpi-item"><div class="k-lbl">Total Comp Prod</div><div class="k-val">${data.sumCompProd.toFixed(1)} Kg</div></div>
-      <div class="kpi-item"><div class="k-lbl">Total Hourly Dept Air</div><div class="k-val">${data.sumHrDeptAir.toFixed(1)} Kg</div></div>
-      <div class="kpi-item orange"><div class="k-lbl">Total Shift Cost</div><div class="k-val">৳ ${data.shiftCost.toLocaleString()}</div></div>
-      <div class="kpi-item orange"><div class="k-lbl">Avg. Air Cost</div><div class="k-val">৳ ${data.totalProdAir > 0 ? (data.shiftCost / data.totalProdAir).toFixed(2) : '0.00'}/Kg</div></div>
+      <div class="kpi-item"><div class="k-lbl">Air Produced</div><div class="k-val">${data.airKg.toLocaleString()} Kg</div></div>
+      <div class="kpi-item"><div class="k-lbl">Hourly Dept Air</div><div class="k-val">${data.totalHrDeptAir.toLocaleString()} Kg</div></div>
+      <div class="kpi-item"><div class="k-lbl">Active Compressors</div><div class="k-val">${COMP_UNITS.length} Units</div></div>
+      <div class="kpi-item orange"><div class="k-lbl">Total Shift Cost</div><div class="k-val">৳ ${data.totalCost.toLocaleString()}</div></div>
+      <div class="kpi-item orange"><div class="k-lbl">Avg. Cost / kWh</div><div class="k-val">৳ ${data.kwh > 0 ? (data.totalCost / data.kwh).toFixed(2) : data.rate.toFixed(2)}</div></div>
     </div>
 
     <table class="clean-rep-table">
       <thead>
         <tr>
-          <th colspan="${COMP_UNITS.length + 2}" class="grp-gen">Compressor Units & Hourly Air Production (Kg)</th>
-          <th colspan="${COMP_SECTIONS.length + 1}" class="grp-dept">Department-Wise Hourly Air (Kg)</th>
-          <th colspan="4" class="grp-sum">Department-Wise Shift Cost Summary</th>
+          <th colspan="${COMP_UNITS.length + 2}" class="grp-gen">${COMP_UNITS.length} Compressors & Hourly Air (Kg)</th>
+          <th colspan="${COMP_SECTIONS.length}" class="grp-dept">Section-Wise Hourly Air Consumption (Kg)</th>
+          <th colspan="4" class="grp-sum">Section-Wise Shift Summary</th>
         </tr>
         <tr>
           <th class="sub-gen">Time</th>
           ${COMP_UNITS.map(u => `<th class="sub-gen">${u}</th>`).join('')}
-          <th class="sub-gen">Hr-Air (Kg)</th>
+          <th class="sub-gen">Hr Air</th>
           ${COMP_SECTIONS.map(s => `<th class="sub-dept">${s}</th>`).join('')}
-          <th class="sub-dept">Hr-Dept</th>
-          <th class="sub-sum">Section</th>
-          <th class="sub-sum">Air (Kg)</th>
-          <th class="sub-sum">Share %</th>
-          <th class="sub-sum">Cost (Tk)</th>
+          <th class="sub-sum">Section</th><th class="sub-sum">Air (Kg)</th><th class="sub-sum">kWh</th><th class="sub-sum">Cost (Tk)</th>
         </tr>
       </thead>
       <tbody>`;
 
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < rowCount; i++) {
     const r = data.rows[i];
     const ss = data.secSummary[i];
-    html += `<tr>
-      <td class="col-highlight">${r.time}</td>
-      ${COMP_UNITS.map(u => `<td>${r.uVals[u.toLowerCase().replace('-', '')].toFixed(1)}</td>`).join('')}
-      <td class="col-highlight">${r.hrAirKg.toFixed(1)}</td>
-      ${COMP_SECTIONS.map(s => `<td>${r.sVals[s.toLowerCase()].toFixed(1)}</td>`).join('')}
-      <td class="col-highlight">${r.hrSec.toFixed(1)}</td>
-      ${ss ? `
-        <td class="col-sum-cell" style="text-align:left; padding-left:4px;">${ss.label}</td>
-        <td class="col-sum-cell">${ss.shareAirKg.toFixed(1)}</td>
-        <td class="col-sum-cell">${ss.pct}%</td>
-        <td class="col-sum-cell" style="font-weight:700; color:#9a3412;">${ss.shareCost.toLocaleString()}</td>
-      ` : `<td></td><td></td><td></td><td></td>`}
+    html += `<tr>`;
+    if (r) {
+      html += `
+        <td class="col-highlight">${r.time}</td>
+        ${r.uVals.map(v => `<td>${v}</td>`).join('')}
+        <td class="col-highlight">${r.hrDeptAir}</td>
+        ${COMP_SECTIONS.map(s => `<td>${r.sVals[s.toLowerCase()]}</td>`).join('')}
+      `;
+    } else {
+      html += `<td></td>${COMP_UNITS.map(() => `<td></td>`).join('')}<td></td>${COMP_SECTIONS.map(() => `<td></td>`).join('')}`;
+    }
+
+    html += `${ss ? `
+      <td class="col-sum-cell" style="text-align:left; padding-left:4px;">${ss.sec}</td>
+      <td class="col-sum-cell">${ss.airKg.toLocaleString()}</td>
+      <td class="col-sum-cell">${ss.kwhShare}</td>
+      <td class="col-sum-cell" style="font-weight:700; color:#9a3412;">${ss.costShare.toLocaleString()}</td>
+    ` : `<td></td><td></td><td></td><td></td>`}
     </tr>`;
   }
 
   html += `
     <tr class="total-row">
       <td>TOTAL:</td>
-      ${COMP_UNITS.map(u => `<td>${data.unitSums[u.toLowerCase().replace('-', '')].toFixed(1)}</td>`).join('')}
-      <td>${data.totalProdAir.toFixed(1)}</td>
-      ${COMP_SECTIONS.map(s => `<td>${data.secSums[s.toLowerCase()].toFixed(1)}</td>`).join('')}
-      <td>${data.sumHrDeptAir.toFixed(1)}</td>
+      ${data.unitSums.map(u => `<td>${u.toLocaleString()}</td>`).join('')}
+      <td>${data.totalHrDeptAir.toLocaleString()}</td>
+      ${COMP_SECTIONS.map(s => `<td>${data.secSums[s.toLowerCase()].toLocaleString()}</td>`).join('')}
       <td>TOTAL</td>
-      <td>${data.totalProdAir.toFixed(1)}</td>
-      <td>100%</td>
-      <td style="color:#9a3412;">৳ ${data.shiftCost.toLocaleString()}</td>
-    </tr>
-    <tr class="pct-row">
-      <td colspan="${COMP_UNITS.length + 2}" style="text-align:right; padding-right:6px;">SECTION SHARE %:</td>
-      ${COMP_SECTIONS.map(s => {
-        const match = data.secSummary.find(item => item.label === s);
-        return `<td>${match ? match.pct + '%' : '0%'}</td>`;
-      }).join('')}
-      <td>100%</td><td colspan="4">Compressed Air Load & Electricity Cost Summary</td>
+      <td>${data.airKg.toLocaleString()}</td>
+      <td>${data.kwh.toLocaleString()}</td>
+      <td style="color:#9a3412;">৳ ${data.totalCost.toLocaleString()}</td>
     </tr>
   </tbody></table>
 
   <div class="rep-charts">
-    <div class="rep-chart-card"><h4>Hourly Compressed Air Production (Kg)</h4><div class="canvas-wrap"><canvas id="${chartIdPrefix}_air"></canvas></div></div>
-    <div class="rep-chart-card"><h4>Section-Wise Compressed Air Cost (Tk)</h4><div class="canvas-wrap"><canvas id="${chartIdPrefix}_sec"></canvas></div></div>
+    <div class="rep-chart-card"><h4>Hourly Section Air Consumption (Kg)</h4><div class="canvas-wrap"><canvas id="${chartIdPrefix}_gen"></canvas></div></div>
+    <div class="rep-chart-card"><h4>Section-Wise Air Consumption (Kg)</h4><div class="canvas-wrap"><canvas id="${chartIdPrefix}_dept"></canvas></div></div>
   </div>
 
   <div class="rep-footer">
     <div class="sig-line">Prepared & Entry by (Emon)</div>
-    <div class="sig-line">Checked By</div>
-    <div class="sig-line">Re-checked By</div>
+    <div class="sig-line">Checked By (In-Charge)</div>
     <div class="sig-line">Approved By (Head of Utility)</div>
-  </div>
-  <div class="rep-creator-faint-left"> </div>`;
+  </div>`;
 
   return html;
 }
 
-function renderCompCharts(prefix, data) {
-  const airCtx = document.getElementById(`${prefix}_air`);
-  const secCtx = document.getElementById(`${prefix}_sec`);
-  if (!airCtx || !secCtx) return;
+function renderCompReportCharts(prefix, data, isCompact) {
+  if (typeof renderBarChart === "function") {
+    renderBarChart(`${prefix}_gen`, data.rows.map(r => r.time), data.rows.map(r => r.hrDeptAir), '#14452f', isCompact);
+    renderBarChart(`${prefix}_dept`, data.secSummary.map(s => s.sec), data.secSummary.map(s => s.airKg), '#e86c1f', isCompact);
+    return;
+  }
 
-  activeCharts.push(new Chart(airCtx, {
+  const genCtx = document.getElementById(`${prefix}_gen`);
+  const deptCtx = document.getElementById(`${prefix}_dept`);
+  if (typeof Chart === "undefined" || !genCtx || !deptCtx) return;
+
+  activeCharts.push(new Chart(genCtx, {
     type: 'bar',
     data: {
       labels: data.rows.map(r => r.time),
       datasets: [{
-        label: 'Hourly Air (Kg)',
-        data: data.rows.map(r => Number(r.hrAirKg.toFixed(1))),
+        label: 'Hourly Section Air (Kg)',
+        data: data.rows.map(r => Number(r.hrDeptAir)),
         backgroundColor: '#14452f',
         borderRadius: 3
       }]
     },
     options: {
-      responsive: true, maintainAspectRatio: false,
+      responsive: true,
+      maintainAspectRatio: false,
       animation: false,
-      layout: { padding: { top: 14, right: 6, left: 2, bottom: 0 } },
-      plugins: {
-        legend: { display: false },
-        datalabels: {
-          anchor: 'end', align: 'top', color: '#0f172a',
-          font: { size: 7.5, weight: 'bold' },
-          formatter: v => v > 0 ? v.toFixed(1) : ''
-        }
-      },
+      plugins: { legend: { display: false } },
       scales: {
-        x: { ticks: { font: { size: 7.5 }, maxRotation: 0, autoSkip: false } },
-        y: { beginAtZero: true, ticks: { font: { size: 7.5 }, maxTicksLimit: 5 } }
+        x: { ticks: { font: { size: isCompact ? 6.5 : 7.5 }, maxRotation: 0, autoSkip: false } },
+        y: { beginAtZero: true, ticks: { font: { size: isCompact ? 6.5 : 7.5 }, maxTicksLimit: 5 } }
       }
     }
   }));
 
-  activeCharts.push(new Chart(secCtx, {
+  activeCharts.push(new Chart(deptCtx, {
     type: 'bar',
     data: {
-      labels: data.secSummary.map(s => s.label),
+      labels: data.secSummary.map(s => s.sec),
       datasets: [{
-        label: 'Cost (Tk)',
-        data: data.secSummary.map(s => Math.round(s.shareCost)),
+        label: 'Air (Kg)',
+        data: data.secSummary.map(s => Number(s.airKg)),
         backgroundColor: '#e86c1f',
         borderRadius: 3
       }]
     },
     options: {
-      responsive: true, maintainAspectRatio: false,
+      responsive: true,
+      maintainAspectRatio: false,
       animation: false,
-      layout: { padding: { top: 14, right: 6, left: 2, bottom: 0 } },
-      plugins: {
-        legend: { display: false },
-        datalabels: {
-          anchor: 'end', align: 'top', color: '#9a3412',
-          font: { size: 7.5, weight: 'bold' },
-          formatter: v => v > 0 ? '৳' + v.toLocaleString() : ''
-        }
-      },
+      plugins: { legend: { display: false } },
       scales: {
-        x: { ticks: { font: { size: 7.5 }, maxRotation: 0, autoSkip: false } },
-        y: { beginAtZero: true, ticks: { font: { size: 7.5 }, maxTicksLimit: 5 } }
+        x: { ticks: { font: { size: isCompact ? 6.5 : 7.5 }, maxRotation: 0, autoSkip: false } },
+        y: { beginAtZero: true, ticks: { font: { size: isCompact ? 6.5 : 7.5 }, maxTicksLimit: 5 } }
       }
     }
   }));
@@ -6324,67 +6306,78 @@ function renderCompCharts(prefix, data) {
 
 function buildCompReport(mode = 'separate') {
   ensureCompPrintStyle();
-  document.body.classList.remove("print-mode-gas-a4", "energy-only-print", "gas-only-print", "generator-only-print", "boiler-only-print");
-  document.body.classList.add("compressor-only-print");
-
-  if (mode === 'combined') {
-    document.body.classList.remove("print-mode-separate");
-    document.body.classList.add("print-mode-combined");
-  } else {
-    document.body.classList.remove("print-mode-combined");
-    document.body.classList.add("print-mode-separate");
-  }
+  document.body.classList.remove("print-mode-gas-a4", "energy-only-print", "gas-only-print", "generator-only-print", "boiler-only-print", "print-mode-separate", "print-mode-combined");
+  document.body.classList.add("compressor-only-print", mode === 'combined' ? 'print-mode-combined' : 'print-mode-separate');
 
   activeCharts.forEach(c => c.destroy());
   activeCharts = [];
 
-  const rawDate = document.getElementById("compDate")?.value || "2026-11-27";
-  const formattedDate = new Date(rawDate + 'T00:00:00').toLocaleDateString('en-GB', {
-    day: '2-digit', month: 'short', year: 'numeric'
-  });
+  const rawDate = document.getElementById('compDate')?.value || "2026-12-07";
+  const dateObj = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? new Date(rawDate + 'T00:00:00') : new Date(rawDate);
+  const formattedDate = isNaN(dateObj.getTime())
+    ? rawDate
+    : dateObj.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
   const dayComp = computeCompShift('day', DAY_HOURS);
   const nightComp = computeCompShift('night', NIGHT_HOURS);
 
-  document.getElementById("comp-report-output").innerHTML = `
-    <div class="report-page">${createCompReportPageHtml("Day Shift (8:00 AM – 8:00 PM)", formattedDate, dayComp, "compDayChart")}</div>
+  document.getElementById('comp-report-output').innerHTML = `
+    <div class="report-page">${createCompReportPageHtml('DAY SHIFT (9:00 AM - 8:00 PM)', formattedDate, dayComp, 'cday')}</div>
     <div class="page-break"></div>
-    <div class="report-page night-page-spacer">${createCompReportPageHtml("Night Shift (8:00 PM – 8:00 AM)", formattedDate, nightComp, "compNightChart")}</div>
+    <div class="report-page night-page-spacer">${createCompReportPageHtml('NIGHT SHIFT (9:00 PM - 8:00 AM)', formattedDate, nightComp, 'cnight')}</div>
   `;
 
-  document.getElementById("comp-report-container").style.display = "block";
-  renderCompCharts("compDayChart", dayComp);
-  renderCompCharts("compNightChart", nightComp);
-  saveCurrentSectionData("compressor", true);
-  document.getElementById("comp-report-container").scrollIntoView({ behavior: "smooth" });
+  document.getElementById('comp-report-container').style.display = 'block';
+
+  const isCompact = (mode === 'combined');
+  renderCompReportCharts('cday', dayComp, isCompact);
+  renderCompReportCharts('cnight', nightComp, isCompact);
+
+  if (typeof saveCurrentSectionData === "function") {
+    saveCurrentSectionData('compressor', true);
+  }
+  document.getElementById('comp-report-container').scrollIntoView({ behavior: 'smooth' });
+}
+
+function hasCompPermission(key) {
+  if (typeof getEffectivePermissions !== "function" || typeof currentActiveUser === "undefined") return true;
+  return Boolean(getEffectivePermissions(currentActiveUser)?.[key]);
 }
 
 function printCompSeparatePages() {
-  if (!getEffectivePermissions(currentActiveUser).canDownload) {
-    alert(currentLang === "bn" ? "ডাউনলোড পারমিশন চালু নেই।" : "Download permission is not enabled.");
+  if (!hasCompPermission("canDownload")) {
+    alert(typeof currentLang !== "undefined" && currentLang === "bn" ? "ডাউনলোড পারমিশন চালু নেই।" : "Download permission is not enabled.");
     return;
   }
   buildCompReport('separate');
-  setTimeout(() => {
-    window.print();
+  requestAnimationFrame(() => {
+    activeCharts.forEach(c => c.resize());
     setTimeout(() => {
-      document.body.classList.remove("compressor-only-print");
-    }, 500);
-  }, 300);
+      activeCharts.forEach(c => c.resize());
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove("compressor-only-print");
+      }, 500);
+    }, 250);
+  });
 }
 
 function printCompCombinedSinglePage() {
-  if (!getEffectivePermissions(currentActiveUser).canDayNightPdf) {
-    alert(currentLang === "bn" ? "ডে ও নাইট PDF পারমিশন চালু নেই।" : "Day & Night PDF permission is not enabled.");
+  if (!hasCompPermission("canDayNightPdf")) {
+    alert(typeof currentLang !== "undefined" && currentLang === "bn" ? "ডে ও নাইট PDF পারমিশন চালু নেই।" : "Day & Night PDF permission is not enabled.");
     return;
   }
   buildCompReport('combined');
-  setTimeout(() => {
-    window.print();
+  requestAnimationFrame(() => {
+    activeCharts.forEach(c => c.resize());
     setTimeout(() => {
-      document.body.classList.remove("compressor-only-print");
-    }, 500);
-  }, 300);
+      activeCharts.forEach(c => c.resize());
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove("compressor-only-print");
+      }, 500);
+    }, 250);
+  });
 }
 
 window.addEventListener("afterprint", function () {
@@ -6392,32 +6385,40 @@ window.addEventListener("afterprint", function () {
 });
 
 function downloadCompExcelSheet() {
-  if (!getEffectivePermissions(currentActiveUser).canDownloadExcel) {
-    alert(currentLang === "bn" ? "এক্সেল ডাউনলোড পারমিশন চালু নেই।" : "Excel Download permission is not enabled.");
+  if (!hasCompPermission("canDownloadExcel")) {
+    alert(typeof currentLang !== "undefined" && currentLang === "bn" ? "এক্সেল ডাউনলোড পারমিশন চালু নেই।" : "Excel Download permission is not enabled.");
     return;
   }
-  const rawDate = document.getElementById("compDate")?.value || "2026-11-27";
-  const dayComp = computeCompShift('day', DAY_HOURS);
-  const nightComp = computeCompShift('night', NIGHT_HOURS);
-
-  const csvRows = [
-    ["P.N. COMPOSITE LTD. - Air Compressor Report", "Date", rawDate],
+  const dateVal = document.getElementById('compDate')?.value || "2026-12-07";
+  const dayC = computeCompShift('day', DAY_HOURS);
+  const nightC = computeCompShift('night', NIGHT_HOURS);
+  const rows = [
+    ["P.N. COMPOSITE LTD. - Air Compressor Report", "Date", dateVal],
+    ["Day kWh", dayC.kwh, "Day Air (Kg)", dayC.airKg, "Day Dept Air (Kg)", dayC.totalHrDeptAir, "Day Cost", dayC.totalCost],
+    ["Night kWh", nightC.kwh, "Night Air (Kg)", nightC.airKg, "Night Dept Air (Kg)", nightC.totalHrDeptAir, "Night Cost", nightC.totalCost],
     [],
-    ["DAY SHIFT", "kWh", dayComp.kwh, "Air Produced (Kg)", dayComp.totalProdAir, "Total Cost (Tk)", dayComp.shiftCost],
-    ["Time", ...COMP_UNITS, "Hourly Air (Kg)", ...COMP_SECTIONS, "Hourly Dept Air (Kg)", "Hourly Cost (Tk)"],
-    ...dayComp.rows.map(r => [r.time, ...COMP_UNITS.map(u => r.uVals[u.toLowerCase().replace('-', '')].toFixed(1)), r.hrAirKg.toFixed(1), ...COMP_SECTIONS.map(s => r.sVals[s.toLowerCase()].toFixed(1)), r.hrSec.toFixed(1), r.hrCost]),
+    ["DAY SHIFT HOURLY DATA"],
+    ["Time", ...COMP_UNITS, "Hr Air (Kg)", ...COMP_SECTIONS.map(s => `${s} (Kg)`), "Hourly Cost (Tk)"],
+    ...dayC.rows.map(r => [r.time, ...r.uVals, r.hrDeptAir, ...COMP_SECTIONS.map(s => r.sVals[s.toLowerCase()]), r.hrCost]),
     [],
-    ["NIGHT SHIFT", "kWh", nightComp.kwh, "Air Produced (Kg)", nightComp.totalProdAir, "Total Cost (Tk)", nightComp.shiftCost],
-    ["Time", ...COMP_UNITS, "Hourly Air (Kg)", ...COMP_SECTIONS, "Hourly Dept Air (Kg)", "Hourly Cost (Tk)"],
-    ...nightComp.rows.map(r => [r.time, ...COMP_UNITS.map(u => r.uVals[u.toLowerCase().replace('-', '')].toFixed(1)), r.hrAirKg.toFixed(1), ...COMP_SECTIONS.map(s => r.sVals[s.toLowerCase()].toFixed(1)), r.hrSec.toFixed(1), r.hrCost])
+    ["DAY SHIFT SECTION SUMMARY"],
+    ["Section", "Air (Kg)", "Share %", "kWh Share", "Cost (Tk)"],
+    ...dayC.secSummary.map(ss => [ss.sec, ss.airKg, `${ss.pct}%`, ss.kwhShare, ss.costShare]),
+    [],
+    ["NIGHT SHIFT HOURLY DATA"],
+    ["Time", ...COMP_UNITS, "Hr Air (Kg)", ...COMP_SECTIONS.map(s => `${s} (Kg)`), "Hourly Cost (Tk)"],
+    ...nightC.rows.map(r => [r.time, ...r.uVals, r.hrDeptAir, ...COMP_SECTIONS.map(s => r.sVals[s.toLowerCase()]), r.hrCost]),
+    [],
+    ["NIGHT SHIFT SECTION SUMMARY"],
+    ["Section", "Air (Kg)", "Share %", "kWh Share", "Cost (Tk)"],
+    ...nightC.secSummary.map(ss => [ss.sec, ss.airKg, `${ss.pct}%`, ss.kwhShare, ss.costShare])
   ];
-
-  const csvContent = "\uFEFF" + csvRows.map(e => e.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `PN_Composite_Compressor_Report_${rawDate}.csv`;
+  a.download = `PN_Composite_Compressor_Report_${dateVal}.csv`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
