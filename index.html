@@ -5878,7 +5878,7 @@ function downloadBoilerExcelSheet() {
   URL.revokeObjectURL(url);
 }
 
-/* ================= AIR COMPRESSOR MODULE (UPDATED FROM FIRST BASE) ================= */
+/* ================= AIR COMPRESSOR MODULE (MATCHED WITH HTML VIEW) ================= */
 function compNum(id) {
   if (typeof getNum === "function") return getNum(id);
   const el = document.getElementById(id);
@@ -5901,7 +5901,7 @@ function renderCompGrid(shift, hours) {
   hours.forEach((time, idx) => {
     html += `<tr>
       <td><strong>${time}</strong></td>
-      ${COMP_UNITS.map((u, uIdx) => `<td><input type="number" inputmode="decimal" step="any" id="${p}_u${uIdx+1}_${idx}" oninput="recalcCompShift('${shift}'); triggerCompAutoSave();" value="0"></td>`).join('')}
+      ${COMP_UNITS.map((u, uIdx) => `<td><input type="number" inputmode="decimal" step="any" id="${p}_u${uIdx + 1}_${idx}" oninput="recalcCompShift('${shift}'); triggerCompAutoSave();" value="0"></td>`).join('')}
       <td><input type="number" id="${p}_hrair_${idx}" readonly value="0.0"></td>
       ${COMP_SECTIONS.map(s => `<td><input type="number" inputmode="decimal" step="any" id="${p}_s_${s.toLowerCase()}_${idx}" oninput="recalcCompShift('${shift}'); triggerCompAutoSave();" value="0"></td>`).join('')}
     </tr>`;
@@ -5917,25 +5917,39 @@ function recalcCompShift(shift) {
   const kwh = compNum(`${p}_kwh`);
   const rate = compNum('compElecRate');
   const hourCount = document.querySelectorAll(`[id^="${p}_hrair_"]`).length || 12;
+
+  let totalCompProd = 0;
   let totalDeptAir = 0;
 
   for (let i = 0; i < hourCount; i++) {
+    // ১. ৬টি কম্প্রেসর ইউনিটের যোগফল (Total Comp Prod Auto ফিল্ডের জন্য)
+    COMP_UNITS.forEach((_, uIdx) => {
+      totalCompProd += compNum(`${p}_u${uIdx + 1}_${i}`);
+    });
+
+    // ২. সেকশন অনুযায়ী প্রতি ঘণ্টার এয়ার যোগফল (Hr Air Auto ফিল্ডের জন্য)
     let hrSum = 0;
     COMP_SECTIONS.forEach(s => {
       hrSum += compNum(`${p}_s_${s.toLowerCase()}_${i}`);
     });
+
     const hrEl = document.getElementById(`${p}_hrair_${i}`);
     if (hrEl) hrEl.value = hrSum.toFixed(1);
     totalDeptAir += hrSum;
   }
 
+  // আপনার HTML-এর ৫টি Summary Card-এর ৩টি Auto ফিল্ড আপডেট
+  const compProdEl = document.getElementById(`${p}_comp_prod_auto`);
+  if (compProdEl) compProdEl.value = totalCompProd.toFixed(1);
+
   const deptAirEl = document.getElementById(`${p}_dept_air_auto`);
   if (deptAirEl) deptAirEl.value = totalDeptAir.toFixed(1);
 
+  const shiftCost = Math.round(kwh * rate);
   const costEl = document.getElementById(`${p}_cost_auto`);
-  if (costEl) costEl.value = Math.round(kwh * rate);
+  if (costEl) costEl.value = shiftCost;
 
-  return { kwh, rate, totalDeptAir, shiftCost: Math.round(kwh * rate) };
+  return { kwh, rate, totalCompProd, totalDeptAir, shiftCost };
 }
 
 function switchCompShift(shift, btn) {
@@ -5949,20 +5963,22 @@ function switchCompShift(shift, btn) {
 function computeCompShift(shift, hours) {
   const p = `c_${shift}`;
   const kwh = compNum(`${p}_kwh`);
-  const airKg = compNum(`${p}_air_kg`);
+  const airKgInput = compNum(`${p}_air_kg`);
   const rate = compNum('compElecRate');
   const totalCost = Math.round(kwh * rate);
 
   let rows = [];
   let unitSums = Array(COMP_UNITS.length).fill(0);
+  let totalCompProd = 0;
   let secSums = {};
   COMP_SECTIONS.forEach(s => secSums[s.toLowerCase()] = 0);
   let totalHrDeptAir = 0;
 
   hours.forEach((time, idx) => {
     const uVals = COMP_UNITS.map((_, uIdx) => {
-      const v = compNum(`${p}_u${uIdx+1}_${idx}`);
+      const v = compNum(`${p}_u${uIdx + 1}_${idx}`);
       unitSums[uIdx] += v;
+      totalCompProd += v;
       return v;
     });
 
@@ -5977,11 +5993,20 @@ function computeCompShift(shift, hours) {
     });
     totalHrDeptAir += hrDeptAir;
 
-    const ratio = totalHrDeptAir > 0 ? (hrDeptAir / totalHrDeptAir) : 0;
-    const hrCost = Math.round(ratio * totalCost);
-
-    rows.push({ time, uVals, hrDeptAir, sVals, hrCost });
+    rows.push({ time, uVals, hrDeptAir, sVals });
   });
+
+  // প্রতিটি ঘণ্টার অনুপাত অনুযায়ী খরচ হিসাব
+  rows = rows.map(r => {
+    const ratio = totalHrDeptAir > 0 ? (r.hrDeptAir / totalHrDeptAir) : 0;
+    return {
+      ...r,
+      hrCost: Math.round(ratio * totalCost)
+    };
+  });
+
+  // ম্যানুয়াল Air Produced (Kg) দেওয়া থাকলে সেটি নিবে, নাহলে অটো কম্প্রেসর যোগফল নিবে
+  const airKg = airKgInput > 0 ? airKgInput : totalCompProd;
 
   const secSummary = COMP_SECTIONS.map(sec => {
     const k = sec.toLowerCase();
@@ -5996,7 +6021,18 @@ function computeCompShift(shift, hours) {
     };
   });
 
-  return { rows, kwh, airKg, rate, totalCost, unitSums, secSums, totalHrDeptAir, secSummary };
+  return {
+    rows,
+    kwh,
+    airKg,
+    totalCompProd,
+    rate,
+    totalCost,
+    unitSums,
+    secSums,
+    totalHrDeptAir,
+    secSummary
+  };
 }
 
 function ensureCompPrintStyle() {
@@ -6172,8 +6208,8 @@ function createCompReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
     <div class="kpi-strip">
       <div class="kpi-item"><div class="k-lbl">Electricity Used</div><div class="k-val">${data.kwh.toLocaleString()} kWh</div></div>
       <div class="kpi-item"><div class="k-lbl">Air Produced</div><div class="k-val">${data.airKg.toLocaleString()} Kg</div></div>
+      <div class="kpi-item"><div class="k-lbl">Total Comp Prod</div><div class="k-val">${data.totalCompProd.toLocaleString()} Kg</div></div>
       <div class="kpi-item"><div class="k-lbl">Hourly Dept Air</div><div class="k-val">${data.totalHrDeptAir.toLocaleString()} Kg</div></div>
-      <div class="kpi-item"><div class="k-lbl">Active Compressors</div><div class="k-val">${COMP_UNITS.length} Units</div></div>
       <div class="kpi-item orange"><div class="k-lbl">Total Shift Cost</div><div class="k-val">৳ ${data.totalCost.toLocaleString()}</div></div>
       <div class="kpi-item orange"><div class="k-lbl">Avg. Cost / kWh</div><div class="k-val">৳ ${data.kwh > 0 ? (data.totalCost / data.kwh).toFixed(2) : data.rate.toFixed(2)}</div></div>
     </div>
@@ -6312,7 +6348,7 @@ function buildCompReport(mode = 'separate') {
   activeCharts.forEach(c => c.destroy());
   activeCharts = [];
 
-  const rawDate = document.getElementById('compDate')?.value || "2026-12-07";
+  const rawDate = document.getElementById('compDate')?.value || "2026-11-27";
   const dateObj = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? new Date(rawDate + 'T00:00:00') : new Date(rawDate);
   const formattedDate = isNaN(dateObj.getTime())
     ? rawDate
@@ -6389,13 +6425,13 @@ function downloadCompExcelSheet() {
     alert(typeof currentLang !== "undefined" && currentLang === "bn" ? "এক্সেল ডাউনলোড পারমিশন চালু নেই।" : "Excel Download permission is not enabled.");
     return;
   }
-  const dateVal = document.getElementById('compDate')?.value || "2026-12-07";
+  const dateVal = document.getElementById('compDate')?.value || "2026-11-27";
   const dayC = computeCompShift('day', DAY_HOURS);
   const nightC = computeCompShift('night', NIGHT_HOURS);
   const rows = [
     ["P.N. COMPOSITE LTD. - Air Compressor Report", "Date", dateVal],
-    ["Day kWh", dayC.kwh, "Day Air (Kg)", dayC.airKg, "Day Dept Air (Kg)", dayC.totalHrDeptAir, "Day Cost", dayC.totalCost],
-    ["Night kWh", nightC.kwh, "Night Air (Kg)", nightC.airKg, "Night Dept Air (Kg)", nightC.totalHrDeptAir, "Night Cost", nightC.totalCost],
+    ["Day kWh", dayC.kwh, "Day Air Produced (Kg)", dayC.airKg, "Day Total Comp Prod (Kg)", dayC.totalCompProd, "Day Dept Air (Kg)", dayC.totalHrDeptAir, "Day Cost (Tk)", dayC.totalCost],
+    ["Night kWh", nightC.kwh, "Night Air Produced (Kg)", nightC.airKg, "Night Total Comp Prod (Kg)", nightC.totalCompProd, "Night Dept Air (Kg)", nightC.totalHrDeptAir, "Night Cost (Tk)", nightC.totalCost],
     [],
     ["DAY SHIFT HOURLY DATA"],
     ["Time", ...COMP_UNITS, "Hr Air (Kg)", ...COMP_SECTIONS.map(s => `${s} (Kg)`), "Hourly Cost (Tk)"],
