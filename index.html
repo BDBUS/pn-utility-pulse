@@ -4576,7 +4576,8 @@ function renderShiftGrid(shift, hoursArray) {
   });
 
   html += `</tbody></table>`;
-  document.getElementById(`grid-${shift}`).innerHTML = html;
+  const gridEl = document.getElementById(`grid-${shift}`);
+  if (gridEl) gridEl.innerHTML = html;
 }
 
 function getNum(id) {
@@ -4589,7 +4590,8 @@ function getNum(id) {
 function recalcRow(shift, idx) {
   const mbar = getNum(`${shift}_mbar_${idx}`);
   const psi = mbar * 0.0145038;
-  document.getElementById(`${shift}_psi_${idx}`).value = psi.toFixed(2);
+  const psiEl = document.getElementById(`${shift}_psi_${idx}`);
+  if (psiEl) psiEl.value = psi.toFixed(2);
 
   const gg1 = getNum(`${shift}_gg1_${idx}`);
   const gg2 = getNum(`${shift}_gg2_${idx}`);
@@ -4599,31 +4601,37 @@ function recalcRow(shift, idx) {
   const dgrent = getNum(`${shift}_dgrent_${idx}`);
 
   const tkw = gg1 + gg2 + gg3 + dgetp + dgwash + dgrent;
-  document.getElementById(`${shift}_tkw_${idx}`).value = tkw;
+  const tkwEl = document.getElementById(`${shift}_tkw_${idx}`);
+  if (tkwEl) tkwEl.value = tkw;
 
   let tLoad = 0;
   DEPARTMENTS.forEach(d => {
     tLoad += getNum(`${shift}_${d.key}_${idx}`);
   });
-  document.getElementById(`${shift}_tload_${idx}`).value = tLoad;
+  const tLoadEl = document.getElementById(`${shift}_tload_${idx}`);
+  if (tLoadEl) tLoadEl.value = tLoad;
 }
 
 function updateTotalKwh(shift) {
   const dgKwh = getNum(`${shift}_dg_kwh`);
   const ggKwh = getNum(`${shift}_gg_kwh`);
-  document.getElementById(`${shift}_total_kwh`).value = dgKwh + ggKwh;
+  const totEl = document.getElementById(`${shift}_total_kwh`);
+  if (totEl) totEl.value = dgKwh + ggKwh;
 }
 
 function switchShift(shift, btn) {
   currentActiveShift = shift;
   document.querySelectorAll("#view-generator .shift-tab").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-  document.getElementById("panel-day").style.display = shift === "day" ? "block" : "none";
-  document.getElementById("panel-night").style.display = shift === "night" ? "block" : "none";
+  if (btn) btn.classList.add("active");
+  const dayPanel = document.getElementById("panel-day");
+  const nightPanel = document.getElementById("panel-night");
+  if (dayPanel) dayPanel.style.display = shift === "day" ? "block" : "none";
+  if (nightPanel) nightPanel.style.display = shift === "night" ? "block" : "none";
 }
 
 function closeScanModal() {
-  document.getElementById("scan-modal").style.display = "none";
+  const modal = document.getElementById("scan-modal");
+  if (modal) modal.style.display = "none";
 }
 
 function extractNumbersFromLine(line) {
@@ -4703,7 +4711,8 @@ function renderParsedPreviewTable(rows) {
   });
 
   html += `</tbody></table>`;
-  document.getElementById("parsedTableContainer").innerHTML = html;
+  const target = document.getElementById("parsedTableContainer");
+  if (target) target.innerHTML = html;
 }
 
 async function handleImageScan(event) {
@@ -4764,7 +4773,7 @@ function applyScannedDataToShift() {
     recalcRow(shift, idx);
   });
   triggerAutoSave();
-  broadcastLiveEntry("generator");
+  if (typeof broadcastLiveEntry === "function") broadcastLiveEntry("generator");
   alert(`Auto-filled ${shift.toUpperCase()} shift successfully!`);
 }
 
@@ -4849,11 +4858,188 @@ function computeShiftMetrics(shift, hoursArray) {
       hrTotalCost: hourRow ? hourRow.totalCost : 0
     };
   });
-return {
+
+  return {
     dgCons, ngCons, dgKwh, ggKwh, totalKwh, dgCost, ngCost, grandCost,
     sumGg1, sumGg2, sumGg3, sumDgetp, sumDgwash, sumDgrent, sumTkw,
     grandTotalLoad, deptSums, rows, deptSummary
   };
+}
+
+function ensureGeneratorPrintStyle() {
+  let style = document.getElementById("generator-print-style");
+  if (!style) {
+    style = document.createElement("style");
+    style.id = "generator-print-style";
+    document.head.appendChild(style);
+  }
+
+  style.textContent = `
+    @page {
+      size: A4 landscape;
+      margin: 4mm;
+    }
+
+    @media print {
+      body.generator-only-print * {
+        visibility: hidden !important;
+      }
+
+      body.generator-only-print #report-container,
+      body.generator-only-print #report-container * {
+        visibility: visible !important;
+      }
+
+      body.generator-only-print #report-container {
+        position: static !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+      }
+
+      body.generator-only-print .no-print,
+      body.generator-only-print .perm-report-bar,
+      body.generator-only-print button {
+        display: none !important;
+      }
+
+      /* Day & Night Separate Pages: সর্বোচ্চ ২টি A4 Landscape পেজ (Day ১ পেজ + Night ১ পেজ) */
+      body.generator-only-print.print-mode-separate #report-output {
+        width: 289mm !important;
+        margin: 0 auto !important;
+        overflow: visible !important;
+      }
+
+      body.generator-only-print.print-mode-separate .report-page {
+        width: 289mm !important;
+        height: 199mm !important;
+        min-height: 199mm !important;
+        max-height: 199mm !important;
+        margin: 0 auto !important;
+        padding: 3.5mm 4mm !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      body.generator-only-print.print-mode-separate .report-page:first-of-type {
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      body.generator-only-print.print-mode-separate .report-page:last-of-type {
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+
+      body.generator-only-print.print-mode-separate .page-break {
+        display: none !important;
+      }
+
+      /* Day & Night Combined (1 Page): Day ও Night একসাথে মাত্র ১টি A4 Landscape পেজে */
+      body.generator-only-print.print-mode-combined #report-output {
+        width: 289mm !important;
+        height: 199mm !important;
+        min-height: 199mm !important;
+        max-height: 199mm !important;
+        margin: 0 auto !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+
+      body.generator-only-print.print-mode-combined .report-page {
+        width: 100% !important;
+        height: 49.5% !important;
+        min-height: 0 !important;
+        max-height: 49.5% !important;
+        margin: 0 !important;
+        padding: 1.5mm 3mm !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+      }
+
+      body.generator-only-print.print-mode-combined .page-break,
+      body.generator-only-print.print-mode-combined .night-page-spacer {
+        display: none !important;
+      }
+
+      body.generator-only-print .report-page .rep-header {
+        margin-bottom: 3px !important;
+        padding-bottom: 2px !important;
+        flex-shrink: 0 !important;
+      }
+
+      body.generator-only-print .report-page .kpi-strip {
+        margin-bottom: 4px !important;
+        flex-shrink: 0 !important;
+      }
+
+      body.generator-only-print.print-mode-separate .report-page .clean-rep-table {
+        width: 100% !important;
+        flex: 1 1 auto !important;
+        height: auto !important;
+        border-collapse: collapse !important;
+      }
+
+      body.generator-only-print.print-mode-separate .report-page th,
+      body.generator-only-print.print-mode-separate .report-page td {
+        padding: 2.6px 2.5px !important;
+        font-size: 7.4px !important;
+        line-height: 1.2 !important;
+      }
+
+      body.generator-only-print.print-mode-combined .report-page .clean-rep-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+      }
+
+      body.generator-only-print.print-mode-combined .report-page th,
+      body.generator-only-print.print-mode-combined .report-page td {
+        padding: 0.4px 1.5px !important;
+        font-size: 5.6px !important;
+        line-height: 1.02 !important;
+      }
+
+      body.generator-only-print.print-mode-separate .report-page .rep-charts {
+        height: 112px !important;
+        max-height: 112px !important;
+        margin-top: 4px !important;
+        flex-shrink: 0 !important;
+      }
+
+      body.generator-only-print.print-mode-combined .report-page .rep-charts {
+        height: 44px !important;
+        max-height: 44px !important;
+        margin-top: 2px !important;
+        flex-shrink: 0 !important;
+      }
+
+      body.generator-only-print .report-page .rep-footer {
+        margin-top: 3px !important;
+        padding-top: 2px !important;
+        flex-shrink: 0 !important;
+      }
+    }
+  `;
 }
 
 function createReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
@@ -4929,7 +5115,8 @@ function createReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
     const hrDgLtr = r.dgLtr !== undefined ? Number(r.dgLtr) : Number((ratio * data.dgCons).toFixed(2));
     const hrNgM3 = r.ngM3 !== undefined ? Number(r.ngM3) : Number((ratio * data.ngCons).toFixed(2));
     const hrTotalCost = hrDgCost + hrNgCost;
-sumHrDgLtr += hrDgLtr;
+
+    sumHrDgLtr += hrDgLtr;
     sumHrDgCost += hrDgCost;
     sumHrNgM3 += hrNgM3;
     sumHrNgCost += hrNgCost;
@@ -4987,7 +5174,8 @@ sumHrDgLtr += hrDgLtr;
   const finalDeptNgCost = sumDeptNgCost > 0 ? sumDeptNgCost : finalNgCost;
   const finalDeptDgCost = sumDeptDgCost > 0 ? sumDeptDgCost : finalDgCost;
   const finalDeptTotalCost = data.grandCost !== undefined ? Math.round(data.grandCost) : sumDeptTotalCost;
-html += `
+
+  html += `
     <tr class="total-row">
       <td>TOTAL:</td>
       <td></td><td></td>
@@ -5020,7 +5208,7 @@ html += `
   </div>
 
   <div class="rep-footer">
-      <div class="sig-line">Prepared & Entry by (Emon)</div>
+    <div class="sig-line">Prepared & Entry by (Emon)</div>
     <div class="sig-line">Checked By</div>
     <div class="sig-line">Re-checked By</div>
     <div class="sig-line">Approved By (Head of Utility)</div>
@@ -5033,7 +5221,7 @@ html += `
 function renderCharts(prefix, data) {
   const genCtx = document.getElementById(`${prefix}_gen`);
   const deptCtx = document.getElementById(`${prefix}_dept`);
-  if (!genCtx || !deptCtx) return;
+  if (!genCtx || !deptCtx || typeof Chart === "undefined") return;
 
   activeCharts.push(new Chart(genCtx, {
     type: 'bar',
@@ -5064,7 +5252,8 @@ function renderCharts(prefix, data) {
       }
     }
   }));
-activeCharts.push(new Chart(deptCtx, {
+
+  activeCharts.push(new Chart(deptCtx, {
     type: 'bar',
     data: {
       labels: data.deptSummary.map(d => d.label),
@@ -5095,8 +5284,20 @@ activeCharts.push(new Chart(deptCtx, {
   }));
 }
 
+function resizeGeneratorActiveCharts() {
+  if (!Array.isArray(activeCharts)) return;
+  activeCharts.forEach((chart) => {
+    if (chart && typeof chart.resize === "function") {
+      chart.resize();
+    }
+  });
+}
+
 function buildFinalReport(mode = 'separate') {
-  document.body.classList.remove("print-mode-gas-a4");
+  ensureGeneratorPrintStyle();
+  document.body.classList.remove("print-mode-gas-a4", "energy-only-print", "gas-only-print", "compressor-only-print", "boiler-only-print");
+  document.body.classList.add("generator-only-print");
+
   if (mode === 'combined') {
     document.body.classList.remove("print-mode-separate");
     document.body.classList.add("print-mode-combined");
@@ -5105,28 +5306,57 @@ function buildFinalReport(mode = 'separate') {
     document.body.classList.add("print-mode-separate");
   }
 
-  activeCharts.forEach(c => c.destroy());
+  activeCharts.forEach(c => {
+    if (c && typeof c.destroy === "function") c.destroy();
+  });
   activeCharts = [];
 
-  const rawDate = document.getElementById("reportDate").value || "2026-11-27";
+  const rawDate = document.getElementById("reportDate")?.value || "2026-11-27";
   const formattedDate = new Date(rawDate + 'T00:00:00').toLocaleDateString('en-GB', {
     day: '2-digit', month: 'short', year: 'numeric'
   });
-
   const dayData = computeShiftMetrics('day', DAY_HOURS);
   const nightData = computeShiftMetrics('night', NIGHT_HOURS);
 
-  document.getElementById("report-output").innerHTML = `
-    <div class="report-page">${createReportPageHtml("Day Shift (9:00 AM – 8:00 PM)", formattedDate, dayData, "dayChart")}</div>
-    <div class="page-break"></div>
-    <div class="report-page night-page-spacer">${createReportPageHtml("Night Shift (9:00 PM – 8:00 AM)", formattedDate, nightData, "nightChart")}</div>
-  `;
+  const outputEl = document.getElementById("report-output");
+  if (outputEl) {
+    outputEl.innerHTML = mode === "combined"
+      ? `
+        <div class="report-page">${createReportPageHtml("Day Shift (9:00 AM – 8:00 PM)", formattedDate, dayData, "dayChart")}</div>
+        <div class="report-page">${createReportPageHtml("Night Shift (9:00 PM – 8:00 AM)", formattedDate, nightData, "nightChart")}</div>
+      `
+      : `
+        <div class="report-page">${createReportPageHtml("Day Shift (9:00 AM – 8:00 PM)", formattedDate, dayData, "dayChart")}</div>
+        <div class="page-break"></div>
+        <div class="report-page night-page-spacer">${createReportPageHtml("Night Shift (9:00 PM – 8:00 AM)", formattedDate, nightData, "nightChart")}</div>
+      `;
+  }
 
-  document.getElementById("report-container").style.display = "block";
+  const containerEl = document.getElementById("report-container");
+  if (containerEl) containerEl.style.display = "block";
+
   renderCharts("dayChart", dayData);
   renderCharts("nightChart", nightData);
-  saveCurrentSectionData("generator", true);
-  document.getElementById("report-container").scrollIntoView({ behavior: "smooth" });
+  resizeGeneratorActiveCharts();
+
+  if (typeof saveCurrentSectionData === "function") {
+    saveCurrentSectionData("generator", true);
+  }
+  if (containerEl) {
+    containerEl.scrollIntoView({ behavior: "smooth" });
+  }
+}
+
+function triggerGeneratorPrintFlow() {
+  requestAnimationFrame(() => {
+    resizeGeneratorActiveCharts();
+    setTimeout(() => {
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove("generator-only-print", "print-mode-separate", "print-mode-combined");
+      }, 500);
+    }, 350);
+  });
 }
 
 function printSeparatePages() {
@@ -5135,7 +5365,7 @@ function printSeparatePages() {
     return;
   }
   buildFinalReport('separate');
-  setTimeout(() => window.print(), 300);
+  triggerGeneratorPrintFlow();
 }
 
 function printCombinedSinglePage() {
@@ -5144,11 +5374,11 @@ function printCombinedSinglePage() {
     return;
   }
   buildFinalReport('combined');
-  setTimeout(() => window.print(), 300);
+  triggerGeneratorPrintFlow();
 }
 
 window.addEventListener("afterprint", function () {
-  document.body.classList.remove("generator-only-print");
+  document.body.classList.remove("generator-only-print", "print-mode-separate", "print-mode-combined");
 });
 
 function downloadExcelSheet() {
@@ -5156,7 +5386,7 @@ function downloadExcelSheet() {
     alert(currentLang === "bn" ? "এক্সেল ডাউনলোড পারমিশন চালু নেই।" : "Excel Download permission is not enabled.");
     return;
   }
-  const rawDate = document.getElementById("reportDate").value || "2026-11-27";
+  const rawDate = document.getElementById("reportDate")?.value || "2026-11-27";
   const dayData = computeShiftMetrics('day', DAY_HOURS);
   const nightData = computeShiftMetrics('night', NIGHT_HOURS);
 
