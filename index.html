@@ -6210,7 +6210,7 @@ function ensureCompPrintStyle() {
         min-height: 199mm !important;
         max-height: 199mm !important;
         margin: 0 auto !important;
-        padding: 3.5mm 4mm !important;
+        padding: 3mm 4mm !important;
         box-sizing: border-box !important;
         overflow: hidden !important;
         display: flex !important;
@@ -6275,34 +6275,26 @@ function ensureCompPrintStyle() {
       }
 
       body.compressor-only-print .report-page .rep-header {
-        margin-bottom: 3px !important;
+        margin-bottom: 2px !important;
         padding-bottom: 2px !important;
         flex-shrink: 0 !important;
       }
 
       body.compressor-only-print .report-page .kpi-strip {
-        margin-bottom: 4px !important;
+        margin-bottom: 3px !important;
         flex-shrink: 0 !important;
       }
 
-      /* টেবিলের ডেটা হাইট হালকা বাড়িয়ে ফাঁকা জায়গা পূরণ, চার্ট আগের মতোই রাখা */
-      body.compressor-only-print.print-mode-separate .report-page .clean-rep-table {
+      body.compressor-only-print .report-page .clean-rep-table {
         width: 100% !important;
-        flex: 1 1 auto !important;
-        height: auto !important;
         border-collapse: collapse !important;
       }
 
       body.compressor-only-print.print-mode-separate .report-page th,
       body.compressor-only-print.print-mode-separate .report-page td {
-        padding: 3.4px 3.5px !important;
-        font-size: 8.3px !important;
-        line-height: 1.25 !important;
-      }
-
-      body.compressor-only-print.print-mode-combined .report-page .clean-rep-table {
-        width: 100% !important;
-        border-collapse: collapse !important;
+        padding: 2.2px 3.5px !important;
+        font-size: 8px !important;
+        line-height: 1.2 !important;
       }
 
       body.compressor-only-print.print-mode-combined .report-page th,
@@ -6312,11 +6304,10 @@ function ensureCompPrintStyle() {
         line-height: 1.05 !important;
       }
 
-      /* চার্ট আগের মতোই রাখা হয়েছে */
       body.compressor-only-print.print-mode-separate .report-page .rep-charts {
-        height: 115px !important;
-        max-height: 115px !important;
-        margin-top: 5px !important;
+        height: 122px !important;
+        max-height: 122px !important;
+        margin-top: 4px !important;
         flex-shrink: 0 !important;
       }
 
@@ -6328,7 +6319,7 @@ function ensureCompPrintStyle() {
       }
 
       body.compressor-only-print .report-page .rep-footer {
-        margin-top: 4px !important;
+        margin-top: 3px !important;
         padding-top: 2px !important;
         flex-shrink: 0 !important;
       }
@@ -6430,8 +6421,7 @@ function createCompReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
     <div class="sig-line">Checked By</div>
     <div class="sig-line">Re-checked By</div>
     <div class="sig-line">Approved By (Head of Utility)</div>
-  </div>
-  <div class="rep-creator-faint-left"> </div>`;
+  </div>`;
 
   return html;
 }
