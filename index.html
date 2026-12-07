@@ -6054,7 +6054,7 @@ function ensureCompPrintStyle() {
         min-height: 200mm !important;
         max-height: 200mm !important;
         margin: 0 auto !important;
-        padding: 2.5mm 3.5mm !important;
+        padding: 3mm 4mm !important;
         box-sizing: border-box !important;
         overflow: hidden !important;
         display: flex !important;
@@ -6121,39 +6121,48 @@ function ensureCompPrintStyle() {
       }
 
       body.compressor-only-print .report-page .kpi-strip {
-        margin-bottom: 2px !important;
-        gap: 4px !important;
+        margin-bottom: 3px !important;
         flex-shrink: 0 !important;
       }
 
-      body.compressor-only-print .report-page .kpi-item {
-        padding: 2px 5px !important;
-      }
-
-      body.compressor-only-print .report-page .clean-rep-table {
+      /* চার্টের জায়গা অপরিবর্তিত রেখে টেবিল ও রো-এর উচ্চতা বাড়িয়ে ফাঁকা জায়গা পূরণ */
+      body.compressor-only-print.print-mode-separate .report-page .clean-rep-table {
         width: 100% !important;
+        flex: 1 1 auto !important;
+        height: 100% !important;
         border-collapse: collapse !important;
       }
 
-      body.compressor-only-print .report-page th,
-      body.compressor-only-print .report-page td {
-        padding: 1.2px 2.5px !important;
-        font-size: 7.8px !important;
-        line-height: 1.12 !important;
+      body.compressor-only-print.print-mode-separate .report-page .clean-rep-table tbody tr {
+        height: calc(100% / 14.5) !important;
+      }
+
+      body.compressor-only-print.print-mode-separate .report-page th,
+      body.compressor-only-print.print-mode-separate .report-page td {
+        padding: 3.5px 4px !important;
+        font-size: 8.6px !important;
+        line-height: 1.3 !important;
+        vertical-align: middle !important;
+      }
+
+      body.compressor-only-print.print-mode-combined .report-page .clean-rep-table {
+        width: 100% !important;
+        flex: 1 1 auto !important;
+        border-collapse: collapse !important;
       }
 
       body.compressor-only-print.print-mode-combined .report-page th,
       body.compressor-only-print.print-mode-combined .report-page td {
-        padding: 0.5px 2px !important;
-        font-size: 6.2px !important;
-        line-height: 1.05 !important;
+        padding: 1px 2px !important;
+        font-size: 6.4px !important;
+        line-height: 1.15 !important;
+        vertical-align: middle !important;
       }
 
       body.compressor-only-print .report-page .rep-charts {
-        height: 108px !important;
-        max-height: 108px !important;
-        margin-top: 2px !important;
-        gap: 6px !important;
+        height: 115px !important;
+        max-height: 115px !important;
+        margin-top: 4px !important;
         flex-shrink: 0 !important;
       }
 
@@ -6161,10 +6170,11 @@ function ensureCompPrintStyle() {
         height: 48px !important;
         max-height: 48px !important;
         margin-top: 2px !important;
+        flex-shrink: 0 !important;
       }
 
       body.compressor-only-print .report-page .rep-footer {
-        margin-top: 2px !important;
+        margin-top: 3px !important;
         padding-top: 2px !important;
         flex-shrink: 0 !important;
       }
@@ -6338,7 +6348,7 @@ function renderCompCharts(prefix, data) {
   }));
 }
 
-function resizeCompCharts() {
+function resizeCompActiveCharts() {
   if (!Array.isArray(activeCharts)) return;
   activeCharts.forEach((chart) => {
     if (chart && typeof chart.resize === "function") {
@@ -6387,7 +6397,7 @@ function buildCompReport(mode = 'separate') {
 
   renderCompCharts("compDayChart", dayComp);
   renderCompCharts("compNightChart", nightComp);
-  resizeCompCharts();
+  resizeCompActiveCharts();
 
   if (typeof saveCurrentSectionData === "function") {
     saveCurrentSectionData("compressor", true);
@@ -6397,9 +6407,9 @@ function buildCompReport(mode = 'separate') {
   }
 }
 
-function triggerCompPrintAfterRender() {
+function runCompPrintWhenReady() {
   requestAnimationFrame(() => {
-    resizeCompCharts();
+    resizeCompActiveCharts();
     setTimeout(() => {
       window.print();
       setTimeout(() => {
@@ -6415,7 +6425,7 @@ function printCompSeparatePages() {
     return;
   }
   buildCompReport('separate');
-  triggerCompPrintAfterRender();
+  runCompPrintWhenReady();
 }
 
 function printCompCombinedSinglePage() {
@@ -6424,7 +6434,7 @@ function printCompCombinedSinglePage() {
     return;
   }
   buildCompReport('combined');
-  triggerCompPrintAfterRender();
+  runCompPrintWhenReady();
 }
 
 window.addEventListener("afterprint", function () {
