@@ -1123,7 +1123,7 @@
   <aside class="side-drawer no-print" id="sideDrawer">
     <div class="drawer-top">
       <button type="button" class="back-drawer-btn" onclick="closeSidebar()">← <span data-i18n="backBtn">Back</span></button>
-      <span style="font-size:12px; font-weight:800; color:var(--brand-dark);">PN. COMPOSITE LTD.</span>
+      <span style="font-size:15px; font-weight:800; color:var(--brand-dark);">PN. COMPOSITE LTD.</span>
     </div>
     <div class="drawer-nav">
       <button type="button" class="drawer-item active" id="nav-home" onclick="navigateSection('home', this)" data-i18n="navHome">Home</button>
@@ -5379,9 +5379,9 @@ function ensureBoilerPrintStyle() {
 
       /* Day & Night Separate Pages: Day ১টি A4 Landscape পেজে, Night পরের ১টি A4 Landscape পেজে */
       body.boiler-only-print.print-mode-separate .report-page {
-        width: 289mm !important;
-        min-height: 202mm !important;
-        max-height: 202mm !important;
+        width: 285mm !important;
+        min-height: 160mm !important;
+        max-height: 160mm !important;
         margin: 0 auto !important;
         padding: 3mm 4mm !important;
         box-sizing: border-box !important;
@@ -5409,9 +5409,9 @@ function ensureBoilerPrintStyle() {
 
       /* Day & Night Combined (1 Page): Day ও Night একসাথে ১টি A4 Landscape পেজে */
       body.boiler-only-print.print-mode-combined #boiler-report-output {
-        width: 289mm !important;
-        height: 202mm !important;
-        max-height: 202mm !important;
+        width: 285mm !important;
+        height: 170mm !important;
+        max-height: 170mm !important;
         margin: 0 auto !important;
         overflow: hidden !important;
         display: flex !important;
@@ -5938,9 +5938,9 @@ function ensureCompPrintStyle() {
 
       /* Day & Night Separate Pages: Day ১টি A4 Landscape পেজে, Night পরের ১টি A4 Landscape পেজে */
       body.compressor-only-print.print-mode-separate .report-page {
-        width: 289mm !important;
-        min-height: 202mm !important;
-        max-height: 202mm !important;
+        width: 285mm !important;
+        min-height: 160mm !important;
+        max-height: 160mm !important;
         margin: 0 auto !important;
         padding: 3mm 4mm !important;
         box-sizing: border-box !important;
@@ -5968,9 +5968,9 @@ function ensureCompPrintStyle() {
 
       /* Day & Night Combined (1 Page): Day ও Night একসাথে ১টি A4 Landscape পেজে */
       body.compressor-only-print.print-mode-combined #comp-report-output {
-        width: 289mm !important;
-        height: 202mm !important;
-        max-height: 202mm !important;
+        width: 285mm !important;
+        height: 170mm !important;
+        max-height: 170mm !important;
         margin: 0 auto !important;
         overflow: hidden !important;
         display: flex !important;
