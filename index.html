@@ -4791,12 +4791,8 @@ function ensureGenPrintStyle() {
         min-height: 160mm !important;
         max-height: 160mm !important;
         margin: 0 auto !important;
-        padding: 3mm 4mm !important;
         box-sizing: border-box !important;
         overflow: hidden !important;
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: space-between !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
@@ -4815,13 +4811,6 @@ function ensureGenPrintStyle() {
         display: none !important;
       }
 
-      body.generator-only-print.print-mode-separate .report-page th,
-      body.generator-only-print.print-mode-separate .report-page td {
-        padding: 1.5px 2.5px !important;
-        font-size: 7.5px !important;
-        line-height: 1.1 !important;
-      }
-
       body.generator-only-print.print-mode-separate .report-page th.grp-gen,
       body.generator-only-print.print-mode-separate .report-page th.grp-cost,
       body.generator-only-print.print-mode-separate .report-page th.grp-dept,
@@ -4834,8 +4823,6 @@ function ensureGenPrintStyle() {
       body.generator-only-print.print-mode-separate .report-page .rep-charts {
         height: 125px !important;
         max-height: 125px !important;
-        margin-top: 4px !important;
-        flex-shrink: 0 !important;
       }
 
       body.generator-only-print.print-mode-combined #report-output {
@@ -4860,12 +4847,7 @@ function ensureGenPrintStyle() {
         min-height: 0 !important;
         max-height: 49.5% !important;
         margin: 0 !important;
-        padding: 1.5mm 3mm !important;
-        box-sizing: border-box !important;
         overflow: hidden !important;
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: space-between !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
         page-break-after: avoid !important;
@@ -4877,18 +4859,9 @@ function ensureGenPrintStyle() {
         display: none !important;
       }
 
-      body.generator-only-print.print-mode-combined .report-page th,
-      body.generator-only-print.print-mode-combined .report-page td {
-        padding: 0.5px 1.5px !important;
-        font-size: 6px !important;
-        line-height: 1.05 !important;
-      }
-
       body.generator-only-print.print-mode-combined .report-page .rep-charts {
-        height: 48px !important;
-        max-height: 48px !important;
-        margin-top: 2px !important;
-        flex-shrink: 0 !important;
+        height: 54px !important;
+        max-height: 54px !important;
       }
     }
   `;
@@ -5166,7 +5139,6 @@ function buildFinalReport(mode = 'separate') {
   const formattedDate = new Date(rawDate + 'T00:00:00').toLocaleDateString('en-GB', {
     day: '2-digit', month: 'short', year: 'numeric'
   });
-
   const dayData = computeShiftMetrics('day', DAY_HOURS);
   const nightData = computeShiftMetrics('night', NIGHT_HOURS);
 
