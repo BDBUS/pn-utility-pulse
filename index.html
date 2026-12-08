@@ -5947,16 +5947,16 @@ function ensureCompPrintStyle() {
 
       /* Day & Night Separate Pages: সর্বোচ্চ ২টি A4 Landscape পেজ (Day ১ পেজ + Night ১ পেজ) */
       body.compressor-only-print.print-mode-separate #comp-report-output {
-        width: 289mm !important;
+        width: 285mm !important;
         margin: 0 auto !important;
         overflow: visible !important;
       }
 
       body.compressor-only-print.print-mode-separate .report-page {
-        width: 289mm !important;
-        height: 199mm !important;
-        min-height: 199mm !important;
-        max-height: 199mm !important;
+        width: 285mm !important;
+        height: 170mm !important;
+        min-height: 170mm !important;
+        max-height: 170mm !important;
         margin: 0 auto !important;
         padding: 3mm 4mm !important;
         box-sizing: border-box !important;
@@ -5984,10 +5984,10 @@ function ensureCompPrintStyle() {
 
       /* Day & Night Combined (1 Page): Day ও Night একসাথে মাত্র ১টি A4 Landscape পেজে */
       body.compressor-only-print.print-mode-combined #comp-report-output {
-        width: 289mm !important;
-        height: 199mm !important;
-        min-height: 199mm !important;
-        max-height: 199mm !important;
+        width: 285mm !important;
+        height: 170mm !important;
+        min-height: 170mm !important;
+        max-height: 170mm !important;
         margin: 0 auto !important;
         overflow: hidden !important;
         display: flex !important;
@@ -6047,6 +6047,14 @@ function ensureCompPrintStyle() {
         line-height: 1.2 !important;
       }
 
+     body.compressor-only-print.print-mode-separate .report-page th.grp-gen,
+      body.compressor-only-print.print-mode-separate .report-page th.grp-dept,
+      body.compressor-only-print.print-mode-separate .report-page th.grp-sum {
+        height: 22px !important;
+        padding-top: 4px !important;
+        padding-bottom: 4px !important;
+     }
+
       body.compressor-only-print.print-mode-combined .report-page .clean-rep-table {
         width: 100% !important;
         border-collapse: collapse !important;
@@ -6060,8 +6068,8 @@ function ensureCompPrintStyle() {
       }
 
       body.compressor-only-print.print-mode-separate .report-page .rep-charts {
-        height: 122px !important;
-        max-height: 122px !important;
+        height: 130px !important;
+        max-height: 130px !important;
         margin-top: 4px !important;
         flex-shrink: 0 !important;
       }
