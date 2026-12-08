@@ -134,7 +134,6 @@
   }
   .check-decl input { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--brand-dark); cursor: pointer; }
 
-
   /* ================= 3D VERTICAL ID CARD MODAL ================= */
   #id-card-modal {
     display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72);
@@ -782,8 +781,7 @@
           <input type="password" id="loginPassword" placeholder="********">
           <button type="button" class="eye-btn" onclick="togglePasswordVisibility('loginPassword', this)" title="Show / Hide Password">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
+              <th d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></th>
             </svg>
           </button>
         </div>
@@ -916,8 +914,7 @@
             <input type="password" id="regPassword" placeholder="********">
             <button type="button" class="eye-btn" onclick="togglePasswordVisibility('regPassword', this)" title="Show / Hide Password">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
+                <th d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></th>
               </svg>
             </button>
           </div>
@@ -928,8 +925,7 @@
             <input type="password" id="regConfirmPassword" placeholder="********">
             <button type="button" class="eye-btn" onclick="togglePasswordVisibility('regConfirmPassword', this)" title="Show / Hide Password">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
+                <th d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></th>
               </svg>
             </button>
           </div>
@@ -1819,7 +1815,7 @@ function renderLongQrCode(seedText = "PN-COMPOSITE") {
   box.innerHTML = `<svg viewBox="0 0 228 32" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">${bars}</svg>`;
 }
 
-//* ================= FIREBASE FIRESTORE REAL-TIME STORE ================= */
+/* ================= FIREBASE FIRESTORE REAL-TIME STORE ================= */
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyBqrEtn-oWVZP3Z_LTdTLd_m6wAt0wsb8s",
   authDomain: "pn-composite-utility-6a495.firebaseapp.com",
@@ -1844,6 +1840,7 @@ let liveSavedLogs = {
 let currentActiveUser = null;
 let currentSavedCategory = "generator";
 let activeCurrentSection = "home";
+let isExplicitLogout = false;
 
 // Live entry sync state
 const LIVE_CLIENT_ID = "client_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36);
@@ -1852,53 +1849,66 @@ let liveSyncTimers = { generator: null, boiler: null, compressor: null, gas: nul
 let latestLiveDocs = { generator: null, boiler: null, compressor: null, gas: null, energy: null };
 
 const DEFAULT_MEMBER_PERMISSIONS = {
-  canGenerator: true,
-  canBoiler: true,
-  canCompressor: true,
-  canGasConsumption: true,
-  canEnergyConsumption: true,
-  canSavedData: true,
+  canGenerator: false,
+  canBoiler: false,
+  canCompressor: false,
+  canGasConsumption: false,
+  canEnergyConsumption: false,
+  canSavedData: false,
   canDownload: false,
   canDelete: false,
-  canViewAllMembersData: true,
-  canResetEntry: true,
+  canViewAllMembersData: false,
+  canResetEntry: false,
   canDownloadExcel: false,
   canDayNightPdf: false,
   canOpenCamera: false,
   canUploadPhoto: false
 };
 
-function readTabState() {
+function setAuthShellVisibility(isLoggedIn) {
+  const authWrapper = document.getElementById("auth-wrapper");
+  const appShell = document.getElementById("app-shell");
+  if (authWrapper) authWrapper.style.display = isLoggedIn ? "none" : "block";
+  if (appShell) appShell.style.display = isLoggedIn ? "block" : "none";
+}
+
+async function resolveUserProfileFromAuth(authUser) {
+  let profile = {
+    uid: authUser.uid,
+    email: authUser.email,
+    name: authUser.displayName || authUser.email.split("@")[0]
+  };
+
+  if (firestoreReady && firebaseDb && authUser.email) {
+    try {
+      const snap = await firebaseDb
+        .collection("users")
+        .where("email", "==", authUser.email)
+        .limit(1)
+        .get();
+      if (!snap.empty) {
+        const docData = snap.docs[0].data() || {};
+        profile = { ...docData, id: snap.docs[0].id, email: authUser.email };
+      }
+    } catch (err) {}
+  }
+
+  return profile;
+}
+
+async function logoutFromFirebaseSession() {
+  isExplicitLogout = true;
+  currentActiveUser = null;
+  setAuthShellVisibility(false);
+  applyRoleAndPermissionRestrictions();
   try {
-    if (window.name && window.name.startsWith("PN_TAB_STATE:")) {
-      return JSON.parse(window.name.slice("PN_TAB_STATE:".length));
+    if (firebaseAuth && firebaseAuth.currentUser) {
+      await firebaseAuth.signOut();
     }
   } catch (e) {}
-  return {};
-}
-
-function writeTabState(patch) {
-  try {
-    const prev = readTabState();
-    window.name = "PN_TAB_STATE:" + JSON.stringify({ ...prev, ...patch });
-  } catch (e) {}
-}
-
-function clearTabState() {
-  try { window.name = ""; } catch (e) {}
-}
-
-function getSessionDeviceId() {
-  const tab = readTabState();
-  if (tab.deviceKey) return tab.deviceKey;
-  const navSignature = [
-    navigator.platform || "web",
-    navigator.language || "en",
-    screen.width + "x" + screen.height
-  ].join("_").replace(/[^a-zA-Z0-9_-]/g, "_");
-  const key = "pn_session_" + navSignature;
-  writeTabState({ deviceKey: key });
-  return key;
+  setTimeout(() => {
+    isExplicitLogout = false;
+  }, 400);
 }
 
 try {
@@ -1908,15 +1918,41 @@ try {
     firebaseDb = firebase.firestore();
     firebaseDb.enablePersistence({ synchronizeTabs: true }).catch(() => {});
     firestoreReady = true;
+
+    // লগ আউট না করা পর্যন্ত Firebase Auth সেশন সক্রিয় রাখা
+    firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+
+    firebaseAuth.onAuthStateChanged(async function(authUser) {
+      if (isExplicitLogout && authUser) {
+        return;
+      }
+
+      if (authUser && authUser.email) {
+        const profile = await resolveUserProfileFromAuth(authUser);
+        currentActiveUser = profile;
+        setAuthShellVisibility(true);
+        applyRoleAndPermissionRestrictions();
+      } else {
+        currentActiveUser = null;
+        setAuthShellVisibility(false);
+        applyRoleAndPermissionRestrictions();
+      }
+    });
   }
 } catch (e) {}
 
 function isSuperAdminUser(user) {
-  return !!(user && user.email && user.email.trim().toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase());
+  return !!(user && user.email && typeof SUPER_ADMIN_EMAIL === "string" && user.email.trim().toLowerCase() === SUPER_ADMIN_EMAIL.trim().toLowerCase());
+}
+
+function isApprovedMemberUser(user) {
+  if (!user || !user.email) return false;
+  if (isSuperAdminUser(user)) return true;
+  return user.approved === true || user.status === "approved";
 }
 
 function getEffectivePermissions(user) {
-  if (!user) {
+  if (!user || !isApprovedMemberUser(user)) {
     return {
       canGenerator: false, canBoiler: false, canCompressor: false, canGasConsumption: false,
       canEnergyConsumption: false, canSavedData: false, canDownload: false, canDelete: false,
@@ -1938,6 +1974,7 @@ function getEffectivePermissions(user) {
 function applyRoleAndPermissionRestrictions() {
   const perms = getEffectivePermissions(currentActiveUser);
   const isAdmin = isSuperAdminUser(currentActiveUser);
+  const isApproved = isApprovedMemberUser(currentActiveUser);
   const canAnyPrint = perms.canDownload || perms.canDayNightPdf;
 
   document.body.classList.toggle("member-restricted", !isAdmin);
@@ -1958,12 +1995,12 @@ function applyRoleAndPermissionRestrictions() {
   const navSaved = document.getElementById("nav-saved");
   const navAdmin = document.getElementById("nav-admin");
 
-  if (navGen) navGen.style.display = perms.canGenerator ? "flex" : "none";
-  if (navBoi) navBoi.style.display = perms.canBoiler ? "flex" : "none";
-  if (navComp) navComp.style.display = perms.canCompressor ? "flex" : "none";
-  if (navGas) navGas.style.display = perms.canGasConsumption ? "flex" : "none";
-  if (navEnergy) navEnergy.style.display = perms.canEnergyConsumption ? "flex" : "none";
-  if (navSaved) navSaved.style.display = perms.canSavedData ? "flex" : "none";
+  if (navGen) navGen.style.display = (isApproved && perms.canGenerator) ? "flex" : "none";
+  if (navBoi) navBoi.style.display = (isApproved && perms.canBoiler) ? "flex" : "none";
+  if (navComp) navComp.style.display = (isApproved && perms.canCompressor) ? "flex" : "none";
+  if (navGas) navGas.style.display = (isApproved && perms.canGasConsumption) ? "flex" : "none";
+  if (navEnergy) navEnergy.style.display = (isApproved && perms.canEnergyConsumption) ? "flex" : "none";
+  if (navSaved) navSaved.style.display = (isApproved && perms.canSavedData) ? "flex" : "none";
   if (navAdmin) navAdmin.style.display = isAdmin ? "flex" : "none";
 
   const hGen = document.getElementById("homeBtnGenerator");
@@ -1974,42 +2011,42 @@ function applyRoleAndPermissionRestrictions() {
   const hSaved = document.getElementById("homeBtnSaved");
   const hAdmin = document.getElementById("homeBtnAdmin");
 
-  if (hGen) hGen.style.display = perms.canGenerator ? "inline-flex" : "none";
-  if (hBoi) hBoi.style.display = perms.canBoiler ? "inline-flex" : "none";
-  if (hComp) hComp.style.display = perms.canCompressor ? "inline-flex" : "none";
-  if (hGas) hGas.style.display = perms.canGasConsumption ? "inline-flex" : "none";
-  if (hEnergy) hEnergy.style.display = perms.canEnergyConsumption ? "inline-flex" : "none";
-  if (hSaved) hSaved.style.display = perms.canSavedData ? "inline-flex" : "none";
+  if (hGen) hGen.style.display = (isApproved && perms.canGenerator) ? "inline-flex" : "none";
+  if (hBoi) hBoi.style.display = (isApproved && perms.canBoiler) ? "inline-flex" : "none";
+  if (hComp) hComp.style.display = (isApproved && perms.canCompressor) ? "inline-flex" : "none";
+  if (hGas) hGas.style.display = (isApproved && perms.canGasConsumption) ? "inline-flex" : "none";
+  if (hEnergy) hEnergy.style.display = (isApproved && perms.canEnergyConsumption) ? "inline-flex" : "none";
+  if (hSaved) hSaved.style.display = (isApproved && perms.canSavedData) ? "inline-flex" : "none";
   if (hAdmin) hAdmin.style.display = isAdmin ? "inline-flex" : "none";
 
   document.querySelectorAll(".perm-reset-btn").forEach(btn => {
-    btn.style.display = perms.canResetEntry ? "inline-flex" : "none";
+    btn.style.display = (isApproved && perms.canResetEntry) ? "inline-flex" : "none";
   });
   document.querySelectorAll(".perm-excel-btn").forEach(btn => {
-    btn.style.display = perms.canDownloadExcel ? "inline-flex" : "none";
+    btn.style.display = (isApproved && perms.canDownloadExcel) ? "inline-flex" : "none";
   });
   document.querySelectorAll(".perm-download-btn").forEach(btn => {
-    btn.style.display = perms.canDownload ? "inline-flex" : "none";
+    btn.style.display = (isApproved && perms.canDownload) ? "inline-flex" : "none";
   });
   document.querySelectorAll(".perm-daynight-pdf-btn").forEach(btn => {
-    btn.style.display = perms.canDayNightPdf ? "inline-flex" : "none";
+    btn.style.display = (isApproved && perms.canDayNightPdf) ? "inline-flex" : "none";
   });
   document.querySelectorAll(".perm-camera-btn").forEach(btn => {
-    btn.style.display = perms.canOpenCamera ? "inline-flex" : "none";
+    btn.style.display = (isApproved && perms.canOpenCamera) ? "inline-flex" : "none";
   });
   document.querySelectorAll(".perm-upload-btn").forEach(btn => {
-    btn.style.display = perms.canUploadPhoto ? "inline-flex" : "none";
+    btn.style.display = (isApproved && perms.canUploadPhoto) ? "inline-flex" : "none";
   });
   document.querySelectorAll(".perm-scan-toolbar").forEach(bar => {
-    bar.style.display = (perms.canOpenCamera || perms.canUploadPhoto) ? "flex" : "none";
+    bar.style.display = (isApproved && (perms.canOpenCamera || perms.canUploadPhoto)) ? "flex" : "none";
   });
   document.querySelectorAll(".perm-download-group").forEach(grp => {
-    grp.style.display = canAnyPrint ? "flex" : "none";
+    grp.style.display = (isApproved && canAnyPrint) ? "flex" : "none";
   });
 
   const idDlBtn = document.getElementById("idModalDownloadBtn");
   const idUpdBtn = document.getElementById("idModalUpdateBtn");
-  if (idDlBtn) idDlBtn.style.display = perms.canDownload ? "inline-flex" : "none";
+  if (idDlBtn) idDlBtn.style.display = (isApproved && perms.canDownload) ? "inline-flex" : "none";
   if (idUpdBtn) idUpdBtn.style.display = isAdmin ? "inline-flex" : "none";
 }
 
