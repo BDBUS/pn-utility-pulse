@@ -5945,7 +5945,7 @@ function ensureCompPrintStyle() {
         display: none !important;
       }
 
-      /* Day & Night Separate Pages: সর্বোচ্চ ২টি A4 Landscape পেজ */
+      /* Day & Night Separate Pages: সর্বোচ্চ ২টি A4 Landscape পেজ (Day ১ পেজ + Night ১ পেজ) */
       body.compressor-only-print.print-mode-separate #comp-report-output {
         width: 289mm !important;
         margin: 0 auto !important;
@@ -5954,9 +5954,9 @@ function ensureCompPrintStyle() {
 
       body.compressor-only-print.print-mode-separate .report-page {
         width: 289mm !important;
-        height: 160mm !important;
-        min-height: 160mm !important;
-        max-height: 160mm !important;
+        height: 199mm !important;
+        min-height: 199mm !important;
+        max-height: 199mm !important;
         margin: 0 auto !important;
         padding: 3mm 4mm !important;
         box-sizing: border-box !important;
@@ -5985,9 +5985,9 @@ function ensureCompPrintStyle() {
       /* Day & Night Combined (1 Page): Day ও Night একসাথে মাত্র ১টি A4 Landscape পেজে */
       body.compressor-only-print.print-mode-combined #comp-report-output {
         width: 289mm !important;
-        height: 160mm !important;
-        min-height: 160mm !important;
-        max-height: 160mm !important;
+        height: 199mm !important;
+        min-height: 199mm !important;
+        max-height: 199mm !important;
         margin: 0 auto !important;
         overflow: hidden !important;
         display: flex !important;
@@ -6035,22 +6035,16 @@ function ensureCompPrintStyle() {
 
       body.compressor-only-print.print-mode-separate .report-page .clean-rep-table {
         width: 100% !important;
+        flex: 1 1 auto !important;
+        height: auto !important;
         border-collapse: collapse !important;
       }
 
       body.compressor-only-print.print-mode-separate .report-page th,
       body.compressor-only-print.print-mode-separate .report-page td {
-        padding: 1.5px 3px !important;
-        font-size: 7.8px !important;
-        line-height: 1.12 !important;
-      }
-
-      body.compressor-only-print.print-mode-separate .report-page th.grp-gen,
-      body.compressor-only-print.print-mode-separate .report-page th.grp-dept,
-      body.compressor-only-print.print-mode-separate .report-page th.grp-sum {
-        height: 22px !important;
-        padding-top: 4px !important;
-        padding-bottom: 4px !important;
+        padding: 3px 3.5px !important;
+        font-size: 8.2px !important;
+        line-height: 1.2 !important;
       }
 
       body.compressor-only-print.print-mode-combined .report-page .clean-rep-table {
@@ -6066,8 +6060,8 @@ function ensureCompPrintStyle() {
       }
 
       body.compressor-only-print.print-mode-separate .report-page .rep-charts {
-        height: 125px !important;
-        max-height: 125px !important;
+        height: 122px !important;
+        max-height: 122px !important;
         margin-top: 4px !important;
         flex-shrink: 0 !important;
       }
@@ -6382,6 +6376,7 @@ function downloadCompExcelSheet() {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+}
 }
 /* ================= INITIALIZE GRIDS & LIFETIME AUTO-RESTORE ================= */
 renderShiftGrid('day', DAY_HOURS);
