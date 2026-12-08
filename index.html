@@ -1124,21 +1124,20 @@
   <aside class="side-drawer no-print" id="sideDrawer">
     <div class="drawer-top">
       <button type="button" class="back-drawer-btn" onclick="closeSidebar()">← <span data-i18n="backBtn">Back</span></button>
-      <span style="font-size:16px; font-weight:800; color:var(--brand-dark);">PN. COMPOSITE LTD.</span>
+      <span style="font-size:12px; font-weight:800; color:var(--brand-dark);">PN. COMPOSITE LTD.</span>
     </div>
     <div class="drawer-nav">
-  <button type="button" class="drawer-item active" id="nav-home" onclick="navigateSection('home', this)" data-i18n="navHome">Home</button>
-  <button type="button" class="drawer-item" id="nav-compressor" onclick="navigateSection('compressor', this)" data-i18n="navCompressor">Air Compressor</button>
-  <button type="button" class="drawer-item" id="nav-generator" onclick="navigateSection('generator', this)" data-i18n="navGenerator">Generator</button>
-  <button type="button" class="drawer-item" id="nav-boiler" onclick="navigateSection('boiler', this)" data-i18n="navBoiler">Boiler</button>
-  <button type="button" class="drawer-item" id="nav-gas" onclick="navigateSection('gas', this)" data-i18n="navGas">Gas Consumption</button>
-  <button type="button" class="drawer-item" id="nav-energy" onclick="navigateSection('energy', this)" data-i18n="navEnergy">Energy Consumption</button>
-  <button type="button" class="drawer-item" id="nav-documents" onclick="navigateSection('documents', this)" data-i18n="navDocuments">Documents</button>
-  <button type="button" class="drawer-item" id="nav-saved" onclick="navigateSection('saved', this)" data-i18n="navSaved">Saved Data</button>
-  <button type="button" class="drawer-item" id="nav-admin" onclick="navigateSection('admin', this)" data-i18n="navAdmin">Admin Panel</button>
-  <a class="drawer-item" href="https://pn.esimsol.com/Auth/Login" target="_blank" rel="noopener noreferrer">PN Erp ↗</a>
-  <button type="button" class="drawer-item" onclick="reopenMyIdCard()" data-i18n="myIdCard">My ID Card</button>
-</div>
+      <button type="button" class="drawer-item active" id="nav-home" onclick="navigateSection('home', this)" data-i18n="navHome">Home</button>
+      <button type="button" class="drawer-item" id="nav-compressor" onclick="navigateSection('compressor', this)" data-i18n="navCompressor">Air Compressor</button>
+      <button type="button" class="drawer-item" id="nav-generator" onclick="navigateSection('generator', this)" data-i18n="navGenerator">Generator</button>
+      <button type="button" class="drawer-item" id="nav-boiler" onclick="navigateSection('boiler', this)" data-i18n="navBoiler">Boiler</button>
+      <button type="button" class="drawer-item" id="nav-gas" onclick="navigateSection('gas', this)" data-i18n="navGas">Gas Consumption</button>
+      <button type="button" class="drawer-item" id="nav-energy" onclick="navigateSection('energy', this)" data-i18n="navEnergy">Energy Consumption</button>
+      <button type="button" class="drawer-item" id="nav-saved" onclick="navigateSection('saved', this)" data-i18n="navSaved">Saved Data</button>
+      <button type="button" class="drawer-item" id="nav-admin" onclick="navigateSection('admin', this)" data-i18n="navAdmin">Admin Panel</button>
+      <a class="drawer-item" href="https://pn.esimsol.com/Auth/Login" target="_blank" rel="noopener noreferrer">PN Erp ↗</a>
+      <button type="button" class="drawer-item" onclick="reopenMyIdCard()" data-i18n="myIdCard">My ID Card</button>
+    </div>
     <div class="drawer-footer">
       <button type="button" class="logout-red-btn" onclick="handleLogout()" data-i18n="logoutBtn">Logout</button>
     </div>
@@ -1242,7 +1241,6 @@
         </div>
       </div>
     </div>
-    <!-- ================= END COMPRESSOR VIEW ================= -->
 
     <!-- ================= COMPRESSOR REPORT SECTION ================= -->
     <div id="comp-report-container">
@@ -1255,7 +1253,6 @@
       </div>
       <div id="comp-report-output"></div>
     </div>
-    <!-- ================= END COMPRESSOR REPORT SECTION VIEW ================= -->
 
     <!-- ================= BOILER VIEW ================= -->
     <div id="view-boiler" style="display:none;">
@@ -1342,7 +1339,6 @@
         </div>
       </div>
     </div>
-    <!--  =================END BOILER VIEW VIEW ================= -->
 
     <!-- ================= BOILER REPORT SECTION ================= -->
     <div id="boiler-report-container">
@@ -1355,7 +1351,6 @@
       </div>
       <div id="boiler-report-output"></div>
     </div>
-    <!-- ================= END BOILER REPORT SECTION ================= -->
 
     <!-- ================= GAS CONSUMPTION VIEW ================= -->
     <div id="view-gas" style="display:none;">
@@ -1414,7 +1409,6 @@
         </div>
       </div>
     </div>
-    <!--  =================END GAS CONSUMPTION VIEW ================= -->
 
     <!-- ================= GAS CONSUMPTION A4 REPORT SECTION ================= -->
     <div id="gas-report-container">
@@ -1426,7 +1420,6 @@
       </div>
       <div id="gas-report-output"></div>
     </div>
-    <!-- ================= END GAS CONSUMPTION A4 REPORT SECTION VIEW ================= -->
 
     <!-- ================= ENERGY CONSUMPTION VIEW ================= -->
     <div id="view-energy" style="display:none;">
@@ -1499,8 +1492,7 @@
         </div>
       </div>
     </div>
-    <!--  =================END ENERGY CONSUMPTION VIEW ================= -->
-    
+
     <!-- ================= ENERGY CONSUMPTION A4 REPORT SECTION ================= -->
     <div id="energy-report-container">
       <div class="no-print perm-report-bar" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid #e2e8f0;">
@@ -1511,16 +1503,7 @@
       </div>
       <div id="energy-report-output"></div>
     </div>
-    <!--  =================END ENERGY CONSUMPTION A4 REPORT SECTION VIEW ================= -->
-    
-    <!-- ================= DOCUMENTS VIEW ================= -->
-<section id="view-documents" class="view-section" style="display:none;">
-  <div class="card" style="text-align:center; padding:50px 20px;">
-    <h2 style="margin:0; font-size:28px; font-weight:700; color:#14452f;">Upcoming</h2>
-  </div>
-</section>
-<!-- ================= END DOCUMENTS VIEW ================= -->
-    
+
     <!-- ================= SAVED DATA VIEW ================= -->
     <div id="view-saved" class="no-print" style="display:none;">
       <div class="control-card">
@@ -1536,7 +1519,6 @@
         <div id="savedFullReportViewer" class="saved-report-viewer" style="display:none;"></div>
       </div>
     </div>
-    <!-- ================= END SAVED DATA VIEW ================= -->
 
     <!-- ================= GENERATOR VIEW ================= -->
     <div id="view-generator">
@@ -1623,8 +1605,7 @@
         </div>
       </div>
     </div>
-     <!-- ================= END GENERATOR VIEW ================= -->
-    
+
     <!-- ================= GENERATOR REPORT SECTION ================= -->
     <div id="report-container">
       <div class="no-print perm-report-bar" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid #e2e8f0;">
@@ -1636,7 +1617,6 @@
       </div>
       <div id="report-output"></div>
     </div>
-    <!-- ================= END GENERATOR REPORT SECTION VIEW ================= -->
 
     <div class="creator-faint-footer">Website Creator By Emon Talukder</div>
   </div>
@@ -2357,7 +2337,6 @@ const I18N_DICT = {
     navBoiler: "বয়লার",
     navGas: "গ্যাস কনজাম্পশন",
     navEnergy: "এনার্জি কনজাম্পশন",
-    navDocuments: "নথিপত্র",
     navSaved: "সেভ করা তথ্য",
     navAdmin: "অ্যাডমিন প্যানেল",
     myIdCard: "আমার আইডি কার্ড",
@@ -2470,7 +2449,6 @@ const I18N_DICT = {
     navBoiler: "Boiler",
     navGas: "Gas Consumption",
     navEnergy: "Energy Consumption",
-    navDocuments: "Documents",
     navSaved: "Saved Data",
     navAdmin: "Admin Panel",
     myIdCard: "My ID Card",
@@ -2984,46 +2962,23 @@ async function handleLogin() {
   navigateSection("home");
 }
 
-// ================= LOGOUT CLEANUP FUNCTION =================
 async function handleLogout() {
   closeSidebar();
   if (typeof logoutFromFirebaseSession === "function") {
     await logoutFromFirebaseSession();
   }
   await clearLifetimeSessionInFirestore();
-
   currentActiveUser = null;
   activeCurrentSection = "home";
   document.body.classList.remove("member-restricted", "member-restricted-print");
-
-  const reportContainers = [
-    "report-container",
-    "boiler-report-container",
-    "comp-report-container",
-    "gas-report-container",
-    "energy-report-container"
-  ];
-  reportContainers.forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.style.display = "none";
-  });
-
-  document.querySelectorAll(".view-section").forEach((sec) => {
-    sec.style.display = "none";
-  });
-
-  const appShell = document.getElementById("app-shell");
-  if (appShell) appShell.style.display = "none";
-
-  const authWrapper = document.getElementById("auth-wrapper");
-  if (authWrapper) authWrapper.style.display = "block";
-
-  if (typeof showAuthPanel === "function") {
-    showAuthPanel("login");
-  }
+  document.getElementById("report-container").style.display = "none";
+  document.getElementById("boiler-report-container").style.display = "none";
+  document.getElementById("comp-report-container").style.display = "none";
+  document.getElementById("gas-report-container").style.display = "none";
+  document.getElementById("energy-report-container").style.display = "none";
+  document.getElementById("auth-wrapper").style.display = "block";
+  showAuthPanel("login");
 }
-// ================= END LOGOUT CLEANUP FUNCTION =================
-
 
 /* ================= ADMIN PANEL & PERMISSION CONTROLS ================= */
 async function approveMemberAccount(email) {
@@ -3242,7 +3197,6 @@ function navigateSection(section, btnEl = null) {
   document.getElementById("view-generator").style.display = section === "generator" ? "block" : "none";
   document.getElementById("view-gas").style.display = section === "gas" ? "block" : "none";
   document.getElementById("view-energy").style.display = section === "energy" ? "block" : "none";
-  document.getElementById("view-documents").style.display = section === "documents" ? "block" : "none";
   document.getElementById("view-saved").style.display = section === "saved" ? "block" : "none";
   document.getElementById("view-admin").style.display = section === "admin" ? "block" : "none";
 
@@ -4576,8 +4530,7 @@ function renderShiftGrid(shift, hoursArray) {
   });
 
   html += `</tbody></table>`;
-  const gridEl = document.getElementById(`grid-${shift}`);
-  if (gridEl) gridEl.innerHTML = html;
+  document.getElementById(`grid-${shift}`).innerHTML = html;
 }
 
 function getNum(id) {
@@ -4590,8 +4543,7 @@ function getNum(id) {
 function recalcRow(shift, idx) {
   const mbar = getNum(`${shift}_mbar_${idx}`);
   const psi = mbar * 0.0145038;
-  const psiEl = document.getElementById(`${shift}_psi_${idx}`);
-  if (psiEl) psiEl.value = psi.toFixed(2);
+  document.getElementById(`${shift}_psi_${idx}`).value = psi.toFixed(2);
 
   const gg1 = getNum(`${shift}_gg1_${idx}`);
   const gg2 = getNum(`${shift}_gg2_${idx}`);
@@ -4601,37 +4553,31 @@ function recalcRow(shift, idx) {
   const dgrent = getNum(`${shift}_dgrent_${idx}`);
 
   const tkw = gg1 + gg2 + gg3 + dgetp + dgwash + dgrent;
-  const tkwEl = document.getElementById(`${shift}_tkw_${idx}`);
-  if (tkwEl) tkwEl.value = tkw;
+  document.getElementById(`${shift}_tkw_${idx}`).value = tkw;
 
   let tLoad = 0;
   DEPARTMENTS.forEach(d => {
     tLoad += getNum(`${shift}_${d.key}_${idx}`);
   });
-  const tLoadEl = document.getElementById(`${shift}_tload_${idx}`);
-  if (tLoadEl) tLoadEl.value = tLoad;
+  document.getElementById(`${shift}_tload_${idx}`).value = tLoad;
 }
 
 function updateTotalKwh(shift) {
   const dgKwh = getNum(`${shift}_dg_kwh`);
   const ggKwh = getNum(`${shift}_gg_kwh`);
-  const totalEl = document.getElementById(`${shift}_total_kwh`);
-  if (totalEl) totalEl.value = dgKwh + ggKwh;
+  document.getElementById(`${shift}_total_kwh`).value = dgKwh + ggKwh;
 }
 
 function switchShift(shift, btn) {
   currentActiveShift = shift;
   document.querySelectorAll("#view-generator .shift-tab").forEach(b => b.classList.remove("active"));
-  if (btn) btn.classList.add("active");
-  const dayPanel = document.getElementById("panel-day");
-  const nightPanel = document.getElementById("panel-night");
-  if (dayPanel) dayPanel.style.display = shift === "day" ? "block" : "none";
-  if (nightPanel) nightPanel.style.display = shift === "night" ? "block" : "none";
+  btn.classList.add("active");
+  document.getElementById("panel-day").style.display = shift === "day" ? "block" : "none";
+  document.getElementById("panel-night").style.display = shift === "night" ? "block" : "none";
 }
 
 function closeScanModal() {
-  const modal = document.getElementById("scan-modal");
-  if (modal) modal.style.display = "none";
+  document.getElementById("scan-modal").style.display = "none";
 }
 
 function extractNumbersFromLine(line) {
@@ -4711,8 +4657,7 @@ function renderParsedPreviewTable(rows) {
   });
 
   html += `</tbody></table>`;
-  const container = document.getElementById("parsedTableContainer");
-  if (container) container.innerHTML = html;
+  document.getElementById("parsedTableContainer").innerHTML = html;
 }
 
 async function handleImageScan(event) {
@@ -4858,108 +4803,11 @@ function computeShiftMetrics(shift, hoursArray) {
       hrTotalCost: hourRow ? hourRow.totalCost : 0
     };
   });
-
-  return {
+return {
     dgCons, ngCons, dgKwh, ggKwh, totalKwh, dgCost, ngCost, grandCost,
     sumGg1, sumGg2, sumGg3, sumDgetp, sumDgwash, sumDgrent, sumTkw,
     grandTotalLoad, deptSums, rows, deptSummary
   };
-}
-
-function ensureGenPrintStyle() {
-  let style = document.getElementById("gen-print-style");
-  if (!style) {
-    style = document.createElement("style");
-    style.id = "gen-print-style";
-    document.head.appendChild(style);
-  }
-
-  style.textContent = `
-    @page {
-      size: A4 landscape;
-      margin: 4mm;
-    }
-
-    @media print {
-      body.print-mode-separate #report-output {
-        width: 289mm !important;
-        margin: 0 auto !important;
-        overflow: visible !important;
-      }
-
-      body.print-mode-separate .report-page {
-        width: 289mm !important;
-        height: 199mm !important;
-        min-height: 199mm !important;
-        max-height: 199mm !important;
-        margin: 0 auto !important;
-        box-sizing: border-box !important;
-        overflow: hidden !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-      }
-
-      body.print-mode-separate .report-page:first-of-type {
-        page-break-after: always !important;
-        break-after: page !important;
-      }
-
-      body.print-mode-separate .report-page:last-of-type {
-        page-break-after: avoid !important;
-        break-after: avoid !important;
-      }
-
-      body.print-mode-separate .page-break {
-        display: none !important;
-      }
-
-      /* ডিজাইন পরিবর্তন না করে শুধু চার্ট হাইট হালকা বাড়ানো */
-      body.print-mode-separate .report-page .rep-charts {
-        height: 132px !important;
-        max-height: 132px !important;
-      }
-
-      /* 1 Page মোড: দুই শিফট ১টি পেজের মধ্যেই, অতিরিক্ত পেজ নেই */
-      body.print-mode-combined #report-output {
-        width: 289mm !important;
-        height: 199mm !important;
-        min-height: 199mm !important;
-        max-height: 199mm !important;
-        margin: 0 auto !important;
-        overflow: hidden !important;
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: space-between !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-        page-break-after: avoid !important;
-        break-after: avoid !important;
-      }
-
-      body.print-mode-combined .report-page {
-        width: 100% !important;
-        height: 49.5% !important;
-        min-height: 0 !important;
-        max-height: 49.5% !important;
-        margin: 0 !important;
-        overflow: hidden !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-        page-break-after: avoid !important;
-        break-after: avoid !important;
-      }
-
-      body.print-mode-combined .page-break,
-      body.print-mode-combined .night-page-spacer {
-        display: none !important;
-      }
-
-      body.print-mode-combined .report-page .rep-charts {
-        height: 54px !important;
-        max-height: 54px !important;
-      }
-    }
-  `;
 }
 
 function createReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
@@ -5035,8 +4883,7 @@ function createReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
     const hrDgLtr = r.dgLtr !== undefined ? Number(r.dgLtr) : Number((ratio * data.dgCons).toFixed(2));
     const hrNgM3 = r.ngM3 !== undefined ? Number(r.ngM3) : Number((ratio * data.ngCons).toFixed(2));
     const hrTotalCost = hrDgCost + hrNgCost;
-
-    sumHrDgLtr += hrDgLtr;
+sumHrDgLtr += hrDgLtr;
     sumHrDgCost += hrDgCost;
     sumHrNgM3 += hrNgM3;
     sumHrNgCost += hrNgCost;
@@ -5094,8 +4941,7 @@ function createReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
   const finalDeptNgCost = sumDeptNgCost > 0 ? sumDeptNgCost : finalNgCost;
   const finalDeptDgCost = sumDeptDgCost > 0 ? sumDeptDgCost : finalDgCost;
   const finalDeptTotalCost = data.grandCost !== undefined ? Math.round(data.grandCost) : sumDeptTotalCost;
-
-  html += `
+html += `
     <tr class="total-row">
       <td>TOTAL:</td>
       <td></td><td></td>
@@ -5128,7 +4974,7 @@ function createReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
   </div>
 
   <div class="rep-footer">
-    <div class="sig-line">Prepared & Entry by (Emon)</div>
+      <div class="sig-line">Prepared & Entry by (Emon)</div>
     <div class="sig-line">Checked By</div>
     <div class="sig-line">Re-checked By</div>
     <div class="sig-line">Approved By (Head of Utility)</div>
@@ -5141,7 +4987,7 @@ function createReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
 function renderCharts(prefix, data) {
   const genCtx = document.getElementById(`${prefix}_gen`);
   const deptCtx = document.getElementById(`${prefix}_dept`);
-  if (!genCtx || !deptCtx || typeof Chart === "undefined") return;
+  if (!genCtx || !deptCtx) return;
 
   activeCharts.push(new Chart(genCtx, {
     type: 'bar',
@@ -5172,8 +5018,7 @@ function renderCharts(prefix, data) {
       }
     }
   }));
-
-  activeCharts.push(new Chart(deptCtx, {
+activeCharts.push(new Chart(deptCtx, {
     type: 'bar',
     data: {
       labels: data.deptSummary.map(d => d.label),
@@ -5204,20 +5049,8 @@ function renderCharts(prefix, data) {
   }));
 }
 
-function resizeGenActiveCharts() {
-  if (!Array.isArray(activeCharts)) return;
-  activeCharts.forEach((chart) => {
-    if (chart && typeof chart.resize === "function") {
-      chart.resize();
-    }
-  });
-}
-
 function buildFinalReport(mode = 'separate') {
-  ensureGenPrintStyle();
-  document.body.classList.remove("print-mode-gas-a4", "energy-only-print", "gas-only-print", "compressor-only-print", "boiler-only-print");
-  document.body.classList.add("generator-only-print");
-
+  document.body.classList.remove("print-mode-gas-a4");
   if (mode === 'combined') {
     document.body.classList.remove("print-mode-separate");
     document.body.classList.add("print-mode-combined");
@@ -5226,57 +5059,28 @@ function buildFinalReport(mode = 'separate') {
     document.body.classList.add("print-mode-separate");
   }
 
-  activeCharts.forEach(c => {
-    if (c && typeof c.destroy === "function") c.destroy();
-  });
+  activeCharts.forEach(c => c.destroy());
   activeCharts = [];
 
-  const rawDate = document.getElementById("reportDate")?.value || "2026-11-27";
+  const rawDate = document.getElementById("reportDate").value || "2026-11-27";
   const formattedDate = new Date(rawDate + 'T00:00:00').toLocaleDateString('en-GB', {
     day: '2-digit', month: 'short', year: 'numeric'
   });
+
   const dayData = computeShiftMetrics('day', DAY_HOURS);
   const nightData = computeShiftMetrics('night', NIGHT_HOURS);
 
-  const outputEl = document.getElementById("report-output");
-  if (outputEl) {
-    outputEl.innerHTML = mode === "combined"
-      ? `
-        <div class="report-page">${createReportPageHtml("Day Shift (9:00 AM – 8:00 PM)", formattedDate, dayData, "dayChart")}</div>
-        <div class="report-page">${createReportPageHtml("Night Shift (9:00 PM – 8:00 AM)", formattedDate, nightData, "nightChart")}</div>
-      `
-      : `
-        <div class="report-page">${createReportPageHtml("Day Shift (9:00 AM – 8:00 PM)", formattedDate, dayData, "dayChart")}</div>
-        <div class="page-break"></div>
-        <div class="report-page night-page-spacer">${createReportPageHtml("Night Shift (9:00 PM – 8:00 AM)", formattedDate, nightData, "nightChart")}</div>
-      `;
-  }
+  document.getElementById("report-output").innerHTML = `
+    <div class="report-page">${createReportPageHtml("Day Shift (9:00 AM – 8:00 PM)", formattedDate, dayData, "dayChart")}</div>
+    <div class="page-break"></div>
+    <div class="report-page night-page-spacer">${createReportPageHtml("Night Shift (9:00 PM – 8:00 AM)", formattedDate, nightData, "nightChart")}</div>
+  `;
 
-  const containerEl = document.getElementById("report-container");
-  if (containerEl) containerEl.style.display = "block";
-
+  document.getElementById("report-container").style.display = "block";
   renderCharts("dayChart", dayData);
   renderCharts("nightChart", nightData);
-  resizeGenActiveCharts();
-
-  if (typeof saveCurrentSectionData === "function") {
-    saveCurrentSectionData("generator", true);
-  }
-  if (containerEl) {
-    containerEl.scrollIntoView({ behavior: "smooth" });
-  }
-}
-
-function triggerGenPrintFlow() {
-  requestAnimationFrame(() => {
-    resizeGenActiveCharts();
-    setTimeout(() => {
-      window.print();
-      setTimeout(() => {
-        document.body.classList.remove("generator-only-print", "print-mode-separate", "print-mode-combined");
-      }, 500);
-    }, 350);
-  });
+  saveCurrentSectionData("generator", true);
+  document.getElementById("report-container").scrollIntoView({ behavior: "smooth" });
 }
 
 function printSeparatePages() {
@@ -5285,7 +5089,7 @@ function printSeparatePages() {
     return;
   }
   buildFinalReport('separate');
-  triggerGenPrintFlow();
+  setTimeout(() => window.print(), 300);
 }
 
 function printCombinedSinglePage() {
@@ -5294,11 +5098,11 @@ function printCombinedSinglePage() {
     return;
   }
   buildFinalReport('combined');
-  triggerGenPrintFlow();
+  setTimeout(() => window.print(), 300);
 }
 
 window.addEventListener("afterprint", function () {
-  document.body.classList.remove("generator-only-print", "print-mode-separate", "print-mode-combined");
+  document.body.classList.remove("generator-only-print");
 });
 
 function downloadExcelSheet() {
@@ -5306,7 +5110,7 @@ function downloadExcelSheet() {
     alert(currentLang === "bn" ? "এক্সেল ডাউনলোড পারমিশন চালু নেই।" : "Excel Download permission is not enabled.");
     return;
   }
-  const rawDate = document.getElementById("reportDate")?.value || "2026-11-27";
+  const rawDate = document.getElementById("reportDate").value || "2026-11-27";
   const dayData = computeShiftMetrics('day', DAY_HOURS);
   const nightData = computeShiftMetrics('night', NIGHT_HOURS);
 
@@ -6028,82 +5832,7 @@ function downloadBoilerExcelSheet() {
   URL.revokeObjectURL(url);
 }
 
-/function renderCompCharts(prefix, data) {
-  const airCtx = document.getElementById(`${prefix}_air`);
-  const secCtx = document.getElementById(`${prefix}_sec`);
-  if (!airCtx || !secCtx || typeof Chart === "undefined") return;
-
-  [airCtx, secCtx].forEach((canvas) => {
-    const existing = Chart.getChart(canvas);
-    if (existing) existing.destroy();
-  });
-
-  const airChart = new Chart(airCtx, {
-    type: 'bar',
-    data: {
-      labels: data.rows.map(r => r.time),
-      datasets: [{
-        label: 'Hourly Air (Kg)',
-        data: data.rows.map(r => Number(r.hrAirKg.toFixed(1))),
-        backgroundColor: '#14452f',
-        borderRadius: 2,
-        categoryPercentage: 0.55,
-        barPercentage: 0.65
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      animation: false,
-      layout: { padding: { top: 12, right: 6, left: 2, bottom: 0 } },
-      plugins: {
-        legend: { display: false },
-        datalabels: {
-          display: false
-        }
-      },
-      scales: {
-        x: { ticks: { font: { size: 7.5 }, maxRotation: 0, autoSkip: false } },
-        y: { beginAtZero: true, ticks: { font: { size: 7.5 }, maxTicksLimit: 5 } }
-      }
-    }
-  });
-
-  const secChart = new Chart(secCtx, {
-    type: 'bar',
-    data: {
-      labels: data.secSummary.map(s => s.label),
-      datasets: [{
-        label: 'Cost (Tk)',
-        data: data.secSummary.map(s => Math.round(s.shareCost)),
-        backgroundColor: '#e86c1f',
-        borderRadius: 2,
-        categoryPercentage: 0.45,
-        barPercentage: 0.55
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      animation: false,
-      layout: { padding: { top: 12, right: 6, left: 2, bottom: 0 } },
-      plugins: {
-        legend: { display: false },
-        datalabels: {
-          display: false
-        }
-      },
-      scales: {
-        x: { ticks: { font: { size: 7.5 }, maxRotation: 0, autoSkip: false } },
-        y: { beginAtZero: true, ticks: { font: { size: 7.5 }, maxTicksLimit: 5 } }
-      }
-    }
-  });
-
-  activeCharts.push(airChart, secChart);
-}
-
-  /* ================= AIR COMPRESSOR MODULE (MATCHING GENERATOR REPORT DESIGN) ================= */
+/* ================= AIR COMPRESSOR MODULE (MATCHING GENERATOR REPORT DESIGN) ================= */
 function renderCompShiftGrid(shift, hoursArray) {
   let html = `<table class="entry-grid"><thead><tr>
     <th>Time</th>
@@ -6124,18 +5853,15 @@ function renderCompShiftGrid(shift, hoursArray) {
   });
 
   html += `</tbody></table>`;
-  const gridEl = document.getElementById(`cgrid-${shift}`);
-  if (gridEl) gridEl.innerHTML = html;
+  document.getElementById(`cgrid-${shift}`).innerHTML = html;
 }
 
 function switchCompShift(shift, btn) {
   currentCompShift = shift;
   document.querySelectorAll("#view-compressor .shift-tab").forEach(b => b.classList.remove("active"));
-  if (btn) btn.classList.add("active");
-  const dayPanel = document.getElementById("cpanel-day");
-  const nightPanel = document.getElementById("cpanel-night");
-  if (dayPanel) dayPanel.style.display = shift === "day" ? "block" : "none";
-  if (nightPanel) nightPanel.style.display = shift === "night" ? "block" : "none";
+  btn.classList.add("active");
+  document.getElementById("cpanel-day").style.display = shift === "day" ? "block" : "none";
+  document.getElementById("cpanel-night").style.display = shift === "night" ? "block" : "none";
 }
 
 function recalcCompShift(shift) {
@@ -6153,8 +5879,7 @@ function recalcCompShift(shift) {
       unitSums[k] += v;
       hrComp += v;
     });
-    const hrCompEl = document.getElementById(`c_${shift}_hr_comp_tot_${i}`);
-    if (hrCompEl) hrCompEl.value = hrComp.toFixed(1);
+    document.getElementById(`c_${shift}_hr_comp_tot_${i}`).value = hrComp.toFixed(1);
 
     let hrSec = 0;
     COMP_SECTIONS.forEach(s => {
@@ -6163,8 +5888,7 @@ function recalcCompShift(shift) {
       secSums[k] += v;
       hrSec += v;
     });
-    const hrSecEl = document.getElementById(`c_${shift}_hr_sec_tot_${i}`);
-    if (hrSecEl) hrSecEl.value = hrSec.toFixed(1);
+    document.getElementById(`c_${shift}_hr_sec_tot_${i}`).value = hrSec.toFixed(1);
 
     sumCompProd += hrComp;
     sumHrDeptAir += hrSec;
@@ -6174,12 +5898,9 @@ function recalcCompShift(shift) {
   const rate = getNum("compElecRate");
   const shiftCost = Math.round(kwh * rate);
 
-  const prodAutoEl = document.getElementById(`c_${shift}_comp_prod_auto`);
-  const deptAutoEl = document.getElementById(`c_${shift}_dept_air_auto`);
-  const costAutoEl = document.getElementById(`c_${shift}_cost_auto`);
-  if (prodAutoEl) prodAutoEl.value = sumCompProd.toFixed(1);
-  if (deptAutoEl) deptAutoEl.value = sumHrDeptAir.toFixed(1);
-  if (costAutoEl) costAutoEl.value = shiftCost;
+  document.getElementById(`c_${shift}_comp_prod_auto`).value = sumCompProd.toFixed(1);
+  document.getElementById(`c_${shift}_dept_air_auto`).value = sumHrDeptAir.toFixed(1);
+  document.getElementById(`c_${shift}_cost_auto`).value = shiftCost;
 
   return { sumCompProd, sumHrDeptAir, unitSums, secSums, kwh, shiftCost };
 }
@@ -6217,7 +5938,7 @@ function computeCompShift(shift, hoursArray) {
     rows.push({ time: hoursArray[i], uVals, hrComp, sVals, hrSec, hrAirKg, hrCost });
   }
 
-  const secSummary = COMP_SECTIONS.map((s) => {
+  const secSummary = COMP_SECTIONS.map((s, idx) => {
     const k = s.toLowerCase();
     const airKg = calc.secSums[k];
     const pct = calc.sumHrDeptAir > 0 ? ((airKg / calc.sumHrDeptAir) * 100) : 0;
@@ -6263,7 +5984,6 @@ function ensureCompPrintStyle() {
         margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
-        overflow: visible !important;
       }
 
       body.compressor-only-print .no-print,
@@ -6272,18 +5992,11 @@ function ensureCompPrintStyle() {
         display: none !important;
       }
 
-      /* Day & Night Separate Pages: সর্বোচ্চ ২টি A4 Landscape পেজ */
-      body.compressor-only-print.print-mode-separate #comp-report-output {
-        width: 289mm !important;
-        margin: 0 auto !important;
-        overflow: visible !important;
-      }
-
+      /* Day & Night Separate Pages: Day ১টি A4 Landscape পেজে, Night পরের ১টি A4 Landscape পেজে */
       body.compressor-only-print.print-mode-separate .report-page {
         width: 289mm !important;
-        height: 160mm !important;
-        min-height: 160mm !important;
-        max-height: 160mm !important;
+        min-height: 202mm !important;
+        max-height: 202mm !important;
         margin: 0 auto !important;
         padding: 3mm 4mm !important;
         box-sizing: border-box !important;
@@ -6309,12 +6022,11 @@ function ensureCompPrintStyle() {
         display: none !important;
       }
 
-      /* Day & Night Combined (1 Page): Day ও Night একসাথে মাত্র ১টি A4 Landscape পেজে */
+      /* Day & Night Combined (1 Page): Day ও Night একসাথে ১টি A4 Landscape পেজে */
       body.compressor-only-print.print-mode-combined #comp-report-output {
         width: 289mm !important;
-        height: 160mm !important;
-        min-height: 160mm !important;
-        max-height: 160mm !important;
+        height: 202mm !important;
+        max-height: 202mm !important;
         margin: 0 auto !important;
         overflow: hidden !important;
         display: flex !important;
@@ -6329,7 +6041,6 @@ function ensureCompPrintStyle() {
       body.compressor-only-print.print-mode-combined .report-page {
         width: 100% !important;
         height: 49.5% !important;
-        min-height: 0 !important;
         max-height: 49.5% !important;
         margin: 0 !important;
         padding: 1.5mm 3mm !important;
@@ -6340,8 +6051,6 @@ function ensureCompPrintStyle() {
         justify-content: space-between !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
-        page-break-after: avoid !important;
-        break-after: avoid !important;
       }
 
       body.compressor-only-print.print-mode-combined .page-break,
@@ -6360,29 +6069,16 @@ function ensureCompPrintStyle() {
         flex-shrink: 0 !important;
       }
 
-      body.compressor-only-print.print-mode-separate .report-page .clean-rep-table {
+      body.compressor-only-print .report-page .clean-rep-table {
         width: 100% !important;
         border-collapse: collapse !important;
       }
 
-      body.compressor-only-print.print-mode-separate .report-page th,
-      body.compressor-only-print.print-mode-separate .report-page td {
+      body.compressor-only-print .report-page th,
+      body.compressor-only-print .report-page td {
         padding: 1.5px 3px !important;
-        font-size: 7.8px !important;
-        line-height: 1.12 !important;
-      }
-
-      body.compressor-only-print.print-mode-separate .report-page th.grp-gen,
-      body.compressor-only-print.print-mode-separate .report-page th.grp-dept,
-      body.compressor-only-print.print-mode-separate .report-page th.grp-sum {
-        height: 22px !important;
-        padding-top: 4px !important;
-        padding-bottom: 4px !important;
-      }
-
-      body.compressor-only-print.print-mode-combined .report-page .clean-rep-table {
-        width: 100% !important;
-        border-collapse: collapse !important;
+        font-size: 8px !important;
+        line-height: 1.15 !important;
       }
 
       body.compressor-only-print.print-mode-combined .report-page th,
@@ -6392,10 +6088,10 @@ function ensureCompPrintStyle() {
         line-height: 1.05 !important;
       }
 
-      body.compressor-only-print.print-mode-separate .report-page .rep-charts {
-        height: 125px !important;
-        max-height: 125px !important;
-        margin-top: 4px !important;
+      body.compressor-only-print .report-page .rep-charts {
+        height: 115px !important;
+        max-height: 115px !important;
+        margin-top: 3px !important;
         flex-shrink: 0 !important;
       }
 
@@ -6403,7 +6099,6 @@ function ensureCompPrintStyle() {
         height: 48px !important;
         max-height: 48px !important;
         margin-top: 2px !important;
-        flex-shrink: 0 !important;
       }
 
       body.compressor-only-print .report-page .rep-footer {
@@ -6509,7 +6204,8 @@ function createCompReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
     <div class="sig-line">Checked By</div>
     <div class="sig-line">Re-checked By</div>
     <div class="sig-line">Approved By (Head of Utility)</div>
-  </div>`;
+  </div>
+  <div class="rep-creator-faint-left"> </div>`;
 
   return html;
 }
@@ -6517,7 +6213,7 @@ function createCompReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
 function renderCompCharts(prefix, data) {
   const airCtx = document.getElementById(`${prefix}_air`);
   const secCtx = document.getElementById(`${prefix}_sec`);
-  if (!airCtx || !secCtx || typeof Chart === "undefined") return;
+  if (!airCtx || !secCtx) return;
 
   activeCharts.push(new Chart(airCtx, {
     type: 'bar',
@@ -6580,15 +6276,6 @@ function renderCompCharts(prefix, data) {
   }));
 }
 
-function resizeCompActiveCharts() {
-  if (!Array.isArray(activeCharts)) return;
-  activeCharts.forEach((chart) => {
-    if (chart && typeof chart.resize === "function") {
-      chart.resize();
-    }
-  });
-}
-
 function buildCompReport(mode = 'separate') {
   ensureCompPrintStyle();
   document.body.classList.remove("print-mode-gas-a4", "energy-only-print", "gas-only-print", "generator-only-print", "boiler-only-print");
@@ -6602,9 +6289,7 @@ function buildCompReport(mode = 'separate') {
     document.body.classList.add("print-mode-separate");
   }
 
-  activeCharts.forEach(c => {
-    if (c && typeof c.destroy === "function") c.destroy();
-  });
+  activeCharts.forEach(c => c.destroy());
   activeCharts = [];
 
   const rawDate = document.getElementById("compDate")?.value || "2026-11-27";
@@ -6615,45 +6300,17 @@ function buildCompReport(mode = 'separate') {
   const dayComp = computeCompShift('day', DAY_HOURS);
   const nightComp = computeCompShift('night', NIGHT_HOURS);
 
-  const outputEl = document.getElementById("comp-report-output");
-  if (outputEl) {
-    outputEl.innerHTML = mode === "combined"
-      ? `
-        <div class="report-page">${createCompReportPageHtml("Day Shift (8:00 AM – 8:00 PM)", formattedDate, dayComp, "compDayChart")}</div>
-        <div class="report-page">${createCompReportPageHtml("Night Shift (8:00 PM – 8:00 AM)", formattedDate, nightComp, "compNightChart")}</div>
-      `
-      : `
-        <div class="report-page">${createCompReportPageHtml("Day Shift (8:00 AM – 8:00 PM)", formattedDate, dayComp, "compDayChart")}</div>
-        <div class="page-break"></div>
-        <div class="report-page night-page-spacer">${createCompReportPageHtml("Night Shift (8:00 PM – 8:00 AM)", formattedDate, nightComp, "compNightChart")}</div>
-      `;
-  }
+  document.getElementById("comp-report-output").innerHTML = `
+    <div class="report-page">${createCompReportPageHtml("Day Shift (8:00 AM – 8:00 PM)", formattedDate, dayComp, "compDayChart")}</div>
+    <div class="page-break"></div>
+    <div class="report-page night-page-spacer">${createCompReportPageHtml("Night Shift (8:00 PM – 8:00 AM)", formattedDate, nightComp, "compNightChart")}</div>
+  `;
 
-  const containerEl = document.getElementById("comp-report-container");
-  if (containerEl) containerEl.style.display = "block";
-
+  document.getElementById("comp-report-container").style.display = "block";
   renderCompCharts("compDayChart", dayComp);
   renderCompCharts("compNightChart", nightComp);
-  resizeCompActiveCharts();
-
-  if (typeof saveCurrentSectionData === "function") {
-    saveCurrentSectionData("compressor", true);
-  }
-  if (containerEl) {
-    containerEl.scrollIntoView({ behavior: "smooth" });
-  }
-}
-
-function triggerCompPrintFlow() {
-  requestAnimationFrame(() => {
-    resizeCompActiveCharts();
-    setTimeout(() => {
-      window.print();
-      setTimeout(() => {
-        document.body.classList.remove("compressor-only-print", "print-mode-separate", "print-mode-combined");
-      }, 500);
-    }, 350);
-  });
+  saveCurrentSectionData("compressor", true);
+  document.getElementById("comp-report-container").scrollIntoView({ behavior: "smooth" });
 }
 
 function printCompSeparatePages() {
@@ -6662,7 +6319,12 @@ function printCompSeparatePages() {
     return;
   }
   buildCompReport('separate');
-  triggerCompPrintFlow();
+  setTimeout(() => {
+    window.print();
+    setTimeout(() => {
+      document.body.classList.remove("compressor-only-print");
+    }, 500);
+  }, 300);
 }
 
 function printCompCombinedSinglePage() {
@@ -6671,11 +6333,16 @@ function printCompCombinedSinglePage() {
     return;
   }
   buildCompReport('combined');
-  triggerCompPrintFlow();
+  setTimeout(() => {
+    window.print();
+    setTimeout(() => {
+      document.body.classList.remove("compressor-only-print");
+    }, 500);
+  }, 300);
 }
 
 window.addEventListener("afterprint", function () {
-  document.body.classList.remove("compressor-only-print", "print-mode-separate", "print-mode-combined");
+  document.body.classList.remove("compressor-only-print");
 });
 
 function downloadCompExcelSheet() {
@@ -6710,7 +6377,7 @@ function downloadCompExcelSheet() {
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
-  
+
 /* ================= INITIALIZE GRIDS & LIFETIME AUTO-RESTORE ================= */
 renderShiftGrid('day', DAY_HOURS);
 renderShiftGrid('night', NIGHT_HOURS);
