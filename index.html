@@ -4532,6 +4532,20 @@ function closeScanModal() {
   if (modal) modal.style.display = "none";
 }
 
+function closeReportContainer() {
+  if (Array.isArray(activeCharts)) {
+    activeCharts.forEach(c => {
+      if (c && typeof c.destroy === "function") c.destroy();
+    });
+    activeCharts = [];
+  }
+  const container = document.getElementById("report-container");
+  const output = document.getElementById("report-output");
+  if (output) output.innerHTML = "";
+  if (container) container.style.display = "none";
+  document.body.classList.remove("generator-only-print", "print-mode-separate", "print-mode-combined");
+}
+
 function extractNumbersFromLine(line) {
   const cleaned = line.replace(/(\d+)[.,](\d{3})(?!\d)/g, "$1$2");
   const matches = cleaned.match(/\d+(?:[.,]\d+)?/g) || [];
@@ -4764,136 +4778,6 @@ function computeShiftMetrics(shift, hoursArray) {
   };
 }
 
-function ensureGenPrintStyle() {
-  let style = document.getElementById("gen-print-style");
-  if (!style) {
-    style = document.createElement("style");
-    style.id = "gen-print-style";
-    document.head.appendChild(style);
-  }
-
-  style.textContent = `
-    @page {
-      size: A4 landscape;
-      margin: 4mm;
-    }
-
-    @media print {
-      body.generator-only-print.print-mode-separate #report-output {
-        width: 289mm !important;
-        margin: 0 auto !important;
-        overflow: visible !important;
-      }
-
-      body.generator-only-print.print-mode-separate .report-page {
-        width: 289mm !important;
-        height: 160mm !important;
-        min-height: 160mm !important;
-        max-height: 160mm !important;
-        margin: 0 auto !important;
-        padding: 3mm 4mm !important;
-        box-sizing: border-box !important;
-        overflow: hidden !important;
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: space-between !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-      }
-
-      body.generator-only-print.print-mode-separate .report-page:first-of-type {
-        page-break-after: always !important;
-        break-after: page !important;
-      }
-
-      body.generator-only-print.print-mode-separate .report-page:last-of-type {
-        page-break-after: avoid !important;
-        break-after: avoid !important;
-      }
-
-      body.generator-only-print.print-mode-separate .page-break {
-        display: none !important;
-      }
-
-      body.generator-only-print.print-mode-separate .report-page th,
-      body.generator-only-print.print-mode-separate .report-page td {
-        padding: 1.5px 2.5px !important;
-        font-size: 7.5px !important;
-        line-height: 1.1 !important;
-      }
-
-      body.generator-only-print.print-mode-separate .report-page th.grp-gen,
-      body.generator-only-print.print-mode-separate .report-page th.grp-cost,
-      body.generator-only-print.print-mode-separate .report-page th.grp-dept,
-      body.generator-only-print.print-mode-separate .report-page th.grp-sum {
-        height: 22px !important;
-        padding-top: 4px !important;
-        padding-bottom: 4px !important;
-      }
-
-      body.generator-only-print.print-mode-separate .report-page .rep-charts {
-        height: 125px !important;
-        max-height: 125px !important;
-        margin-top: 4px !important;
-        flex-shrink: 0 !important;
-      }
-
-      body.generator-only-print.print-mode-combined #report-output {
-        width: 289mm !important;
-        height: 160mm !important;
-        min-height: 160mm !important;
-        max-height: 160mm !important;
-        margin: 0 auto !important;
-        overflow: hidden !important;
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: space-between !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-        page-break-after: avoid !important;
-        break-after: avoid !important;
-      }
-
-      body.generator-only-print.print-mode-combined .report-page {
-        width: 100% !important;
-        height: 49.5% !important;
-        min-height: 0 !important;
-        max-height: 49.5% !important;
-        margin: 0 !important;
-        padding: 1.5mm 3mm !important;
-        box-sizing: border-box !important;
-        overflow: hidden !important;
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: space-between !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-        page-break-after: avoid !important;
-        break-after: avoid !important;
-      }
-
-      body.generator-only-print.print-mode-combined .page-break,
-      body.generator-only-print.print-mode-combined .night-page-spacer {
-        display: none !important;
-      }
-
-      body.generator-only-print.print-mode-combined .report-page th,
-      body.generator-only-print.print-mode-combined .report-page td {
-        padding: 0.5px 1.5px !important;
-        font-size: 6px !important;
-        line-height: 1.05 !important;
-      }
-
-      body.generator-only-print.print-mode-combined .report-page .rep-charts {
-        height: 48px !important;
-        max-height: 48px !important;
-        margin-top: 2px !important;
-        flex-shrink: 0 !important;
-      }
-    }
-  `;
-}
-
 function createReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
   let html = `
     <div class="rep-header">
@@ -5072,7 +4956,7 @@ function createReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
 function renderCharts(prefix, data) {
   const genCtx = document.getElementById(`${prefix}_gen`);
   const deptCtx = document.getElementById(`${prefix}_dept`);
-  if (!genCtx || !deptCtx || typeof Chart === "undefined") return;
+  if (!genCtx || !deptCtx) return;
 
   activeCharts.push(new Chart(genCtx, {
     type: 'bar',
@@ -5135,20 +5019,8 @@ function renderCharts(prefix, data) {
   }));
 }
 
-function resizeGenActiveCharts() {
-  if (!Array.isArray(activeCharts)) return;
-  activeCharts.forEach((chart) => {
-    if (chart && typeof chart.resize === "function") {
-      chart.resize();
-    }
-  });
-}
-
 function buildFinalReport(mode = 'separate') {
-  ensureGenPrintStyle();
-  document.body.classList.remove("print-mode-gas-a4", "energy-only-print", "gas-only-print", "compressor-only-print", "boiler-only-print");
-  document.body.classList.add("generator-only-print");
-
+  document.body.classList.remove("print-mode-gas-a4");
   if (mode === 'combined') {
     document.body.classList.remove("print-mode-separate");
     document.body.classList.add("print-mode-combined");
@@ -5157,12 +5029,10 @@ function buildFinalReport(mode = 'separate') {
     document.body.classList.add("print-mode-separate");
   }
 
-  activeCharts.forEach(c => {
-    if (c && typeof c.destroy === "function") c.destroy();
-  });
+  activeCharts.forEach(c => c.destroy());
   activeCharts = [];
 
-  const rawDate = document.getElementById("reportDate")?.value || "2026-11-27";
+  const rawDate = document.getElementById("reportDate").value || "2026-11-27";
   const formattedDate = new Date(rawDate + 'T00:00:00').toLocaleDateString('en-GB', {
     day: '2-digit', month: 'short', year: 'numeric'
   });
@@ -5170,45 +5040,20 @@ function buildFinalReport(mode = 'separate') {
   const dayData = computeShiftMetrics('day', DAY_HOURS);
   const nightData = computeShiftMetrics('night', NIGHT_HOURS);
 
-  const outputEl = document.getElementById("report-output");
-  if (outputEl) {
-    outputEl.innerHTML = mode === "combined"
-      ? `
-        <div class="report-page">${createReportPageHtml("Day Shift (9:00 AM – 8:00 PM)", formattedDate, dayData, "dayChart")}</div>
-        <div class="report-page">${createReportPageHtml("Night Shift (9:00 PM – 8:00 AM)", formattedDate, nightData, "nightChart")}</div>
-      `
-      : `
-        <div class="report-page">${createReportPageHtml("Day Shift (9:00 AM – 8:00 PM)", formattedDate, dayData, "dayChart")}</div>
-        <div class="page-break"></div>
-        <div class="report-page night-page-spacer">${createReportPageHtml("Night Shift (9:00 PM – 8:00 AM)", formattedDate, nightData, "nightChart")}</div>
-      `;
-  }
+  document.getElementById("report-output").innerHTML = `
+    <div class="report-page">${createReportPageHtml("Day Shift (9:00 AM – 8:00 PM)", formattedDate, dayData, "dayChart")}</div>
+    <div class="page-break"></div>
+    <div class="report-page night-page-spacer">${createReportPageHtml("Night Shift (9:00 PM – 8:00 AM)", formattedDate, nightData, "nightChart")}</div>
+  `;
 
-  const containerEl = document.getElementById("report-container");
-  if (containerEl) containerEl.style.display = "block";
-
+  const container = document.getElementById("report-container");
+  if (container) container.style.display = "block";
   renderCharts("dayChart", dayData);
   renderCharts("nightChart", nightData);
-  resizeGenActiveCharts();
-
   if (typeof saveCurrentSectionData === "function") {
     saveCurrentSectionData("generator", true);
   }
-  if (containerEl) {
-    containerEl.scrollIntoView({ behavior: "smooth" });
-  }
-}
-
-function triggerGenPrintFlow() {
-  requestAnimationFrame(() => {
-    resizeGenActiveCharts();
-    setTimeout(() => {
-      window.print();
-      setTimeout(() => {
-        document.body.classList.remove("generator-only-print", "print-mode-separate", "print-mode-combined");
-      }, 500);
-    }, 350);
-  });
+  if (container) container.scrollIntoView({ behavior: "smooth" });
 }
 
 function printSeparatePages() {
@@ -5217,7 +5062,7 @@ function printSeparatePages() {
     return;
   }
   buildFinalReport('separate');
-  triggerGenPrintFlow();
+  setTimeout(() => window.print(), 300);
 }
 
 function printCombinedSinglePage() {
@@ -5226,11 +5071,11 @@ function printCombinedSinglePage() {
     return;
   }
   buildFinalReport('combined');
-  triggerGenPrintFlow();
+  setTimeout(() => window.print(), 300);
 }
 
 window.addEventListener("afterprint", function () {
-  document.body.classList.remove("generator-only-print", "print-mode-separate", "print-mode-combined");
+  document.body.classList.remove("generator-only-print");
 });
 
 function downloadExcelSheet() {
@@ -5238,7 +5083,7 @@ function downloadExcelSheet() {
     alert(currentLang === "bn" ? "এক্সেল ডাউনলোড পারমিশন চালু নেই।" : "Excel Download permission is not enabled.");
     return;
   }
-  const rawDate = document.getElementById("reportDate")?.value || "2026-11-27";
+  const rawDate = document.getElementById("reportDate").value || "2026-11-27";
   const dayData = computeShiftMetrics('day', DAY_HOURS);
   const nightData = computeShiftMetrics('night', NIGHT_HOURS);
 
