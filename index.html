@@ -5245,7 +5245,6 @@ function downloadExcelSheet() {
 }
   
 /* ================= BOILER MODULE (MATCHING GENERATOR REPORT DESIGN & CALCULATIONS) ================= */
-
 function renderBoilerShiftGrid(shift, hoursArray) {
   let html = `<table class="entry-grid"><thead><tr>
     <th>Time</th>
@@ -5411,7 +5410,8 @@ function applyBoilerScannedRows() {
   recalcBoilerShift(shift);
   triggerBoilerAutoSave();
   broadcastLiveEntry("boiler");
-  document.getElementById("boiler-scan-modal").style.display = "none";
+  const modal = document.getElementById("boiler-scan-modal");
+  if (modal) modal.style.display = "none";
   alert(`Boiler ${shift.toUpperCase()} shift auto-filled!`);
 }
 
@@ -5549,23 +5549,19 @@ function ensureBoilerPrintStyle() {
 
       /* Day & Night Separate Pages: সর্বোচ্চ ২টি A4 Landscape পেজ */
       body.boiler-only-print.print-mode-separate #boiler-report-output {
-        width: 285mm !important;
+        width: 289mm !important;
         margin: 0 auto !important;
         overflow: visible !important;
       }
 
       body.boiler-only-print.print-mode-separate .report-page {
-        width: 285mm !important;
-        height: 170mm !important;
-        min-height: 170mm !important;
-        max-height: 170mm !important;
+        width: 289mm !important;
+        height: 160mm !important;
+        min-height: 160mm !important;
+        max-height: 160mm !important;
         margin: 0 auto !important;
-        padding: 3mm 4mm !important;
         box-sizing: border-box !important;
         overflow: hidden !important;
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: space-between !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
@@ -5584,12 +5580,26 @@ function ensureBoilerPrintStyle() {
         display: none !important;
       }
 
-      /* Day & Night Combined (1 Page): Day ও Night একসাথে মাত্র ১টি A4 Landscape পেজে */
+      body.boiler-only-print.print-mode-separate .report-page th.grp-gen,
+      body.boiler-only-print.print-mode-separate .report-page th.grp-cost,
+      body.boiler-only-print.print-mode-separate .report-page th.grp-dept,
+      body.boiler-only-print.print-mode-separate .report-page th.grp-sum {
+        height: 22px !important;
+        padding-top: 4px !important;
+        padding-bottom: 4px !important;
+      }
+
+      body.boiler-only-print.print-mode-separate .report-page .rep-charts {
+        height: 125px !important;
+        max-height: 125px !important;
+      }
+
+      /* Day & Night Combined (1 Page): Day ও Night একসাথে ১টি A4 Landscape পেজে */
       body.boiler-only-print.print-mode-combined #boiler-report-output {
-        width: 285mm !important;
-        height: 180mm !important;
-        min-height: 180mm !important;
-        max-height: 180mm !important;
+        width: 289mm !important;
+        height: 160mm !important;
+        min-height: 160mm !important;
+        max-height: 160mm !important;
         margin: 0 auto !important;
         overflow: hidden !important;
         display: flex !important;
@@ -5607,12 +5617,7 @@ function ensureBoilerPrintStyle() {
         min-height: 0 !important;
         max-height: 49.5% !important;
         margin: 0 !important;
-        padding: 1.5mm 3mm !important;
-        box-sizing: border-box !important;
         overflow: hidden !important;
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: space-between !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
         page-break-after: avoid !important;
@@ -5624,68 +5629,9 @@ function ensureBoilerPrintStyle() {
         display: none !important;
       }
 
-      body.boiler-only-print .report-page .rep-header {
-        margin-bottom: 2px !important;
-        padding-bottom: 2px !important;
-        flex-shrink: 0 !important;
-      }
-
-      body.boiler-only-print .report-page .kpi-strip {
-        margin-bottom: 3px !important;
-        flex-shrink: 0 !important;
-      }
-
-      body.boiler-only-print.print-mode-separate .report-page .clean-rep-table {
-        width: 100% !important;
-        border-collapse: collapse !important;
-      }
-
-      body.boiler-only-print.print-mode-separate .report-page th,
-      body.boiler-only-print.print-mode-separate .report-page td {
-        padding: 1.5px 3px !important;
-        font-size: 7.8px !important;
-        line-height: 1.12 !important;
-      }
-
-      body.boiler-only-print.print-mode-separate .report-page th.grp-gen,
-      body.boiler-only-print.print-mode-separate .report-page th.grp-cost,
-      body.boiler-only-print.print-mode-separate .report-page th.grp-dept,
-      body.boiler-only-print.print-mode-separate .report-page th.grp-sum {
-        height: 22px !important;
-        padding-top: 4px !important;
-        padding-bottom: 4px !important;
-      }
-
-      body.boiler-only-print.print-mode-combined .report-page .clean-rep-table {
-        width: 100% !important;
-        border-collapse: collapse !important;
-      }
-
-      body.boiler-only-print.print-mode-combined .report-page th,
-      body.boiler-only-print.print-mode-combined .report-page td {
-        padding: 0.5px 2px !important;
-        font-size: 6.2px !important;
-        line-height: 1.05 !important;
-      }
-
-      body.boiler-only-print.print-mode-separate .report-page .rep-charts {
-        height: 135px !important;
-        max-height: 135px !important;
-        margin-top: 4px !important;
-        flex-shrink: 0 !important;
-      }
-
       body.boiler-only-print.print-mode-combined .report-page .rep-charts {
         height: 54px !important;
         max-height: 54px !important;
-        margin-top: 2px !important;
-        flex-shrink: 0 !important;
-      }
-
-      body.boiler-only-print .report-page .rep-footer {
-        margin-top: 3px !important;
-        padding-top: 2px !important;
-        flex-shrink: 0 !important;
       }
     }
   `;
