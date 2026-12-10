@@ -2859,11 +2859,11 @@ async function handleLogin() {
   const password = document.getElementById("loginPassword").value;
 
   if (!email || !password) {
-    alert(currentLang === "bn" ? "ইমেইল ঠিকানা এবং পাসওয়ার্ড দিন।" : "Please enter Email Address and Password.");
+    alert(currentLang === "bn" ? "ইমেইল ঠিকানা এবং পাসওয়ার্ড দিন।" : "Please enter Email Address and Password.");
     return;
   }
 
-  let matched = liveUsersList.find(u => u.email.toLowerCase() === email);
+  let matched = liveUsersList.find(u => u && u.email && u.email.toLowerCase() === email);
   if (!matched && firebaseDb) {
     try {
       const snap = await firebaseDb.collection("pn_employees").doc(email).get();
@@ -2871,69 +2871,42 @@ async function handleLogin() {
     } catch (e) {}
   }
 
-  if (email === SUPER_ADMIN_EMAIL.toLowerCase()) {
-    const adminProfile = matched || {
-      officeId: "83611",
-      name: "Emon Talukder",
-      designation: "Sub-Assistant Engineer",
-      divisionTop: "Textile",
-      department: "Utility",
-      section: "Generator Section",
-      joiningDate: "2020-08-20",
-      mobile: "01878335098",
-      email: SUPER_ADMIN_EMAIL,
-      presentDivision: "Dhaka",
-      presentDistrict: "Gazipur",
-      presentUpazila: "Gazipur Sadar",
-      presentArea: "529, Ambag, Nilnagar, Konabari",
-      permanentDivision: "Sylhet",
-      permanentDistrict: "Sunamganj",
-      permanentUpazila: "Bishwambarpur",
-      permanentArea: "Badaghat",
-      password,
-      photo: uploadedPhotoBase64,
-      role: "super_admin",
-      approved: true,
-      status: "approved",
-      permissions: getEffectivePermissions({ email: SUPER_ADMIN_EMAIL })
-    };
-    adminProfile.role = "super_admin";
-    adminProfile.approved = true;
-    adminProfile.status = "approved";
-    currentActiveUser = adminProfile;
-    activeCurrentSection = "home";
-    persistLifetimeSessionInFirestore(adminProfile, "home");
-    syncEmployeeToFirestore(adminProfile).catch(() => {});
-    document.getElementById("auth-wrapper").style.display = "none";
-    document.getElementById("app-shell").style.display = "block";
-    applyRoleAndPermissionRestrictions();
-    hydrateLiveEntriesOnEnter();
-    navigateSection("home");
-    return;
-  }
+  const isSuper = email === SUPER_ADMIN_EMAIL.toLowerCase();
 
   if (!matched) {
     alert(
       currentLang === "bn"
-        ? "এই ইমেইলে কোনো রেজিস্টার্ড অ্যাকাউন্ট পাওয়া যায়নি। আগে রেজিস্ট্রেশন করুন।"
-        : "No registered account found for this email. Please register first."
+        ? (isSuper
+            ? "সুপার অ্যাডমিন অ্যাকাউন্ট এখনো রেজিস্ট্রেশন করা হয়নি। আগে Registration Now থেকে পাসওয়ার্ড সেট করে রেজিস্ট্রেশন করুন।"
+            : "এই ইমেইলে কোনো রেজিস্টার্ড অ্যাকাউন্ট পাওয়া যায়নি। আগে রেজিস্ট্রেশন করুন।")
+        : (isSuper
+            ? "Super Admin account is not registered yet. Please register first to set your password."
+            : "No registered account found for this email. Please register first.")
     );
     return;
   }
 
-  if (matched.password && matched.password !== password) {
-    alert(currentLang === "bn" ? "পাসওয়ার্ড সঠিক নয়।" : "Incorrect password.");
+  if (!matched.password || String(matched.password) !== String(password)) {
+    alert(currentLang === "bn" ? "পাসওয়ার্ড সঠিক নয়।" : "Incorrect password.");
     return;
   }
 
-  const isApproved = matched.approved === true || matched.status === "approved";
-  if (!isApproved) {
-    alert(
-      currentLang === "bn"
-        ? "আপনার রেজিস্ট্রেশন এখনো Super Admin দ্বারা অনুমোদিত হয়নি।"
-        : "Your registration is pending Super Admin approval."
-    );
-    return;
+  if (isSuper) {
+    matched.role = "super_admin";
+    matched.approved = true;
+    matched.status = "approved";
+    matched.permissions = getEffectivePermissions({ email: SUPER_ADMIN_EMAIL });
+    syncEmployeeToFirestore(matched).catch(() => {});
+  } else {
+    const isApproved = matched.approved === true || matched.status === "approved";
+    if (!isApproved) {
+      alert(
+        currentLang === "bn"
+          ? "আপনার রেজিস্ট্রেশন এখনো Super Admin দ্বারা অনুমোদিত হয়নি।"
+          : "Your registration is pending Super Admin approval."
+      );
+      return;
+    }
   }
 
   currentActiveUser = matched;
@@ -2945,7 +2918,7 @@ async function handleLogin() {
   hydrateLiveEntriesOnEnter();
   navigateSection("home");
 }
-
+  
 async function handleLogout() {
   closeSidebar();
   await clearLifetimeSessionInFirestore();
