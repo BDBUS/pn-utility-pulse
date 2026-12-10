@@ -992,13 +992,29 @@
                 <div class="pn-info-row"><span>Section:</span><strong id="idCardSection">-</strong></div>
                 <div class="pn-info-row"><span>Joining Date:</span><strong id="idCardJoining">-</strong></div>
               </div>
+
+              <!-- Front Bottom QR Code (pn.esimsol.com/Auth/Login) -->
+              <div style="display:flex; flex-direction:column; align-items:center; margin-top:8px;">
+                <div id="pnFrontSquareQr" title="https://pn.esimsol.com/Auth/Login" style="width:62px; height:62px; padding:3px; background:#ffffff; border:1px solid var(--slate-200); border-radius:6px; display:flex; align-items:center; justify-content:center;"></div>
+                <span style="font-size:7px; color:var(--slate-500); margin-top:2px;">pn.esimsol.com/Auth/Login</span>
+              </div>
             </div>
           </div>
 
           <div class="pn-front-footer">
-            <div class="pn-sig-line-wrap">
-              <div class="pn-sig-col">Holder sign</div>
-              <div class="pn-sig-col">Authorization</div>
+            <div class="pn-sig-line-wrap" style="align-items:flex-end; gap:10px;">
+              <div class="pn-sig-col" style="display:flex; flex-direction:column; align-items:center;">
+                <div style="width:96px; height:32px; display:flex; align-items:center; justify-content:center; margin-bottom:2px; overflow:hidden;">
+                  <img id="idCardHolderSigImg" alt="Holder Sign" style="display:none; max-width:96px; max-height:32px; width:auto; height:auto; object-fit:contain;">
+                </div>
+                <span>Holder sign</span>
+              </div>
+              <div class="pn-sig-col" style="display:flex; flex-direction:column; align-items:center;">
+                <div style="width:96px; height:32px; display:flex; align-items:center; justify-content:center; margin-bottom:2px; overflow:hidden;">
+                  <img id="idCardAuthSigImg" alt="Authorization Sign" style="display:none; max-width:96px; max-height:32px; width:auto; height:auto; object-fit:contain;">
+                </div>
+                <span>Authorization</span>
+              </div>
             </div>
             <div class="pn-bottom-stripe"></div>
           </div>
@@ -1020,6 +1036,15 @@
           </div>
 
           <div class="pn-back-body">
+            <!-- Blood Group, Phone, Family Phone, NID -->
+            <div class="pn-addr-card">
+              <div class="pn-addr-title">Employee Details</div>
+              <div><strong>Blood Group:</strong> <span id="idBackBloodGroup" style="font-weight:800; color:#dc2626;">-</span></div>
+              <div><strong>Phone Number:</strong> <span id="idBackPhone">-</span></div>
+              <div><strong>Family Phone Number:</strong> <span id="idBackFamilyPhone">-</span></div>
+              <div><strong>National ID Card:</strong> <span id="idBackNid" style="font-weight:800; color:#dc2626;">-</span></div>
+            </div>
+
             <div class="pn-addr-card">
               <div class="pn-addr-title">Present Address</div>
               <div><strong>Division:</strong> <span id="idBackPresDiv">-</span> | <strong>District:</strong> <span id="idBackPresDist">-</span></div>
@@ -1086,6 +1111,27 @@
       <div class="field-box"><label>Passport Photo (Max 500KB)</label><input type="file" id="editIdPhotoFile" accept="image/*" onchange="handleAdminEditPhoto(event)"></div>
     </div>
 
+    <div class="form-grid-2">
+      <div class="field-box"><label>Blood Group</label><input type="text" id="editIdBloodGroup" placeholder="e.g. A+, O+, B+"></div>
+      <div class="field-box"><label>National ID Card</label><input type="text" id="editIdNid" placeholder="NID Number"></div>
+    </div>
+
+    <div class="form-grid-2">
+      <div class="field-box"><label>Phone Number</label><input type="text" id="editIdPhone" placeholder="01XXXXXXXXX"></div>
+      <div class="field-box"><label>Family Phone Number</label><input type="text" id="editIdFamilyPhone" placeholder="01XXXXXXXXX"></div>
+    </div>
+
+    <div class="form-grid-2">
+      <div class="field-box">
+        <label>Holder Sign (300x100, Max 100KB)</label>
+        <input type="file" id="editHolderSigFile" accept="image/*" onchange="handleSignatureUpload(event, 'holder')">
+      </div>
+      <div class="field-box">
+        <label>Authorization Sign (300x100, Max 100KB)</label>
+        <input type="file" id="editAuthSigFile" accept="image/*" onchange="handleSignatureUpload(event, 'auth')">
+      </div>
+    </div>
+
     <div style="background:#f8fafc; border:1px solid var(--slate-200); border-radius:10px; padding:10px; margin-bottom:10px;">
       <div style="font-size:11.5px; font-weight:800; color:var(--brand-dark); margin-bottom:6px;">Present Address</div>
       <div class="form-grid-2">
@@ -1112,6 +1158,7 @@
 
     <button type="button" class="btn btn-primary" style="width:100%; justify-content:center;" onclick="saveAdminUpdatedIdCard()">Save ID Card Update</button>
   </div>
+</div>
 </div>
 
 <!-- ========================================================================= -->
@@ -1621,6 +1668,10 @@ const PN_LOGO_URL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAB4AAAAeACAYAA
 const PN_EXTRA_BACK_LOGO_URL = "";
 const PN_EMPLOYEE_PHOTO_URL = "https://via.placeholder.com/160x180/144d29/ffffff?text=PHOTO";
 const SUPER_ADMIN_EMAIL = "emontalukder380@gmail.com";
+const PN_FRONT_QR_TARGET_URL = "https://pn.esimsol.com/Auth/Login";
+
+let adminEditHolderSignBase64 = "";
+let adminEditAuthSignBase64 = "";
 
 const pnDefaultLogo = "data:image/svg+xml;utf8," + encodeURIComponent(`
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
@@ -1658,6 +1709,14 @@ function refreshAllLogos() {
   });
 }
 
+function renderFrontSquareQr() {
+  const qrBox = document.getElementById("pnFrontSquareQr");
+  if (!qrBox) return;
+  const encodedUrl = encodeURIComponent(PN_FRONT_QR_TARGET_URL);
+  const qrApiSrc = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=2&data=${encodedUrl}`;
+  qrBox.innerHTML = `<img src="${qrApiSrc}" alt="QR Code" crossorigin="anonymous" style="width:100%; height:100%; object-fit:contain; display:block;">`;
+}
+
 (function initPnIdCard() {
   const activeLogo = getActiveLogoSrc();
   const frontLogo = document.getElementById("pnFrontLogo");
@@ -1673,6 +1732,7 @@ function refreshAllLogos() {
     extraLogoBox.innerHTML = `<img src="${PN_EXTRA_BACK_LOGO_URL.trim()}" alt="Extra Logo">`;
     extraLogoBox.style.border = "none";
   }
+  renderFrontSquareQr();
   refreshAllLogos();
 })();
 
@@ -1680,6 +1740,259 @@ function pnFlipIdCard() {
   const card = document.getElementById("pnIdCard3d");
   if (card) {
     card.classList.toggle("is-flipped");
+  }
+}
+
+// 300x100 px & Max 100KB Signature Upload Handler
+function handleSignatureUpload(event, type) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  if (file.size > 100 * 1024) {
+    alert(currentLang === "bn" ? "সিগনেচার ছবির সাইজ সর্বোচ্চ 100KB হতে হবে।" : "Signature image size must be under 100KB.");
+    event.target.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    const img = new Image();
+    img.onload = function () {
+      if (img.width !== 300 || img.height !== 100) {
+        alert(
+          currentLang === "bn"
+            ? `সিগনেচার ছবির মাপ ঠিক 300×100 পিক্সেল হতে হবে (আপনার ছবির মাপ: ${img.width}×${img.height})।`
+            : `Signature image dimensions must be exactly 300×100 px (uploaded: ${img.width}×${img.height}).`
+        );
+        event.target.value = "";
+        return;
+      }
+      if (type === "holder") {
+        adminEditHolderSignBase64 = e.target.result;
+      } else if (type === "auth") {
+        adminEditAuthSignBase64 = e.target.result;
+      }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// Populate ID Card Front & Back
+function populateAndOpenIdCard(profile) {
+  currentlyViewingIdProfile = profile;
+  const cardEl = document.getElementById("pnIdCard3d");
+  if (cardEl) cardEl.classList.remove("is-flipped");
+
+  document.getElementById("idCardName").textContent = profile.name || "EMON TALUKDER";
+  document.getElementById("idCardDesignation").textContent = profile.designation || "Sub-Assistant Engineer";
+  document.getElementById("idCardOfficeId").textContent = profile.officeId || "-";
+  document.getElementById("idCardDivisionTop").textContent = profile.divisionTop || "Textile";
+  document.getElementById("idCardDept").textContent = profile.department || "-";
+  document.getElementById("idCardSection").textContent = profile.section || "-";
+  document.getElementById("idCardJoining").textContent = profile.joiningDate || "-";
+
+  // Holder & Authorization Signatures
+  const holderSigEl = document.getElementById("idHolderSigImg");
+  const authSigEl = document.getElementById("idAuthSigImg");
+  if (holderSigEl) {
+    if (profile.holderSign) {
+      holderSigEl.src = profile.holderSign;
+      holderSigEl.style.display = "block";
+    } else {
+      holderSigEl.src = "";
+      holderSigEl.style.display = "none";
+    }
+  }
+  if (authSigEl) {
+    if (profile.authSign) {
+      authSigEl.src = profile.authSign;
+      authSigEl.style.display = "block";
+    } else {
+      authSigEl.src = "";
+      authSigEl.style.display = "none";
+    }
+  }
+
+  // Back Face Personal Details
+  const bloodEl = document.getElementById("idBackBloodGroup");
+  const mobEl = document.getElementById("idBackMobile");
+  const famMobEl = document.getElementById("idBackFamilyMobile");
+  const nidEl = document.getElementById("idBackNidNumber");
+
+  if (bloodEl) bloodEl.textContent = profile.bloodGroup || "-";
+  if (mobEl) mobEl.textContent = profile.mobile || "-";
+  if (famMobEl) famMobEl.textContent = profile.familyMobile || "-";
+  if (nidEl) nidEl.textContent = profile.nidNumber || "-";
+
+  // Addresses
+  document.getElementById("idBackPresDiv").textContent = profile.presentDivision || "-";
+  document.getElementById("idBackPresDist").textContent = profile.presentDistrict || "-";
+  document.getElementById("idBackPresUpz").textContent = profile.presentUpazila || "-";
+  document.getElementById("idBackPresArea").textContent = profile.presentArea || "-";
+
+  document.getElementById("idBackPermDiv").textContent = profile.permanentDivision || "-";
+  document.getElementById("idBackPermDist").textContent = profile.permanentDistrict || "-";
+  document.getElementById("idBackPermUpz").textContent = profile.permanentUpazila || "-";
+  document.getElementById("idBackPermArea").textContent = profile.permanentArea || "-";
+
+  const activeLogo = getActiveLogoSrc();
+  document.getElementById("pnFrontLogo").src = activeLogo;
+  document.getElementById("pnBackLogo").src = activeLogo;
+
+  const empPhoto = document.getElementById("pnEmployeePhoto");
+  empPhoto.src = profile.photo ? profile.photo : PN_EMPLOYEE_PHOTO_URL;
+
+  renderFrontSquareQr();
+  renderLongQrCode(`${profile.officeId || "PN"}-${profile.name || "EMP"}`);
+  applyRoleAndPermissionRestrictions();
+  refreshAllLogos();
+  document.getElementById("id-card-modal").style.display = "flex";
+}
+
+// Open Admin Updater with New Fields
+function openAdminIdUpdaterByEmail(email) {
+  if (!isSuperAdminUser(currentActiveUser)) {
+    alert("Only Super Admin (emontalukder380@gmail.com) can update ID Cards.");
+    return;
+  }
+
+  const target = liveUsersList.find(u => u.email.toLowerCase() === email.toLowerCase()) || currentActiveUser;
+  if (!target) return;
+
+  adminEditPhotoBase64 = target.photo || "";
+  adminEditHolderSignBase64 = target.holderSign || "";
+  adminEditAuthSignBase64 = target.authSign || "";
+
+  document.getElementById("editTargetEmail").value = target.email;
+  document.getElementById("editIdOfficeId").value = target.officeId || "";
+  document.getElementById("editIdName").value = target.name || "";
+  document.getElementById("editIdDesignation").value = target.designation || "";
+  document.getElementById("editIdDivisionTop").value = target.divisionTop || "Textile";
+  document.getElementById("editIdDepartment").value = target.department || "";
+  document.getElementById("editIdSection").value = target.section || "";
+  document.getElementById("editIdJoiningDate").value = target.joiningDate || "";
+
+  if (document.getElementById("editIdBloodGroup")) document.getElementById("editIdBloodGroup").value = target.bloodGroup || "";
+  if (document.getElementById("editIdMobile")) document.getElementById("editIdMobile").value = target.mobile || "";
+  if (document.getElementById("editIdFamilyMobile")) document.getElementById("editIdFamilyMobile").value = target.familyMobile || "";
+  if (document.getElementById("editIdNidNumber")) document.getElementById("editIdNidNumber").value = target.nidNumber || "";
+
+  if (document.getElementById("editIdHolderSignFile")) document.getElementById("editIdHolderSignFile").value = "";
+  if (document.getElementById("editIdAuthSignFile")) document.getElementById("editIdAuthSignFile").value = "";
+
+  initDivisionDropdown("editPresDiv", "editPresDist", "editPresUpz", target.presentDivision || "", target.presentDistrict || "", target.presentUpazila || "");
+  document.getElementById("editPresArea").value = target.presentArea || "";
+
+  initDivisionDropdown("editPermDiv", "editPermDist", "editPermUpz", target.permanentDivision || "", target.permanentDistrict || "", target.permanentUpazila || "");
+  document.getElementById("editPermArea").value = target.permanentArea || "";
+
+  document.getElementById("admin-id-edit-modal").style.display = "flex";
+}
+
+// Save Updated ID Card Details
+async function saveAdminUpdatedIdCard() {
+  if (!isSuperAdminUser(currentActiveUser)) {
+    alert("Only Super Admin (emontalukder380@gmail.com) can save ID Card updates.");
+    return;
+  }
+
+  const email = document.getElementById("editTargetEmail").value;
+  const baseObj = liveUsersList.find(u => u.email.toLowerCase() === email.toLowerCase()) || currentActiveUser;
+
+  const updatedProfile = {
+    ...baseObj,
+    officeId: document.getElementById("editIdOfficeId").value.trim(),
+    name: document.getElementById("editIdName").value.trim(),
+    designation: document.getElementById("editIdDesignation").value.trim(),
+    divisionTop: document.getElementById("editIdDivisionTop").value.trim() || "Textile",
+    department: document.getElementById("editIdDepartment").value.trim(),
+    section: document.getElementById("editIdSection").value.trim(),
+    joiningDate: document.getElementById("editIdJoiningDate").value,
+    bloodGroup: document.getElementById("editIdBloodGroup")?.value || "",
+    mobile: document.getElementById("editIdMobile")?.value.trim() || "",
+    familyMobile: document.getElementById("editIdFamilyMobile")?.value.trim() || "",
+    nidNumber: document.getElementById("editIdNidNumber")?.value.trim() || "",
+    presentDivision: document.getElementById("editPresDiv").value,
+    presentDistrict: document.getElementById("editPresDist").value,
+    presentUpazila: document.getElementById("editPresUpz").value,
+    presentArea: document.getElementById("editPresArea").value.trim(),
+    permanentDivision: document.getElementById("editPermDiv").value,
+    permanentDistrict: document.getElementById("editPermDist").value,
+    permanentUpazila: document.getElementById("editPermUpz").value,
+    permanentArea: document.getElementById("editPermArea").value.trim(),
+    photo: adminEditPhotoBase64 || baseObj.photo || "",
+    holderSign: adminEditHolderSignBase64 || baseObj.holderSign || "",
+    authSign: adminEditAuthSignBase64 || baseObj.authSign || ""
+  };
+
+  await syncEmployeeToFirestore(updatedProfile);
+  closeAdminIdUpdater();
+  populateAndOpenIdCard(updatedProfile);
+  alert(currentLang === "bn" ? "আইডি কার্ড সফলভাবে আপডেট হয়েছে।" : "ID Card updated successfully.");
+}
+
+// High-Resolution PNG Download (Front & Back)
+async function downloadBothSidesIdCard() {
+  const perms = getEffectivePermissions(currentActiveUser);
+  if (!perms.canDownload) {
+    alert(currentLang === "bn" ? "আপনার একাউন্টে ডাউনলোড পারমিশন চালু নেই।" : "Download permission is not enabled for your account.");
+    return;
+  }
+
+  const frontEl = document.querySelector(".pn-card-front");
+  const backEl = document.querySelector(".pn-card-back");
+  if (!frontEl || !backEl) return;
+
+  // Ensure html2canvas is loaded for crisp 4x high-resolution PNG export
+  if (typeof html2canvas === "undefined") {
+    await new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
+  const prof = currentlyViewingIdProfile || currentActiveUser || {};
+  const safeName = (prof.officeId || prof.name || "Employee").replace(/[^a-zA-Z0-9_-]/g, "_");
+
+  // Temporarily flatten 3D transform for clean capture
+  const card3d = document.getElementById("pnIdCard3d");
+  const wasFlipped = card3d && card3d.classList.contains("is-flipped");
+  if (card3d) card3d.classList.remove("is-flipped");
+
+  const prevBackTransform = backEl.style.transform;
+  const prevBackPos = backEl.style.position;
+  backEl.style.transform = "none";
+
+  try {
+    const frontCanvas = await html2canvas(frontEl, {
+      scale: 4,
+      useCORS: true,
+      backgroundColor: "#ffffff"
+    });
+    const frontLink = document.createElement("a");
+    frontLink.download = `PN_ID_Front_${safeName}.png`;
+    frontLink.href = frontCanvas.toDataURL("image/png", 1.0);
+    frontLink.click();
+
+    await new Promise(r => setTimeout(r, 350));
+
+    const backCanvas = await html2canvas(backEl, {
+      scale: 4,
+      useCORS: true,
+      backgroundColor: "#ffffff"
+    });
+    const backLink = document.createElement("a");
+    backLink.download = `PN_ID_Back_${safeName}.png`;
+    backLink.href = backCanvas.toDataURL("image/png", 1.0);
+    backLink.click();
+  } finally {
+    backEl.style.transform = prevBackTransform;
+    backEl.style.position = prevBackPos;
+    if (card3d && wasFlipped) card3d.classList.add("is-flipped");
   }
 }
 
