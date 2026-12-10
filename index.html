@@ -2965,6 +2965,7 @@ function populateAndOpenIdCard(profile) {
   applyRoleAndPermissionRestrictions();
   refreshAllLogos();
   document.getElementById("id-card-modal").style.display = "flex";
+  applyProfileToIdCardDom(profile);
 }
 
 function closeIdCardAndEnterApp() {
