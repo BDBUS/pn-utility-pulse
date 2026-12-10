@@ -993,28 +993,20 @@
                 <div class="pn-info-row"><span>Joining Date:</span><strong id="idCardJoining">-</strong></div>
               </div>
 
-              <!-- Front Bottom QR Code (pn.esimsol.com/Auth/Login) -->
-              <div style="display:flex; flex-direction:column; align-items:center; margin-top:8px;">
-                <div id="pnFrontSquareQr" title="https://pn.esimsol.com/Auth/Login" style="width:62px; height:62px; padding:3px; background:#ffffff; border:1px solid var(--slate-200); border-radius:6px; display:flex; align-items:center; justify-content:center;"></div>
-                <span style="font-size:7px; color:var(--slate-500); margin-top:2px;">pn.esimsol.com/Auth/Login</span>
+              <div id="pnFrontQrWrap" style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:7px; padding-top:5px; border-top:1px dashed #e2e8f0;">
+                <div id="pnFrontSquareQr" style="width:54px; height:54px; padding:3px; background:#ffffff; border:1px solid #cbd5e1; border-radius:6px; display:flex; align-items:center; justify-content:center; flex-shrink:0;" title="Scan for Portal Login"></div>
+                <div style="text-align:left; font-size:8.5px; line-height:1.25; color:#475569;">
+                  <div style="font-weight:800; color:#144d29; text-transform:uppercase;">Portal Login QR</div>
+                  <div style="word-break:break-all; color:#0f172a; font-weight:600;">pn.esimsol.com/Auth/Login</div>
+                </div>
               </div>
             </div>
           </div>
 
           <div class="pn-front-footer">
-            <div class="pn-sig-line-wrap" style="align-items:flex-end; gap:10px;">
-              <div class="pn-sig-col" style="display:flex; flex-direction:column; align-items:center;">
-                <div style="width:96px; height:32px; display:flex; align-items:center; justify-content:center; margin-bottom:2px; overflow:hidden;">
-                  <img id="idCardHolderSigImg" alt="Holder Sign" style="display:none; max-width:96px; max-height:32px; width:auto; height:auto; object-fit:contain;">
-                </div>
-                <span>Holder sign</span>
-              </div>
-              <div class="pn-sig-col" style="display:flex; flex-direction:column; align-items:center;">
-                <div style="width:96px; height:32px; display:flex; align-items:center; justify-content:center; margin-bottom:2px; overflow:hidden;">
-                  <img id="idCardAuthSigImg" alt="Authorization Sign" style="display:none; max-width:96px; max-height:32px; width:auto; height:auto; object-fit:contain;">
-                </div>
-                <span>Authorization</span>
-              </div>
+            <div class="pn-sig-line-wrap">
+              <div class="pn-sig-col">Holder sign</div>
+              <div class="pn-sig-col">Authorization</div>
             </div>
             <div class="pn-bottom-stripe"></div>
           </div>
@@ -1036,13 +1028,10 @@
           </div>
 
           <div class="pn-back-body">
-            <!-- Blood Group, Phone, Family Phone, NID -->
             <div class="pn-addr-card">
-              <div class="pn-addr-title">Employee Details</div>
-              <div><strong>Blood Group:</strong> <span id="idBackBloodGroup" style="font-weight:800; color:#dc2626;">-</span></div>
-              <div><strong>Phone Number:</strong> <span id="idBackPhone">-</span></div>
-              <div><strong>Family Phone Number:</strong> <span id="idBackFamilyPhone">-</span></div>
-              <div><strong>National ID Card:</strong> <span id="idBackNid" style="font-weight:800; color:#dc2626;">-</span></div>
+              <div class="pn-addr-title">Personal & Emergency Info</div>
+              <div><strong>Blood Group:</strong> <strong id="idBackBloodGroup" style="color:#dc2626; font-weight:800;">-</strong> | <strong>NID:</strong> <strong id="idBackNid" style="color:#dc2626; font-weight:800;">-</strong></div>
+              <div><strong>Phone:</strong> <span id="idBackPhone">-</span> | <strong>Family Phone:</strong> <span id="idBackFamilyPhone">-</span></div>
             </div>
 
             <div class="pn-addr-card">
@@ -1112,24 +1101,13 @@
     </div>
 
     <div class="form-grid-2">
-      <div class="field-box"><label>Blood Group</label><input type="text" id="editIdBloodGroup" placeholder="e.g. A+, O+, B+"></div>
-      <div class="field-box"><label>National ID Card</label><input type="text" id="editIdNid" placeholder="NID Number"></div>
+      <div class="field-box"><label>Blood Group</label><input type="text" id="editIdBloodGroup" placeholder="e.g. O+"></div>
+      <div class="field-box"><label>National ID Card (NID)</label><input type="text" id="editIdNid" placeholder="NID Number"></div>
     </div>
 
     <div class="form-grid-2">
       <div class="field-box"><label>Phone Number</label><input type="text" id="editIdPhone" placeholder="01XXXXXXXXX"></div>
       <div class="field-box"><label>Family Phone Number</label><input type="text" id="editIdFamilyPhone" placeholder="01XXXXXXXXX"></div>
-    </div>
-
-    <div class="form-grid-2">
-      <div class="field-box">
-        <label>Holder Sign (300x100, Max 100KB)</label>
-        <input type="file" id="editHolderSigFile" accept="image/*" onchange="handleSignatureUpload(event, 'holder')">
-      </div>
-      <div class="field-box">
-        <label>Authorization Sign (300x100, Max 100KB)</label>
-        <input type="file" id="editAuthSigFile" accept="image/*" onchange="handleSignatureUpload(event, 'auth')">
-      </div>
     </div>
 
     <div style="background:#f8fafc; border:1px solid var(--slate-200); border-radius:10px; padding:10px; margin-bottom:10px;">
@@ -1158,7 +1136,6 @@
 
     <button type="button" class="btn btn-primary" style="width:100%; justify-content:center;" onclick="saveAdminUpdatedIdCard()">Save ID Card Update</button>
   </div>
-</div>
 </div>
 
 <!-- ========================================================================= -->
