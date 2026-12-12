@@ -5096,16 +5096,16 @@ function ensureGenPrintStyle() {
 
     @media print {
       body.generator-only-print.print-mode-separate #report-output {
-        width: 285mm !important;
+        width: 288mm !important;
         margin: 0 auto !important;
         overflow: visible !important;
       }
 
       body.generator-only-print.print-mode-separate .report-page {
-        width: 285mm !important;
-        height: 200mm !important;
-        min-height: 200mm !important;
-        max-height: 200mm !important;
+        width: 288mm !important;
+        height: 198mm !important;
+        min-height: 198mm !important;
+        max-height: 198mm !important;
         margin: 0 auto !important;
         box-sizing: border-box !important;
         overflow: hidden !important;
@@ -5142,15 +5142,16 @@ function ensureGenPrintStyle() {
       }
 
       body.generator-only-print.print-mode-combined #report-output {
-        width: 285mm !important;
-        height: 190mm !important;
-        min-height: 190mm !important;
-        max-height: 190mm !important;
+        width: 288mm !important;
+        height: 198mm !important;
+        min-height: 198mm !important;
+        max-height: 198mm !important;
         margin: 0 auto !important;
         overflow: hidden !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: space-between !important;
+        gap: 2mm !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
         page-break-after: avoid !important;
@@ -5159,10 +5160,12 @@ function ensureGenPrintStyle() {
 
       body.generator-only-print.print-mode-combined .report-page {
         width: 100% !important;
-        height: 49.5% !important;
+        height: 98mm !important;
         min-height: 0 !important;
-        max-height: 49.5% !important;
+        max-height: 98mm !important;
         margin: 0 !important;
+        padding: 2mm 3mm !important;
+        box-sizing: border-box !important;
         overflow: hidden !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
@@ -5176,8 +5179,8 @@ function ensureGenPrintStyle() {
       }
 
       body.generator-only-print.print-mode-combined .report-page .rep-charts {
-        height: 45px !important;
-        max-height: 45px !important;
+        height: 44px !important;
+        max-height: 44px !important;
       }
     }
   `;
@@ -5349,7 +5352,7 @@ function createReportPageHtml(shiftLabel, dateStr, data, chartIdPrefix) {
   </div>
 
   <div class="rep-footer">
-    <div class="sig-line">Prepared & Entry by (Emon)</div>
+    <div class="sig-line">Prepared By</div>
     <div class="sig-line">Checked By</div>
     <div class="sig-line">Re-checked By</div>
     <div class="sig-line">Approved By (Head of Utility)</div>
@@ -5387,8 +5390,18 @@ function renderCharts(prefix, data) {
         }
       },
       scales: {
-        x: { ticks: { font: { size: 7.5 }, maxRotation: 0, autoSkip: false } },
-        y: { beginAtZero: true, ticks: { font: { size: 7.5 }, maxTicksLimit: 5 } }
+        x: {
+          ticks: {
+            color: '#0f172a',
+            font: { size: 8, weight: 'bold' },
+            maxRotation: 0,
+            autoSkip: false
+          }
+        },
+        y: {
+          beginAtZero: true,
+          ticks: { color: '#1e293b', font: { size: 7.5, weight: '600' }, maxTicksLimit: 5 }
+        }
       }
     }
   }));
@@ -5417,8 +5430,18 @@ function renderCharts(prefix, data) {
         }
       },
       scales: {
-        x: { ticks: { font: { size: 7.5 }, maxRotation: 0, autoSkip: false } },
-        y: { beginAtZero: true, ticks: { font: { size: 7.5 }, maxTicksLimit: 5 } }
+        x: {
+          ticks: {
+            color: '#0f172a',
+            font: { size: 8, weight: 'bold' },
+            maxRotation: 0,
+            autoSkip: false
+          }
+        },
+        y: {
+          beginAtZero: true,
+          ticks: { color: '#1e293b', font: { size: 7.5, weight: '600' }, maxTicksLimit: 5 }
+        }
       }
     }
   }));
